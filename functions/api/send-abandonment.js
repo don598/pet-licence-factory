@@ -24,7 +24,9 @@
 // ---------------------------------------------------------------------------
 
 import { getDb } from '../_shared/db.js';
-import { sendAbandonmentEmail } from '../_shared/email.js';
+import { sendAbandonmentEmail, sendShopifyDesignEmail } from '../_shared/email.js';
+import { ensureShopifyColumns, designUrl } from '../_shared/shopify.js';
+import { plcItem } from '../_shared/pricing.js';
 
 const JSON_HEADERS = { 'Content-Type': 'application/json' };
 
@@ -53,6 +55,52 @@ async function ensureCols(db) {
     );
   }
   await ensureColsPromise;
+}
+
+// ── Shopify orders still waiting for a design ───────────────────────────────
+// One reminder per Shopify order, 24h after payment (within 14 days), listing
+// every license from that order that still has no design. Rides the same
+// hourly cron as the abandonment nudge.
+async function remindShopifyDesigns(env, db, dryRun) {
+  try { await ensureShopifyColumns(db); } catch { return { error: 'schema' }; }
+  const res = await db.query(
+    `SELECT shopify_order_id, order_id, design_token, variant, pack_count,
+            customer_email, customer_name, batch_id
+       FROM pet_orders
+      WHERE status = 'awaiting_design'
+        AND src = 'shopify'
+        AND design_reminder_sent_at IS NULL
+        AND customer_email IS NOT NULL
+        AND created_at BETWEEN now() - interval '14 days' AND now() - interval '24 hours'
+      ORDER BY created_at ASC
+      LIMIT 50`);
+  const byOrder = new Map();
+  for (const r of res.rows) {
+    if (!byOrder.has(r.shopify_order_id)) byOrder.set(r.shopify_order_id, []);
+    byOrder.get(r.shopify_order_id).push(r);
+  }
+  const out = { orders: byOrder.size, sent: 0, failed: 0 };
+  if (dryRun) return { ...out, dryRun: true, orderIds: [...byOrder.values()].map((rows) => rows[0].batch_id) };
+  for (const rows of byOrder.values()) {
+    const first = rows[0];
+    let ok = false;
+    try {
+      const r = await sendShopifyDesignEmail(env, {
+        to: first.customer_email,
+        customerName: first.customer_name,
+        orderName: String(first.batch_id || '').replace(/^SHOPIFY-/, '#'),
+        links: rows.map((x) => ({ orderId: x.order_id, label: plcItem(x.variant, x.pack_count).label, url: designUrl(env, x.design_token) })),
+        reminder: true,
+      });
+      ok = !(r && r.success === false);
+    } catch (err) {
+      console.error('send-abandonment: design reminder failed:', err && err.message);
+    }
+    if (!ok) { out.failed++; continue; }
+    await db.query(`UPDATE pet_orders SET design_reminder_sent_at = now() WHERE shopify_order_id = $1 AND status = 'awaiting_design'`, [first.shopify_order_id]);
+    out.sent++;
+  }
+  return out;
 }
 
 // Convert an R2 object's bytes to base64 for a SendGrid attachment.
@@ -135,16 +183,25 @@ export async function onRequest(context) {
   }
 
   // ── Dry run: report who WOULD be emailed, send/mark nothing ──
+  let designReminders;
+  try {
+    designReminders = await remindShopifyDesigns(env, db, dryRun);
+  } catch (err) {
+    console.error('send-abandonment: design reminders failed:', err && err.message);
+    designReminders = { error: String(err && err.message) };
+  }
+
   if (dryRun) {
     return json(200, {
       dryRun: true,
+      designReminders,
       candidates: leads.length,
       leads: leads.map((l) => ({ id: l.id, email: l.email, pet_name: l.pet_name })),
     });
   }
 
   // ── Real run: for each lead, fetch image, send, then mark sent ──
-  const results = { attempted: leads.length, sent: 0, skipped: 0, failed: 0, details: [] };
+  const results = { attempted: leads.length, sent: 0, skipped: 0, failed: 0, details: [], designReminders };
 
   for (const lead of leads) {
     let imageBase64 = null;

@@ -902,6 +902,70 @@ Unsubscribe: ${unsubHref}
   });
 }
 
+// ── Shopify order: "design your pet's license" email ────────────────────────
+// Shopify buyers pay first, then design. One email per Shopify order with one
+// button per license (links = [{ orderId, label, url }]). reminder=true is the
+// nudge sent by send-abandonment.js when a design is still missing a day later.
+export async function sendShopifyDesignEmail(env, { to, customerName, orderName, links, reminder }) {
+  if (!to || !links || !links.length) return { skipped: true, reason: 'missing email or links' };
+  const first = String(customerName || '').trim().split(/\s+/)[0] || '';
+  const many = links.length > 1;
+  const subject = reminder
+    ? `Reminder: we still need your pet's photo for order ${orderName || ''}`.trim()
+    : `Next step: design your pet's license (order ${orderName || ''})`.replace(' ()', '');
+  const lead = reminder
+    ? `We can't print your order until we have your pet's photo and details. It takes about two minutes.`
+    : `Thanks for your order! Now the fun part: upload your pet's photo, fill in their very official details, and see a live preview of the license before we print it.`;
+
+  const buttons = links.map((l, i) => `
+          <div style="margin:${i ? '14px' : '0'} 0 0;">
+            ${many ? `<p style="margin:0 0 8px;font-size:13px;color:#5a5148;"><b>License ${i + 1} of ${links.length}:</b> ${esc(l.label)}</p>` : ''}
+            <a href="${esc(l.url)}" style="display:inline-block;padding:14px 28px;background:#ff6f4d;color:#ffffff;text-decoration:none;border-radius:12px;font-weight:800;font-size:15px;letter-spacing:.5px;">Design ${many ? `license ${i + 1}` : 'my pet\'s license'} →</a>
+          </div>`).join('');
+
+  const html = `<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(subject)}</title></head>
+<body style="margin:0;padding:0;background:#fbf7f0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background:#fbf7f0;padding:24px 0;">
+    <tr><td align="center">
+      <table role="presentation" width="600" cellspacing="0" cellpadding="0" border="0" style="max-width:600px;width:100%;background:#ffffff;border:2px solid #ff6f4d;border-radius:14px;overflow:hidden;">
+        <tr><td style="padding:30px 32px 12px;text-align:center;background:linear-gradient(180deg,#fff1ec 0%,#ffffff 100%);">
+          <img src="https://petlicensefactory.com/images/wordmark-email.png" alt="Pet License Factory" width="380" style="display:block;margin:0 auto 16px;max-width:78%;height:auto;image-rendering:pixelated;">
+          <h1 style="margin:0;font-family:'Press Start 2P','Courier New',monospace;font-size:15px;color:#ec5a38;letter-spacing:2px;text-transform:uppercase;line-height:1.6;">${reminder ? 'Waiting on your pet' : 'Design time'}</h1>
+          <p style="margin:12px 0 0;font-size:15px;color:#5a5148;line-height:1.6;">${first ? `Hi ${esc(first)}! ` : ''}${esc(lead)}</p>
+        </td></tr>
+        <tr><td style="padding:20px 32px 8px;">
+          <div style="background:#fff1ec;border:1px dashed #ff6f4d;border-radius:10px;padding:20px;text-align:center;">
+            ${buttons}
+            <p style="margin:16px 0 0;font-size:12px;color:#7a7067;line-height:1.6;">Your order is already paid. These links are just for you, so please don't share them.</p>
+          </div>
+        </td></tr>
+        <tr><td style="padding:20px 32px;text-align:center;font-size:12px;color:#9aa0ab;line-height:1.6;border-top:1px solid #ece7dd;">
+          Questions? Just reply, a real human reads these.<br>
+          <span style="opacity:.7;">Pet License Factory · 7900 Cambridge St, Apt 28-1G · Houston, TX 77054</span>
+        </td></tr>
+      </table>
+    </td></tr>
+  </table>
+</body></html>`;
+
+  const text = [
+    `${first ? `Hi ${first}! ` : ''}${lead}`,
+    '',
+    ...links.map((l, i) => `${many ? `License ${i + 1} of ${links.length} (${l.label}): ` : 'Design your license: '}${l.url}`),
+    '',
+    `Your order${orderName ? ' ' + orderName : ''} is already paid. These links are just for you.`,
+    'Questions? Just reply, a real human reads these.',
+    '',
+    'Pet License Factory · 7900 Cambridge St, Apt 28-1G · Houston, TX 77054',
+  ].join('\n');
+
+  return sendEmail(env, {
+    to, subject, html, text,
+    customArgs: { email_type: reminder ? 'shopify_design_reminder' : 'shopify_design', order_id: links[0].orderId },
+  });
+}
+
 // ── Goofy Licenses nomination recovery email ────────────────────────────────
 // Same trigger as sendCheckoutRecoveryEmail (expired unpaid Checkout Session
 // with a captured email), Council copy for GOOFY orders so a nominator never

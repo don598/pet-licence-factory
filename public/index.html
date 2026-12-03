@@ -416,6 +416,17 @@ footer{border-top:1px solid var(--line);background:var(--surface);padding:28px 0
   .st .lab{font-size:9px}
   .wizard{padding:16px}
 }
+/* Design mode (?design=<token>): a Shopify buyer designing an already-paid order. */
+body.design-mode .wiz-top .tot,
+body.design-mode #upsell, body.design-mode #decal, body.design-mode .subhead,
+body.design-mode #discRow, body.design-mode .summary, body.design-mode .ship-note,
+body.design-mode .trust, body.design-mode #freeDigital,
+body.design-mode .pitch .rating, body.design-mode .pitch .price-row, body.design-mode .pitch .hero-cta{display:none!important}
+.design-banner{margin:0 0 14px;padding:12px 14px;border-radius:12px;background:#fff1ec;border:1px dashed #ff6f4d;font-size:14px;line-height:1.5;color:#5a5148}
+.design-banner b{color:#ec5a38}
+.design-done{padding:28px 18px;text-align:center}
+.design-done h2{margin:0 0 10px}
+.design-done p{margin:0 auto;max-width:420px;color:#5a5148;line-height:1.6}
 </style>
 </head>
 <body>
@@ -702,6 +713,10 @@ function item(){
   return {format:f, packQty:two?2:1, usd:usd, label:(two?'2-Pack ':'1-Pack ')+(f==='card'?'License Card':'License Sticker')+(two?'s':'')};
 }
 
+// Design mode: ?design=<token> from the Shopify "design your license" email.
+// The order is already paid on Shopify; the builder just collects the design.
+var DESIGN_TOKEN = (new URLSearchParams(location.search).get('design')||'').trim();
+var DESIGN_MODE = /^[0-9a-f]{24,64}$/.test(DESIGN_TOKEN);
 var state = { photo:null, crop:{cx:0.5,cy:0.5,zoom:1}, format:'skin', packQty:2, chipSize:'mini', wantsDecal:false, addrReal:false, discount:false };
 
 // Set once a free digital lead is captured (either the Step-5 form or the exit
@@ -1116,7 +1131,7 @@ function clearErr(){ $('errBox').classList.remove('show'); }
 // ═══════════════════════════════════════════════════
 var STEP_LABELS = ['Photo','Details','License','Chip','Review'];
 // A license card has no chip to line up with, so card-only orders skip step 4.
-function skipped(n){ return n===4 && state.format==='card'; }
+function skipped(n){ return (n===4 && state.format==='card') || (n===3 && DESIGN_MODE); }
 var TOTAL_STEPS = 5;
 var cur = 1, maxReached = 1;
 var panels = [].slice.call(document.querySelectorAll('.step-panel'));
@@ -1310,6 +1325,7 @@ function buildSnapshot(cb){ renderLicence({width:660,quality:0.8}, cb); }
 // ── Checkout ──
 var checking=false;
 function checkout(){
+  if(DESIGN_MODE){ submitDesign(); return; }
   if(checking) return;
   clearErr();
   var first=$('fFirst').value.trim(), last=$('fLast').value.trim(), species=$('fSpecies').value;
@@ -1377,6 +1393,74 @@ function checkout(){
   });
 }
 $('checkoutBtn').addEventListener('click', checkout);
+
+// ── Design mode (Shopify orders) ──
+// Same builder, same validation, same render; instead of submit-order +
+// Stripe it sends the design to /api/shopify-design, which fills in the
+// already-paid order.
+function dEsc(v){ return String(v==null?'':v).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function designBanner(html){
+  var b=$('designBanner');
+  if(!b){ b=document.createElement('div'); b.id='designBanner'; b.className='design-banner'; $('wizBody').parentNode.insertBefore(b, $('stepper')); }
+  b.innerHTML=html;
+}
+function designDone(html){
+  $('wizBody').innerHTML='<div class="design-done">'+html+'</div>';
+  ['stepper','wizBack','wizNext','previewYours','designBanner'].forEach(function(id){ var e=$(id); if(e) e.style.display='none'; });
+  $('stepCount').textContent='All set';
+}
+function submitDesign(){
+  if(checking) return;
+  clearErr();
+  var first=$('fFirst').value.trim(), last=$('fLast').value.trim(), species=$('fSpecies').value;
+  if(!state.photo){ go(1,'b'); showErr('Please add a photo of your pet first 📸'); return; }
+  if(!first||!last||!species||!$('fSex').value||!$('fDob').value||!$('fEyes').value||!$('fHeight').value.trim()||!$('fWeight').value.trim()){ go(2,'b'); showErr('Please complete all the license details.'); return; }
+  if(state.addrReal && (!$('fAddr1').value.trim()||!$('fAddr2').value.trim())){ go(2,'b'); showErr('Please complete the address fields (or turn that toggle off).'); return; }
+  checking=true;
+  var btn=$('checkoutBtn'); btn.classList.add('loading'); btn.disabled=true;
+  var body={
+    t:DESIGN_TOKEN, petFirstName:first, petLastName:last,
+    dlNumber:DLNUM, dob:dobToCard($('fDob').value), expDate:EXP, issDate:ISS,
+    sex:$('fSex').value, height:$('fHeight').value.trim().toUpperCase(),
+    weight:$('fWeight').value.trim(), eyeColor:$('fEyes').value, species:species,
+    addrLine1: state.addrReal ? $('fAddr1').value.trim() : '456 Woofington Drive',
+    addrLine2: state.addrReal ? $('fAddr2').value.trim() : 'Tailwag, TX 76543',
+    photo:state.photo, chipSize:state.chipSize
+  };
+  fetch('/api/shopify-design',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
+  .then(function(r){ return r.json().then(function(d){ if(!r.ok) throw new Error(d.error||'save failed'); return d; }); })
+  .then(function(){
+    if(window.PLFTrack) PLFTrack.step('shopify_design_submitted');
+    designDone('<h2>🎉 '+dEsc(first)+'’s license is going to the printer!</h2><p>We’ve got everything we need. We’ll print it and mail it to you, and we’ll email you when it’s on its way.</p>');
+    try{ window.scrollTo({top:$('build').getBoundingClientRect().top+window.pageYOffset-78, behavior:'smooth'}); }catch(e){}
+  })
+  .catch(function(err){
+    checking=false; btn.classList.remove('loading'); btn.disabled=false;
+    showErr(err.message||'Something went wrong saving your design. Please try again.');
+  });
+}
+if(DESIGN_MODE){
+  document.body.classList.add('design-mode');
+  var pitchEl=document.querySelector('.pitch');
+  if(pitchEl){ pitchEl.querySelector('h1').innerHTML='Let’s design your <span class="hl">pet’s license.</span>'; pitchEl.querySelector('.subtitle').textContent='Your order is paid. Add your pet’s photo and details below, preview it, and send it to the printer.'; }
+  document.querySelector('[data-step="5"] .step-title h2').textContent='Review & send';
+  $('checkoutBtn').querySelector('.label').textContent='Send my design';
+  $('checkoutBtn').querySelector('.ico').textContent='🖨️';
+  fetch('/api/shopify-design?t='+encodeURIComponent(DESIGN_TOKEN))
+  .then(function(r){ return r.json().then(function(d){ if(!r.ok) throw new Error(d.error||'bad link'); return d; }); })
+  .then(function(d){
+    if(d.designed){
+      designDone('<h2>We already have this design ✓</h2><p>'+(d.petFirstName?dEsc(d.petFirstName)+'’s':'This')+' license is with our printer. Need a change? Just reply to your order email.</p>');
+      return;
+    }
+    setFormat(d.format); state.packQty=d.packQty; recalc(); updateRecap();
+    designBanner((d.customerFirstName?'Hi '+dEsc(d.customerFirstName)+'! ':'')+'You’re designing your <b>'+dEsc(d.label)+'</b>'+(d.orderName?' from order '+dEsc(d.orderName):'')+'. It’s already paid, nothing more to buy.');
+    if(window.PLFTrack) PLFTrack.step('shopify_design_opened');
+  })
+  .catch(function(err){
+    designDone('<h2>Hmm, that link didn’t work</h2><p>'+dEsc(err.message||'This design link is not valid.')+' Reply to your order email and we’ll sort it out.</p>');
+  });
+}
 
 // ── Free digital licence (email capture) ──
 // Shared submit used by BOTH the Step-5 inline form and the exit-intent modal.
@@ -1481,7 +1565,7 @@ function submitFreeLicence(email, ui){
 
   function capped(){ try{ return sessionStorage.getItem('plf_exit_shown')==='1'; }catch(e){ return shownFallback; } }
   function markCapped(){ shownFallback=true; try{ sessionStorage.setItem('plf_exit_shown','1'); }catch(e){} }
-  function eligible(){ return !!state.photo && !freeLeadSubmitted && !checking && !isOpen && !capped(); }
+  function eligible(){ return !DESIGN_MODE && !!state.photo && !freeLeadSubmitted && !checking && !isOpen && !capped(); }
 
   function showMsg(text, kind){ msg.textContent=text; msg.className='fd-msg show '+(kind||''); }
   function clearMsg(){ msg.textContent=''; msg.className='fd-msg'; }

@@ -531,6 +531,7 @@ html, body {
 .badge::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
 .badge-pending  { background: rgba(217,119,6,.12);  color: var(--amber); }
 .badge-paid     { background: rgba(22,163,74,.12); color: var(--green); }
+.badge-awaiting_design { background: rgba(217,119,6,.14); color: #b45309; }
 .badge-processed{ background: var(--accent-soft);    color: var(--accent); }
 .badge-shipped  { background: rgba(37,99,235,.12); color: var(--blue); }
 .badge-complete { background: rgba(124,58,237,.12); color: var(--purple); }
@@ -4837,7 +4838,7 @@ function renderTable() {
       <td class="oid-col" data-label="Order"><span class="oid" title="${esc(o.order_id || '')}">${esc(shortOrderId(o.order_id))}</span></td>
       <td class="for-col" data-label="${isGoatOrder(o) ? 'Nominee' : 'Pet'}"><span class="for-wrap"><span class="for-name">${esc(who)}</span><span class="for-sub">${esc(orderSubline(o))}</span></span></td>
       <td class="cust-td" data-label="Customer" title="${esc(o.customer_email || '')}"><span class="cust-cell"><span class="cust-email">${esc(o.customer_email || o.customer_name || '—')}</span><span class="cust-mail">${renderEmailMarker(o)}</span></span></td>
-      <td data-label="Status"><span class="badge badge-${esc(o.status || 'pending')}">${esc(o.status === 'paid' ? 'to ship' : (o.status || 'pending'))}</span></td>
+      <td data-label="Status"><span class="badge badge-${esc(o.status || 'pending')}">${esc(o.status === 'paid' ? 'to ship' : o.status === 'awaiting_design' ? 'needs design' : (o.status || 'pending'))}</span></td>
       <td class="num-col" data-label="Total">${esc(orderAmountLabel(o))}</td>
       <td class="age-col" data-label="Age" title="${esc(fmtDate(o.created_at))}">${esc(fmtAge(o.created_at))}</td>
     </tr>`;

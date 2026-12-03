@@ -6,6 +6,7 @@
 
 import { getDb } from '../_shared/db.js';
 import { sendShippingNotificationEmail, sendStampShippedEmail, sendOrderConfirmationEmail, sendGoofyConfirmationEmail, sendGoofyShippedEmail } from '../_shared/email.js';
+import { syncShopifyFulfillment } from '../_shared/shopify.js';
 import { lineOfOrder, WAITLIST_LINES } from '../_shared/lines.js';
 import { createAndBuyLabel } from '../_shared/easypost.js';
 import { attributeOrder, getPaymentIntentId, createCompCoupon } from '../_shared/affiliate.js';
@@ -301,7 +302,14 @@ export async function onRequest(context) {
           }
         }
 
-        return json(200, { success: true, emailSent });
+        // Shopify-store orders: mark the Shopify order fulfilled once every
+        // license from it is printed or shipped (no-op for everything else).
+        let shopify;
+        if (row && row.src === 'shopify' && (justProcessed || crossedThreshold || ['processed', 'shipped', 'complete'].includes(row.status))) {
+          shopify = await syncShopifyFulfillment(env, db, row);
+        }
+
+        return json(200, { success: true, emailSent, shopify });
       }
 
       // ── Override USPS + fulfil ─────────────────────────────────────────
@@ -545,8 +553,13 @@ export async function onRequest(context) {
           }
         }
 
+        const shopify = order.src === 'shopify'
+          ? await syncShopifyFulfillment(env, db, { ...order, status: 'shipped', tracking_number: result.tracking_number })
+          : undefined;
+
         return json(200, {
           success:         true,
+          shopify,
           tracking_number: result.tracking_number,
           label_url:       result.label_url,
           rate:            result.rate,

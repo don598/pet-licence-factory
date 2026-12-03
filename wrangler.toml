@@ -15,6 +15,10 @@ SENDGRID_FROM_EMAIL = "hello@petlicensefactory.com"
 # browser via /api/pixels-config → public/pixels.js. Not a secret. Set META_PIXEL_ID
 # here too if/when we run Meta ads.
 TIKTOK_PIXEL_ID = "D98M0S3C77UDPAPRKQT0"
+# Shopify store for the Shop Campaigns test (functions/_shared/shopify.js).
+# Not a secret. SHOPIFY_WEBHOOK_SECRET / SHOPIFY_CLIENT_ID / SHOPIFY_CLIENT_SECRET
+# are Cloudflare secrets.
+SHOPIFY_STORE_DOMAIN = "7s2nq5-fx.myshopify.com"
 
 # Hyperdrive binding for AWS RDS PostgreSQL
 [[hyperdrive]]
