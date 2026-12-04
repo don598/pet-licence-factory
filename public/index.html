@@ -896,12 +896,14 @@ function openPreview(){
   m.classList.add('open'); m.setAttribute('aria-hidden','false');
   document.body.style.overflow = 'hidden';
   requestAnimationFrame(function(){ refreshPreview(); renderPhoto(); });
+  embedPost({ type:'plf-preview', open:true });  // store pop-up hides its own X meanwhile
 }
 function closePreview(){
   var m = $('previewModal');
   m.classList.remove('open'); m.setAttribute('aria-hidden','true');
   document.body.style.overflow = '';
   if(cur === TOTAL_STEPS) renderReviewCard();
+  embedPost({ type:'plf-preview', open:false });
 }
 // Reveal the "Preview yours" button (animated in) once any data is entered.
 var previewRevealed = false;
