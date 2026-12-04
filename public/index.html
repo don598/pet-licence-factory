@@ -253,6 +253,7 @@ input::placeholder{color:var(--faint);font-weight:600}
 #packWrap[hidden]{display:none}
 .st.skip .dot{opacity:.35}
 .st.skip .lab{text-decoration:line-through;opacity:.6}
+.st.gone{display:none}
 .upsell{display:flex;align-items:center;gap:13px;border:2px dashed var(--brand);border-radius:var(--radius-sm);padding:13px 14px;background:var(--brand-soft);margin-top:12px}
 .upsell[hidden]{display:none}
 .upsell .ui{font-size:28px;flex-shrink:0}
@@ -288,6 +289,9 @@ input::placeholder{color:var(--faint);font-weight:600}
 .summary .line.save{color:var(--good)}
 .summary hr{border:none;border-top:1px solid var(--line);margin:8px 0}
 .summary .total{font-size:19px;font-weight:900}
+.review-card{margin:2px 0 14px;text-align:center}
+.review-card img{display:block;width:100%;min-height:120px;border-radius:14px;background:var(--surface-2);box-shadow:0 12px 30px rgba(38,26,12,.18)}
+.review-edit{margin-top:10px;background:none;border:0;color:var(--brand-dk);font:inherit;font-weight:800;font-size:13px;cursor:pointer;text-decoration:underline;padding:4px}
 .recap{display:flex;align-items:center;gap:11px;background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:11px 13px;margin-bottom:14px}
 .recap .ri{font-size:13px;color:var(--muted);font-weight:700}
 .recap .ri b{color:var(--ink)}
@@ -420,6 +424,7 @@ footer{border-top:1px solid var(--line);background:var(--surface);padding:28px 0
 body.embed-mode header, body.embed-mode footer, body.embed-mode .proof,
 body.embed-mode .config-preview, body.embed-mode .pitch{display:none!important}
 body.embed-mode .wrap{padding-top:8px}
+body.embed-mode.on-review .preview-yours, body.design-mode.on-review .preview-yours{display:none!important}
 body.embed-mode .config{padding:8px 0 16px}
 /* Design mode (?design=<token>): a Shopify buyer designing an already-paid order. */
 body.design-mode .wiz-top .tot, body.embed-mode .wiz-top .tot,
@@ -581,6 +586,10 @@ body.design-mode .pitch .rating, body.design-mode .pitch .price-row, body.design
           <!-- Step 5: Review -->
           <div class="step-panel" data-step="5">
             <div class="step-title"><h2>Review &amp; checkout</h2></div>
+            <div class="review-card" id="reviewCard" hidden>
+              <img id="reviewCardImg" alt="Preview of your pet's license"/>
+              <button type="button" class="review-edit" id="reviewEdit">✏️ Adjust the photo</button>
+            </div>
             <div class="recap"><span class="ri" id="recapText">Looking good!</span></div>
             <div class="upsell" id="upsell" hidden>
               <span class="ui">🎁</span>
@@ -888,6 +897,7 @@ function closePreview(){
   var m = $('previewModal');
   m.classList.remove('open'); m.setAttribute('aria-hidden','true');
   document.body.style.overflow = '';
+  if(cur === TOTAL_STEPS) renderReviewCard();
 }
 // Reveal the "Preview yours" button (animated in) once any data is entered.
 var previewRevealed = false;
@@ -1167,14 +1177,17 @@ STEP_LABELS.forEach(function(label, i){
 var stNodes = [].slice.call(stepperEl.children);
 
 function renderStepper(){
+  var shown = 0;
   stNodes.forEach(function(st, i){
     var n = i+1;
-    st.classList.remove('done','active','clickable','skip');
-    if(skipped(n)){ st.classList.add('skip'); st.querySelector('.dot').textContent = '–'; return; }
+    st.classList.remove('done','active','clickable','skip','gone');
+    // Already paid for elsewhere (Shopify): skipped steps vanish and the rest renumber.
+    if(skipped(n)){ st.classList.add(PAID_ELSEWHERE ? 'gone' : 'skip'); st.querySelector('.dot').textContent = '–'; return; }
+    shown++;
     if(n < cur) st.classList.add('done');
     else if(n === cur) st.classList.add('active');
     if(n <= maxReached) st.classList.add('clickable');
-    st.querySelector('.dot').textContent = (n < cur) ? '✓' : n;
+    st.querySelector('.dot').textContent = (n < cur) ? '✓' : (PAID_ELSEWHERE ? shown : n);
   });
 }
 
@@ -1193,10 +1206,14 @@ function showStep(n, dir){
   var next = $('wizNext');
   if(n===TOTAL_STEPS){ next.classList.add('hidden'); }
   else { next.classList.remove('hidden'); next.innerHTML = (n===TOTAL_STEPS-1 ? 'Review order →' : 'Continue →'); }
-  $('stepCount').textContent = 'Step '+n+' of '+TOTAL_STEPS;
+  if(PAID_ELSEWHERE){
+    var vis=[]; for(var k=1;k<=TOTAL_STEPS;k++) if(!skipped(k)) vis.push(k);
+    $('stepCount').textContent = 'Step '+(vis.indexOf(n)+1)+' of '+vis.length;
+  } else $('stepCount').textContent = 'Step '+n+' of '+TOTAL_STEPS;
+  document.body.classList.toggle('on-review', n===TOTAL_STEPS);
   renderStepper();
   recalc();
-  if(n===TOTAL_STEPS){ updateRecap(); }
+  if(n===TOTAL_STEPS){ updateRecap(); renderReviewCard(); }
   // On small screens, bring the wizard (stepper) top into view for the new step
   if(window.innerWidth < 920){
     var wz = document.querySelector('.wizard');
@@ -1204,6 +1221,14 @@ function showStep(n, dir){
     window.scrollTo({top: Math.max(0, top), behavior:'smooth'});
   }
 }
+
+// Paid on Shopify: the review step shows the finished license itself.
+function renderReviewCard(){
+  if(!PAID_ELSEWHERE) return;
+  $('reviewCard').hidden = false;
+  renderLicence({width:900, quality:0.85}, function(url){ if(url) $('reviewCardImg').src = url; });
+}
+$('reviewEdit').addEventListener('click', function(){ openPreview(); });
 
 function updateRecap(){
   var first=$('fFirst').value.trim(), species=$('fSpecies').value;
@@ -1496,12 +1521,14 @@ if(EMBED_MODE){
   if(ef==='card'||ef==='bundle'||ef==='skin') setFormat(ef);
   state.packQty = (ef==='bundle') ? 1 : ep; recalc(); updateRecap();
   document.querySelector('[data-step="5"] .step-title h2').textContent='Review your license';
-  $('checkoutBtn').querySelector('.label').textContent='Looks good, continue to checkout';
+  $('checkoutBtn').querySelector('.label').textContent='Continue to checkout';
   $('checkoutBtn').querySelector('.ico').textContent='🐾';
+  renderStepper(); $('stepCount').textContent = 'Step 1 of '+[1,2,3,4,5].filter(function(k){ return !skipped(k); }).length;
   embedPost({ type:'plf-builder-ready' });
 }
 if(DESIGN_MODE){
   document.body.classList.add('design-mode');
+  renderStepper(); $('stepCount').textContent = 'Step 1 of '+[1,2,3,4,5].filter(function(k){ return !skipped(k); }).length;
   var pitchEl=document.querySelector('.pitch');
   if(pitchEl){ pitchEl.querySelector('h1').innerHTML='Let’s design your <span class="hl">pet’s license.</span>'; pitchEl.querySelector('.subtitle').textContent='Your order is paid. Add your pet’s photo and details below, preview it, and send it to the printer.'; }
   document.querySelector('[data-step="5"] .step-title h2').textContent='Review & send';
