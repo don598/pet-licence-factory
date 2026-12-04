@@ -50,6 +50,28 @@ export async function ensureShopifyColumns(db) {
   await db.query(`ALTER TABLE pet_orders ADD COLUMN IF NOT EXISTS shopify_fulfilled_at TIMESTAMPTZ`);
 }
 
+// Designs made on the Shopify product page before checkout (shopify-predesign.js).
+export async function ensurePredesignTable(db) {
+  await db.query(`CREATE TABLE IF NOT EXISTS shopify_predesigns (
+    token TEXT PRIMARY KEY,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    design JSONB NOT NULL,
+    photo TEXT,
+    preview TEXT,
+    used_at TIMESTAMPTZ,
+    order_id TEXT
+  )`);
+}
+
+// The predesign token a Shopify line item carries, if any.
+export function predesignTokenOf(lineItem) {
+  const props = (lineItem && lineItem.properties) || [];
+  const list = Array.isArray(props) ? props : Object.entries(props).map(([name, value]) => ({ name, value }));
+  const hit = list.find((p) => p && p.name === '_plf_design');
+  const t = hit && String(hit.value || '').trim();
+  return t && /^[0-9a-f]{24,64}$/.test(t) ? t : null;
+}
+
 export function randomToken(bytes = 18) {
   const a = new Uint8Array(bytes);
   crypto.getRandomValues(a);

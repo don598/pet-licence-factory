@@ -54,6 +54,20 @@ export async function onRequest(context) {
 
   if (path.startsWith('/api/')) return next();
 
+  // Builder embedded in the Shopify store's product page (design before
+  // checkout, see functions/api/shopify-predesign.js). Same homepage builder,
+  // but framable by Shopify stores only; every other page stays SAMEORIGIN.
+  if (path === '/shopify-builder' || path === '/shopify-builder/') {
+    const res = await serveAsset(env, request, url, '/');
+    const headers = new Headers(res.headers);
+    headers.delete('X-Frame-Options');
+    const csp = headers.get('Content-Security-Policy') || '';
+    headers.set('Content-Security-Policy',
+      (csp ? csp.replace(/;?\s*$/, '; ') : '') + "frame-ancestors 'self' https://*.myshopify.com https://petlicensefactory.com");
+    headers.set('Cache-Control', 'no-store');
+    return new Response(res.body, { status: res.status, headers });
+  }
+
   // Per-card licence QR (public/goofy/qr-config.js licenceUrl): the printed
   // code is HTTPS://GOOFYLICENSES.COM/L/<ORDER-ID> in caps (smaller QR grid).
   // Send it to the G.O.A.T. landing with the licence tracker and the order,

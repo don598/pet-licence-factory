@@ -416,8 +416,16 @@ footer{border-top:1px solid var(--line);background:var(--surface);padding:28px 0
   .st .lab{font-size:9px}
   .wizard{padding:16px}
 }
+/* Embed mode (inside the Shopify product page): just the builder. */
+body.embed-mode header, body.embed-mode footer, body.embed-mode .proof,
+body.embed-mode .config-preview, body.embed-mode .pitch{display:none!important}
+body.embed-mode .wrap{padding-top:8px}
+body.embed-mode .config{padding:8px 0 16px}
 /* Design mode (?design=<token>): a Shopify buyer designing an already-paid order. */
-body.design-mode .wiz-top .tot,
+body.design-mode .wiz-top .tot, body.embed-mode .wiz-top .tot,
+body.embed-mode #upsell, body.embed-mode #decal, body.embed-mode .subhead,
+body.embed-mode #discRow, body.embed-mode .summary, body.embed-mode .ship-note,
+body.embed-mode .trust, body.embed-mode #freeDigital,
 body.design-mode #upsell, body.design-mode #decal, body.design-mode .subhead,
 body.design-mode #discRow, body.design-mode .summary, body.design-mode .ship-note,
 body.design-mode .trust, body.design-mode #freeDigital,
@@ -717,6 +725,14 @@ function item(){
 // The order is already paid on Shopify; the builder just collects the design.
 var DESIGN_TOKEN = (new URLSearchParams(location.search).get('design')||'').trim();
 var DESIGN_MODE = /^[0-9a-f]{24,64}$/.test(DESIGN_TOKEN);
+// Embed mode: the builder inside the Shopify store's product page (an iframe
+// opened by its "Design yours" button). The buyer designs BEFORE paying; we
+// save the design and hand a token back to the store, which puts it on the
+// cart item. ?embed=shopify&format=skin|card|bundle&pack=1|2&origin=<store>
+var EMBED_Q = new URLSearchParams(location.search);
+var EMBED_MODE = EMBED_Q.get('embed') === 'shopify';
+var EMBED_ORIGIN = (function(o){ return /^https:\/\/[a-z0-9-]+\.myshopify\.com$/.test(o) || o === 'https://petlicensefactory.com' ? o : ''; })(EMBED_Q.get('origin')||'');
+var PAID_ELSEWHERE = DESIGN_MODE || EMBED_MODE;
 var state = { photo:null, crop:{cx:0.5,cy:0.5,zoom:1}, format:'skin', packQty:2, chipSize:'mini', wantsDecal:false, addrReal:false, discount:false };
 
 // Set once a free digital lead is captured (either the Step-5 form or the exit
@@ -1131,7 +1147,7 @@ function clearErr(){ $('errBox').classList.remove('show'); }
 // ═══════════════════════════════════════════════════
 var STEP_LABELS = ['Photo','Details','License','Chip','Review'];
 // A license card has no chip to line up with, so card-only orders skip step 4.
-function skipped(n){ return (n===4 && state.format==='card') || (n===3 && DESIGN_MODE); }
+function skipped(n){ return (n===4 && state.format==='card') || (n===3 && PAID_ELSEWHERE); }
 var TOTAL_STEPS = 5;
 var cur = 1, maxReached = 1;
 var panels = [].slice.call(document.querySelectorAll('.step-panel'));
@@ -1219,11 +1235,11 @@ function validateStep(n){
 function go(n, dir){ cur = n; maxReached = Math.max(maxReached, n); showStep(n, dir); }
 $('wizNext').addEventListener('click', function(){
   if(!validateStep(cur) || cur >= TOTAL_STEPS) return;
-  var n = cur+1; if(skipped(n)) n++;
+  var n = cur+1; while(n < TOTAL_STEPS && skipped(n)) n++;
   go(n, 'f');
 });
 $('wizBack').addEventListener('click', function(){
-  if(cur > 1){ var n = cur-1; if(skipped(n)) n--; go(n, 'b'); }
+  if(cur > 1){ var n = cur-1; while(n > 1 && skipped(n)) n--; go(n, 'b'); }
   clearErr();
 });
 // Deep link: ?format=card | bundle | skin preselects the license format.
@@ -1326,6 +1342,7 @@ function buildSnapshot(cb){ renderLicence({width:660,quality:0.8}, cb); }
 var checking=false;
 function checkout(){
   if(DESIGN_MODE){ submitDesign(); return; }
+  if(EMBED_MODE){ submitEmbedDesign(); return; }
   if(checking) return;
   clearErr();
   var first=$('fFirst').value.trim(), last=$('fLast').value.trim(), species=$('fSpecies').value;
@@ -1438,6 +1455,50 @@ function submitDesign(){
     checking=false; btn.classList.remove('loading'); btn.disabled=false;
     showErr(err.message||'Something went wrong saving your design. Please try again.');
   });
+}
+function embedPost(msg){ try{ if(EMBED_ORIGIN && window.parent !== window) window.parent.postMessage(msg, EMBED_ORIGIN); }catch(e){} }
+function submitEmbedDesign(){
+  if(checking) return;
+  clearErr();
+  var first=$('fFirst').value.trim(), last=$('fLast').value.trim(), species=$('fSpecies').value;
+  if(!state.photo){ go(1,'b'); showErr('Please add a photo of your pet first 📸'); return; }
+  if(!first||!last||!species||!$('fSex').value||!$('fDob').value||!$('fEyes').value||!$('fHeight').value.trim()||!$('fWeight').value.trim()){ go(2,'b'); showErr('Please complete all the license details.'); return; }
+  if(state.addrReal && (!$('fAddr1').value.trim()||!$('fAddr2').value.trim())){ go(2,'b'); showErr('Please complete the address fields (or turn that toggle off).'); return; }
+  checking=true;
+  var btn=$('checkoutBtn'); btn.classList.add('loading'); btn.disabled=true;
+  buildSnapshot(function(snap){
+    var body={
+      petFirstName:first, petLastName:last,
+      dlNumber:DLNUM, dob:dobToCard($('fDob').value), expDate:EXP, issDate:ISS,
+      sex:$('fSex').value, height:$('fHeight').value.trim().toUpperCase(),
+      weight:$('fWeight').value.trim(), eyeColor:$('fEyes').value, species:species,
+      addrLine1: state.addrReal ? $('fAddr1').value.trim() : '456 Woofington Drive',
+      addrLine2: state.addrReal ? $('fAddr2').value.trim() : 'Tailwag, TX 76543',
+      photo:state.photo, chipSize:state.chipSize, format:state.format, packQty:state.packQty,
+      preview: snap || null
+    };
+    fetch('/api/shopify-predesign',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
+    .then(function(r){ return r.json().then(function(d){ if(!r.ok) throw new Error(d.error||'save failed'); return d; }); })
+    .then(function(d){
+      if(window.PLFTrack) PLFTrack.step('shopify_predesign_saved');
+      embedPost({ type:'plf-design-ready', token:d.token, petName:(first+' '+last).trim(), format:state.format, packQty:state.packQty });
+      designDone('<h2>🎉 '+dEsc(first)+'’s license is ready!</h2><p>Taking you to checkout…</p>');
+    })
+    .catch(function(err){
+      checking=false; btn.classList.remove('loading'); btn.disabled=false;
+      showErr(err.message||'Something went wrong saving your design. Please try again.');
+    });
+  });
+}
+if(EMBED_MODE){
+  document.body.classList.add('embed-mode');
+  var ef=(EMBED_Q.get('format')||'').toLowerCase(), ep=parseInt(EMBED_Q.get('pack'),10)===2?2:1;
+  if(ef==='card'||ef==='bundle'||ef==='skin') setFormat(ef);
+  state.packQty = (ef==='bundle') ? 1 : ep; recalc(); updateRecap();
+  document.querySelector('[data-step="5"] .step-title h2').textContent='Review your license';
+  $('checkoutBtn').querySelector('.label').textContent='Looks good, continue to checkout';
+  $('checkoutBtn').querySelector('.ico').textContent='🐾';
+  embedPost({ type:'plf-builder-ready' });
 }
 if(DESIGN_MODE){
   document.body.classList.add('design-mode');
@@ -1565,7 +1626,7 @@ function submitFreeLicence(email, ui){
 
   function capped(){ try{ return sessionStorage.getItem('plf_exit_shown')==='1'; }catch(e){ return shownFallback; } }
   function markCapped(){ shownFallback=true; try{ sessionStorage.setItem('plf_exit_shown','1'); }catch(e){} }
-  function eligible(){ return !DESIGN_MODE && !!state.photo && !freeLeadSubmitted && !checking && !isOpen && !capped(); }
+  function eligible(){ return !PAID_ELSEWHERE && !!state.photo && !freeLeadSubmitted && !checking && !isOpen && !capped(); }
 
   function showMsg(text, kind){ msg.textContent=text; msg.className='fd-msg show '+(kind||''); }
   function clearMsg(){ msg.textContent=''; msg.className='fd-msg'; }
