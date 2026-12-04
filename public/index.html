@@ -584,7 +584,7 @@ body.design-mode .pitch .rating, body.design-mode .pitch .price-row, body.design
               <div class="opt-card chip-card sel" data-chip="mini"><span class="badge">MOST COMMON</span><span class="check">✓</span><img src="images/mini-chip.png" alt="Mini chip"/><span class="ot">Mini Chip</span><span class="od">The smaller chip on most cards</span></div>
               <div class="opt-card chip-card" data-chip="standard"><span class="check">✓</span><img src="images/classic-chip.png" alt="Classic chip"/><span class="ot">Classic Chip</span><span class="od">The larger chip on some cards</span></div>
             </div>
-            <div class="tip"><span>💳</span><span>Not sure? Most debit &amp; credit cards use the smaller <b>Mini</b> chip. Only some cards have the larger <b>Classic</b> — check yours to be sure.</span></div>
+            <div class="tip"><span>💳</span><span>Not sure? Most debit &amp; credit cards use the smaller <b>Mini</b> chip. Only some cards have the larger <b>Classic</b>, so check yours to be sure.</span></div>
           </div>
 
           <!-- Step 5: Review -->
@@ -1230,7 +1230,7 @@ function showStep(n, dir){
 function renderReviewCard(){
   if(!PAID_ELSEWHERE) return;
   $('reviewCard').hidden = false;
-  renderLicence({width:900, quality:0.85}, function(url){ if(url) $('reviewCardImg').src = url; });
+  renderLicence({width:1320, quality:0.9}, function(url){ if(url) $('reviewCardImg').src = url; });
 }
 $('reviewEdit').addEventListener('click', function(){ openPreview(); });
 
