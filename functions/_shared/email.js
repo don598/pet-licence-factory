@@ -312,6 +312,22 @@ const GOOFY_EMAIL_LINES = {
     anotherCta: '🤡 Certify another Clown →',
     chambers: 'left the big top',
   },
+  bum: {
+    id: 'bum',
+    slug: '/bum',
+    emoji: '🪪',
+    name: 'Certified Bum License',
+    kitName: 'Certified Bum License kit',
+    authority: 'Department of Unemployed Affairs',
+    authorityUpper: 'DEPARTMENT OF UNEMPLOYED AFFAIRS',
+    bodyShort: 'The Department',
+    filingLabel: 'DEPARTMENT FILING NUMBER',
+    sealPath: '/goofy/images/bum/seal-email.png',
+    sealAlt: 'Certified Bum seal',
+    anotherQ: 'Know another freeloader?',
+    anotherCta: '🪪 Report another Bum →',
+    chambers: 'left the waiting room',
+  },
 };
 function goofyLineEmail(line) {
   const k = String(line || 'goat').trim().toLowerCase();

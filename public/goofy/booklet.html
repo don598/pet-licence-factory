@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>Goofy Licenses — 2-Up Printable Booklet</title>
+<title>Goofy Licenses: 2-Up Printable Booklet</title>
 <meta name="description" content="Print-ready 2-up US Letter double-sided booklet generator for every Goofy License line."/>
 <meta name="robots" content="noindex, nofollow"/>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📖</text></svg>">
@@ -543,7 +543,7 @@ function render(){
   var lineId = $('fLine').value || 'goat';
   var spec = window.GOOFY_LINE_SPECS.get(lineId);
   document.documentElement.style.setProperty('--accent', (spec.booklet && spec.booklet.borderColor) || '#9b1c2c');
-  document.title = spec.name + ' — 2-Up Booklet';
+  document.title = spec.name + ': 2-Up Booklet';
 
   var showQr = $('fShowQr').checked;
   var batch = $('fBatch').value.trim() || (spec.id + '-booklet');

@@ -64,6 +64,23 @@
       color: { ink: '#A3174F', tint: '#FADDE8', dot: '#D6336C', panel: '#F9E6EE' }
     },
     {
+      id: 'bum',
+      name: 'Certified Bum License',
+      short: 'Bum',
+      audience: 'For your freeloader bro',
+      maker: 'Department of Unemployed Affairs',
+      status: 'live',
+      priceFrom: '$4.95',
+      priceNote: 'Standard $4.95 · Custom with photo $8.95',
+      blurb: 'Zero motion, maximum excuses. Printed on a real card with The Bum Code booklet and a Certificate of Zero Motion.',
+      cta: 'Certify a bum',
+      url: '/bum',
+      image: '/goofy-home/bum-card-custom.jpg',
+      certificateUrl: '/goofy/certificate?line=bum',
+      bookletUrl: '/goofy/booklet?line=bum',
+      color: { ink: '#223E5C', tint: '#DFE9EE', dot: '#A92629', panel: '#E6EFF2' }
+    },
+    {
       id: 'forklift',
       name: 'Forklift Certified',
       short: 'Forklift',

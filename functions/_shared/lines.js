@@ -8,10 +8,11 @@
 // lineOfBrand() folds it in so both read the same everywhere.
 
 export const LINES = {
-  plc:      { id: 'plc',      name: "Pet Driver's License", status: 'live' },
-  goat:     { id: 'goat',     name: 'G.O.A.T. License',     status: 'live', licenceNo: 'GOAT-0001', authority: 'The Council of G.O.A.T. Affairs', descriptor: 'GOAT' },
-  clown:    { id: 'clown',    name: 'Clown License',        status: 'live', licenceNo: 'HONK-777-LOL', authority: 'International Order of Clowns', descriptor: 'CLOWN' },
-  forklift: { id: 'forklift', name: 'Forklift Certified',   status: 'soon' },
+  plc:      { id: 'plc',      name: "Pet Driver's License",  status: 'live' },
+  goat:     { id: 'goat',     name: 'G.O.A.T. License',      status: 'live', licenceNo: 'GOAT-0001',   authority: 'The Council of G.O.A.T. Affairs', descriptor: 'GOAT' },
+  clown:    { id: 'clown',    name: 'Clown License',         status: 'live', licenceNo: 'HONK-777-LOL', authority: 'International Order of Clowns',  descriptor: 'CLOWN' },
+  bum:      { id: 'bum',      name: 'Certified Bum License', status: 'live', licenceNo: 'BROKE-000-JOB', authority: 'Department of Unemployed Affairs', descriptor: 'BUM' },
+  forklift: { id: 'forklift', name: 'Forklift Certified',    status: 'soon' },
 };
 
 // Lines that take waitlist signups (plus the free-text suggestion box).
@@ -26,8 +27,9 @@ export const WAITLIST_LINES = Object.values(LINES)
 // Email Routing forwards hello@goofylicenses.com to contact@creditcardart.com,
 // so replies land in the same inbox as everything else.
 export const LINE_SENDER = {
-  goat:  { name: 'The Council of G.O.A.T. Affairs', email: 'hello@goofylicenses.com' },
-  clown: { name: 'International Order of Clowns',   email: 'hello@goofylicenses.com' },
+  goat:  { name: 'The Council of G.O.A.T. Affairs',   email: 'hello@goofylicenses.com' },
+  clown: { name: 'International Order of Clowns',     email: 'hello@goofylicenses.com' },
+  bum:   { name: 'Department of Unemployed Affairs',  email: 'hello@goofylicenses.com' },
 };
 
 export function lineOfBrand(brand) {

@@ -178,6 +178,13 @@ def main():
     p.add_argument("--sample-recipient", default="Tyler Honks")
     p.add_argument("--sample-giver", default="Jake Brewster")
     p.add_argument("--sample-anon-recipient", default="Chloe Giggles")
+    p.add_argument("--photo-box", default="55,164,238,285,14", help="x,y,w,h,r")
+    p.add_argument("--name-x", type=int, default=452)
+    p.add_argument("--name-base", type=int, default=199)
+    p.add_argument("--sig-anon-label", default="OFFICIAL CLOWN SIGNATURE")
+    p.add_argument("--sig-left-label", default="CLOWN SIGNATURE")
+    p.add_argument("--ink-rgb", default="20,35,92", help="r,g,b for signature rule & label")
+    p.add_argument("--placeholder-rgb", default="40,86,175", help="r,g,b for YOUR PHOTO HERE")
     args = p.parse_args()
 
     os.makedirs(args.out_dir, exist_ok=True)
@@ -187,23 +194,25 @@ def main():
     crop_rect = tuple(map(int, args.mascot_crop.split(","))) if args.mascot_crop else None
     matrix = qr_matrix(args.qr_url, args.qr_js)
 
-    # Exact locked Clown card coordinates (mirrored in public/goofy/line-specs.js)
-    PHOTO_BOX = {"x": 55, "y": 164, "w": 238, "h": 285, "r": 14}
+    pb = list(map(int, args.photo_box.split(",")))
+    PHOTO_BOX = {"x": pb[0], "y": pb[1], "w": pb[2], "h": pb[3], "r": pb[4]}
     QR_BOX = {"x": 862, "y": 18, "w": 122, "h": 122, "pad": 6, "r": 10}
-    NAME_FIELD = {"x": 452, "w": 295, "base": 199, "max": 28}
+    NAME_FIELD = {"x": args.name_x, "w": 295, "base": args.name_base, "max": 28}
     SIG_ANON = (545, 945, 582)         # x0, x1, rule_y
-    SIG_GIVER_L = (488, 724, 582)      # CLOWN SIGNATURE
+    SIG_GIVER_L = (488, 724, 582)      # Left signature
     SIG_GIVER_R = (748, 984, 582)      # PRESENTED BY
+    ink_col = tuple(map(int, args.ink_rgb.split(",")))
+    ph_col = tuple(map(int, args.placeholder_rgb.split(",")))
 
     # 1. bg-custom-anon.png (blank template for custom anonymous orders)
     bg_anon = base.copy()
-    draw_sig_rule(bg_anon, SIG_ANON[0], SIG_ANON[1], SIG_ANON[2], "OFFICIAL CLOWN SIGNATURE")
+    draw_sig_rule(bg_anon, SIG_ANON[0], SIG_ANON[1], SIG_ANON[2], args.sig_anon_label, ink_col)
     bg_anon.save(os.path.join(args.out_dir, "bg-custom-anon.png"), optimize=True)
 
     # 2. bg-custom-giver.png (blank template for custom with-giver orders)
     bg_giver = base.copy()
-    draw_sig_rule(bg_giver, SIG_GIVER_L[0], SIG_GIVER_L[1], SIG_GIVER_L[2], "CLOWN SIGNATURE")
-    draw_sig_rule(bg_giver, SIG_GIVER_R[0], SIG_GIVER_R[1], SIG_GIVER_R[2], "PRESENTED BY")
+    draw_sig_rule(bg_giver, SIG_GIVER_L[0], SIG_GIVER_L[1], SIG_GIVER_L[2], args.sig_left_label, ink_col)
+    draw_sig_rule(bg_giver, SIG_GIVER_R[0], SIG_GIVER_R[1], SIG_GIVER_R[2], "PRESENTED BY", ink_col)
     bg_giver.save(os.path.join(args.out_dir, "bg-custom-giver.png"), optimize=True)
 
     # 3. product-standard.png (Standard Clown kit — Bobo portrait + name + sig + QR)
@@ -239,12 +248,12 @@ def main():
 
     # 6. product-template-giver.png & product-template-anon.png (Carousel templates)
     tpl_giver = bg_giver.copy()
-    draw_photo_placeholder(tpl_giver, PHOTO_BOX)
+    draw_photo_placeholder(tpl_giver, PHOTO_BOX, ph_col)
     draw_qr_badge(tpl_giver, QR_BOX, matrix)
     tpl_giver.save(os.path.join(args.out_dir, "product-template-giver.png"), optimize=True)
 
     tpl_anon = bg_anon.copy()
-    draw_photo_placeholder(tpl_anon, PHOTO_BOX)
+    draw_photo_placeholder(tpl_anon, PHOTO_BOX, ph_col)
     draw_qr_badge(tpl_anon, QR_BOX, matrix)
     tpl_anon.save(os.path.join(args.out_dir, "product-template-anon.png"), optimize=True)
 

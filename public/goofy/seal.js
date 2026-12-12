@@ -70,6 +70,36 @@
     '</g>' +
     SIDE_STARS;
 
+  // ── BUM — Open empty wallet + moth flying out (pure #000 thermal-safe) ───
+  var BUM_ART =
+    '<defs><clipPath id="{ID}In"><circle cx="60" cy="60" r="37.3"/></clipPath></defs>' +
+    RINGS +
+    '<g clip-path="url(#{ID}In)">' +
+      // Dashed flight trail + tiny moth escaping the empty wallet
+      '<path d="M55,55 Q57,38 71,37" fill="none" stroke="#000" stroke-width="1.3" stroke-dasharray="2.5 2.5"/>' +
+      '<g transform="translate(76 37) rotate(-18)" fill="#000">' +
+        '<ellipse cx="-4.5" cy="-2" rx="5.5" ry="3.2" transform="rotate(-24 -4.5 -2)"/>' +
+        '<ellipse cx="4.5" cy="-2" rx="5.5" ry="3.2" transform="rotate(24 4.5 -2)"/>' +
+        '<ellipse cx="-3.5" cy="2.6" rx="3.8" ry="2.2" transform="rotate(22 -3.5 2.6)"/>' +
+        '<ellipse cx="3.5" cy="2.6" rx="3.8" ry="2.2" transform="rotate(-22 3.5 2.6)"/>' +
+        '<ellipse cx="0" cy="0" rx="1.6" ry="5" fill="#000"/>' +
+      '</g>' +
+      // Open bi-fold empty wallet silhouette with crisp white pocket lines
+      '<g fill="#000">' +
+        '<path d="M32,57 L59,51 L88,57 L88,84 L59,78 L32,84 Z"/>' +
+      '</g>' +
+      '<g fill="none" stroke="#fff" stroke-width="1.5" stroke-linejoin="round">' +
+        '<line x1="59" y1="51" x2="59" y2="78"/>' +
+        '<line x1="36" y1="63" x2="55" y2="59"/>' +
+        '<line x1="36" y1="69" x2="55" y2="65"/>' +
+        '<line x1="36" y1="75" x2="55" y2="71"/>' +
+        '<path d="M64,59 L83,63 L83,76 L64,72 Z"/>' +
+        '<path d="M64,62 L73.5,68 L83,65"/>' +
+      '</g>' +
+      '<circle cx="73.5" cy="70.5" r="1.5" fill="#fff"/>' +
+    '</g>' +
+    SIDE_STARS;
+
   // ── GENERIC / AI-GENERATED SEAL — bold star emblem + custom ring text ─────
   var GENERIC_ART =
     '<defs><clipPath id="{ID}In"><circle cx="60" cy="60" r="37.3"/></clipPath></defs>' +
@@ -96,6 +126,14 @@
       text: [
         { text: 'CERTIFIED CLOWN', r: 43.1, size: 8.8, ls: 1.4, bottom: false },
         { text: 'LAUGH MORE - WORRY LESS', r: 49.7, size: 6.7, ls: 0.85, bottom: true }
+      ]
+    },
+    bum: {
+      art: BUM_ART,
+      label: 'Certified Bum seal',
+      text: [
+        { text: 'CERTIFIED BUM', r: 43.1, size: 9.4, ls: 1.6, bottom: false },
+        { text: 'NO MOTION - NO SHAME', r: 49.7, size: 7.2, ls: 1.0, bottom: true }
       ]
     },
     generic: {

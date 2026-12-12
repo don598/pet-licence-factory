@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Goofy Licenses: 6x4 Envelope Label</title>
+<meta name="description" content="Print-ready 6x4 thermal-safe receiver address envelope label for every Goofy License line."/>
+<meta name="robots" content="noindex, nofollow"/>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>✉️</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Pinyon+Script&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--ink:#2b2118;--muted:#7c7264;--paper:#fffdf7}
+body{background:#3a332a;color:var(--ink);font-family:'Inter',sans-serif;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:22px 16px 60px}
+.toolbar{background:var(--paper);border-radius:12px;padding:14px 16px;max-width:6in;width:100%;margin-bottom:18px;display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+.toolbar .field{flex:1 1 130px}
+.toolbar label{display:block;font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin-bottom:5px}
+.toolbar input,.toolbar select{width:100%;border:2px solid rgba(120,90,20,.28);border-radius:8px;font-size:14px;padding:8px 10px;font-family:inherit;background:#fff;color:var(--ink)}
+.toolbar button{background:#f5c542;color:#2a1a05;font-weight:800;font-size:14px;padding:10px 18px;border-radius:10px;border:0;cursor:pointer;font-family:inherit}
+.toolbar .hint{flex:1 1 100%;font-size:12px;color:var(--muted);line-height:1.5}
+
+/* Pure #000 on #fff 6x4 landscape envelope sticker (exact match to Command Station) */
+.env{position:relative;width:6in;height:4in;background:#fff;color:#000;overflow:hidden;box-shadow:0 14px 40px rgba(0,0,0,.4)}
+.ge-frame{position:absolute;inset:0.1in;border:2.5px solid #000;pointer-events:none}
+.ge-frame.inner{inset:0.15in;border-width:1px}
+.ge-sender{position:absolute;top:0.3in;left:0.32in;display:flex;flex-direction:column;gap:1px;font-size:7.5pt;line-height:1.35}
+.ge-sender b{font-family:'Cinzel',serif;font-weight:700;font-size:8pt;letter-spacing:1px}
+.ge-official{position:absolute;top:0.28in;right:0.32in;border:3px double #000;padding:4px 8px;text-align:center;font-family:'Cinzel',serif;font-weight:700;font-size:6.5pt;line-height:1.3;letter-spacing:0.8px}
+.ge-official small{display:block;font-family:'Inter',sans-serif;font-weight:600;font-size:4.8pt;letter-spacing:0.3px;margin-top:2px}
+.ge-center{position:absolute;top:1.12in;left:0.4in;right:0.4in;display:flex;flex-direction:column;align-items:center;text-align:center}
+.ge-order{display:flex;align-items:center;gap:8px;font-family:'Cinzel',serif;font-weight:700;font-size:7pt;letter-spacing:2.5px}
+.ge-order span{width:0.45in;height:1px;background:#000}
+.ge-script{font-family:'Pinyon Script',cursive;font-size:21pt;line-height:1.1;margin:3px 0 2px;-webkit-text-stroke:0.25px #000}
+.ge-name{font-weight:700;font-size:17pt;line-height:1.15;margin-bottom:3px;max-width:100%;overflow-wrap:anywhere}
+.ge-addr{font-weight:500;font-size:13.5pt;line-height:1.3}
+.ge-nominated{position:absolute;bottom:0.3in;left:0.32in;display:flex;flex-direction:column;gap:2px;max-width:3.2in}
+.ge-nominated b{font-weight:700;font-size:7.5pt;letter-spacing:1.2px;text-transform:uppercase}
+.ge-nominated span{font-size:6.5pt;letter-spacing:1px}
+.ge-seal{position:absolute;bottom:0.24in;right:0.28in;display:flex;align-items:center;gap:8px}
+.ge-seal div{text-align:right;font-family:'Cinzel',serif;font-weight:700;font-size:6.5pt;line-height:1.35;letter-spacing:0.8px}
+.ge-seal svg{width:0.83in;height:0.83in;display:block}
+
+@media print{
+  html,body{width:6in;height:4in;margin:0 !important;padding:0 !important;background:#fff !important;display:block !important}
+  body > :not(.env){display:none !important}
+  .env{box-shadow:none !important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+@page{size:6in 4in landscape;margin:0}
+</style>
+</head>
+<body>
+
+<div class="toolbar">
+  <div class="field"><label for="fLine">Line (?line=)</label><select id="fLine"></select></div>
+  <div class="field"><label for="fName">Recipient (?name=)</label><input id="fName" type="text" maxlength="40" value="Carter Loflin"/></div>
+  <div class="field"><label for="fAddr1">Street (?addr1=)</label><input id="fAddr1" type="text" maxlength="80" value="505 Woodland Hills Dr"/></div>
+  <div class="field"><label for="fCity">City, State ZIP (?city=)</label><input id="fCity" type="text" maxlength="80" value="Athens, GA 30606"/></div>
+  <div class="field"><label for="fGiver">Giver (?giver=)</label><input id="fGiver" type="text" maxlength="40" placeholder="Optional"/></div>
+  <div class="field"><label for="fOrder">Filing No (?o=)</label><input id="fOrder" type="text" maxlength="40" value="GOOFY-1796256323543-DEMO"/></div>
+  <button type="button" id="btnPrint">🖨 Print 6×4</button>
+  <p class="hint">Pure black on white 6×4 landscape envelope label, matching the thermal printer layout in Command Station.</p>
+</div>
+
+<div class="env" id="env">
+  <div class="ge-frame"></div><div class="ge-frame inner"></div>
+  <div class="ge-sender"><b id="eSender"></b></div>
+  <div class="ge-official" id="eOfficial"></div>
+  <div class="ge-center">
+    <div class="ge-order"><span></span><em style="font-style:normal" id="eOrderLine"></em><span></span></div>
+    <div class="ge-script" id="eDeliver"></div>
+    <div class="ge-name" id="eName"></div>
+    <div class="ge-addr" id="eAddr"></div>
+  </div>
+  <div class="ge-nominated">
+    <b id="eNomLine"></b>
+    <span id="eFiling"></span>
+  </div>
+  <div class="ge-seal"><div id="eWarn"></div><span id="eSeal"></span></div>
+</div>
+
+<script src="/goofy/line-specs.js"></script>
+<script src="/goofy/seal.js"></script>
+<script>
+(function(){
+'use strict';
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+var sel = $('fLine');
+if (window.GOOFY_LINE_SPECS) {
+  sel.innerHTML = window.GOOFY_LINE_SPECS.list().map(function(s){
+    return '<option value="' + esc(s.id) + '">' + esc(s.emoji + ' ' + s.name) + '</option>';
+  }).join('');
+}
+
+var qs;
+try { qs = new URLSearchParams(window.location.search); } catch (e) { qs = { get:function(){ return null; } }; }
+var lineParam = (qs.get('line') || '').trim().toLowerCase();
+if (lineParam && window.GOOFY_LINE_SPECS && window.GOOFY_LINE_SPECS.has(lineParam)) sel.value = window.GOOFY_LINE_SPECS.normalize(lineParam);
+else if (window.GOOFY_LINE_SPECS) sel.value = window.GOOFY_LINE_SPECS.detectFromPath();
+if (qs.get('name')) $('fName').value = qs.get('name');
+if (qs.get('addr1')) $('fAddr1').value = qs.get('addr1');
+if (qs.get('city')) $('fCity').value = qs.get('city');
+if (qs.get('giver')) $('fGiver').value = qs.get('giver');
+if (qs.get('o')) $('fOrder').value = qs.get('o');
+
+function render(){
+  var lid = sel.value || 'goat';
+  var spec = window.GOOFY_LINE_SPECS.get(lid);
+  var ev = (spec && spec.envelope) || {};
+  document.title = ((spec && spec.name) || 'Goofy') + ': 6x4 Envelope Label';
+  $('eSender').textContent = ev.sender || spec.authorityUpper;
+  $('eOfficial').innerHTML = ev.officialHtml || '';
+  $('eOrderLine').textContent = ev.orderLine || '';
+  $('eDeliver').textContent = ev.deliverLine || 'Deliver to the Honorable';
+  $('eName').textContent = $('fName').value.trim() || 'Recipient';
+  $('eAddr').innerHTML = esc($('fAddr1').value.trim()) + '<br>' + esc($('fCity').value.trim());
+  var gv = $('fGiver').value.trim();
+  $('eNomLine').textContent = gv ? ('Nominated by ' + gv) : (ev.stdNote || 'Nominated by a friend');
+  $('eFiling').textContent = 'FILING NO. ' + ($('fOrder').value.trim() || 'GOOFY-0001');
+  $('eWarn').innerHTML = ev.warningHtml || '';
+  $('eSeal').innerHTML = window.GOOFY_SEAL ? window.GOOFY_SEAL.svg('envPreview', null, lid) : '';
+  try {
+    var u = new URL(window.location.href);
+    u.searchParams.set('line', lid);
+    window.history.replaceState(null, '', u.toString());
+  } catch (e) {}
+}
+
+['fLine','fName','fAddr1','fCity','fGiver','fOrder'].forEach(function(id){
+  $(id).addEventListener($(id).tagName === 'SELECT' ? 'change' : 'input', render);
+});
+$('btnPrint').addEventListener('click', function(){ window.print(); });
+render();
+})();
+</script>
+</body>
+</html>

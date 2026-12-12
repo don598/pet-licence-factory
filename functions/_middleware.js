@@ -33,6 +33,7 @@ const SOON_PATHS = new Set(['/forklift']);
 function isGoatPage(path) {
   if (path === '/goat' || path.startsWith('/goat/')) return true;
   if (path === '/clown' || path.startsWith('/clown/')) return true;
+  if (path === '/bum' || path.startsWith('/bum/')) return true;
   if (path === '/goofy' || path === '/goofy/') return true;
   return path.startsWith('/goofy/') && !/\.(?!html$)[a-z0-9]+$/i.test(path);
 }

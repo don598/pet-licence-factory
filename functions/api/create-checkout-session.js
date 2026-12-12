@@ -139,14 +139,14 @@ export async function onRequest(context) {
     const gAmount = gVariant === 'standard' ? GOOFY_PRICES.standard : GOOFY_PRICES.custom;
     const lName = (lineMeta && lineMeta.name) || 'G.O.A.T. License';
     const gNames = {
-      'standard':     `${lName} — Standard Nomination`,
-      'custom-giver': `${lName} — Custom Nomination (with giver credit)`,
-      'custom-anon':  `${lName} — Custom Nomination (anonymous)`,
+      'standard':     `${lName}: Standard Nomination`,
+      'custom-giver': `${lName}: Custom Nomination (with giver credit)`,
+      'custom-anon':  `${lName}: Custom Nomination (anonymous)`,
     };
     const gDescs = {
-      'standard':     `Certified ${lName} kit mailed to your nominee — $4.95 nomination processing fee, all-in.`,
-      'custom-giver': `Custom ${lName} with nominee name & photo, presented by you — $8.95 nomination processing fee, all-in.`,
-      'custom-anon':  `Custom ${lName} with nominee name & photo, no giver named — $8.95 nomination processing fee, all-in.`,
+      'standard':     `Certified ${lName} kit mailed to your nominee. $4.95 nomination processing fee, all-in.`,
+      'custom-giver': `Custom ${lName} with nominee name & photo, presented by you. $8.95 nomination processing fee, all-in.`,
+      'custom-anon':  `Custom ${lName} with nominee name & photo, no giver named. $8.95 nomination processing fee, all-in.`,
     };
     lineItems.length = 0;
     lineItems.push({
