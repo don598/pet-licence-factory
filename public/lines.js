@@ -42,8 +42,26 @@
       cta: 'Nominate a legend',
       url: '/goat',
       image: '/goofy-home/goat-card-custom.jpg',
-      certificateUrl: '/goofy/certificate',
+      certificateUrl: '/goofy/certificate?line=goat',
+      bookletUrl: '/goofy/booklet?line=goat',
       color: { ink: '#7A4F05', tint: '#F5EAD0', dot: '#A86E0A', panel: '#EDE4D0' }
+    },
+    {
+      id: 'clown',
+      name: 'Clown License',
+      short: 'Clown',
+      audience: 'For the class clown',
+      maker: 'International Order of Clowns',
+      status: 'live',
+      priceFrom: '$4.95',
+      priceNote: 'Standard $4.95 · Custom with photo $8.95',
+      blurb: 'Fully licensed to honk across all 50 states. Printed on a real card and mailed with The Clown Code booklet and certificate.',
+      cta: 'Certify a clown',
+      url: '/clown',
+      image: '/goofy-home/clown-card-custom.jpg',
+      certificateUrl: '/goofy/certificate?line=clown',
+      bookletUrl: '/goofy/booklet?line=clown',
+      color: { ink: '#A3174F', tint: '#FADDE8', dot: '#D6336C', panel: '#F9E6EE' }
     },
     {
       id: 'forklift',
@@ -54,16 +72,6 @@
       blurb: 'For the friend who has never driven a forklift. Or has, spectacularly.',
       url: '/forklift',
       color: { ink: '#9A4A00', tint: '#FCE6D2', dot: '#D9731A' }
-    },
-    {
-      id: 'clown',
-      name: 'Clown License',
-      short: 'Clown',
-      audience: 'For the class clown',
-      status: 'soon',
-      blurb: 'Fully licensed to honk. Valid at parties, offices and family reunions.',
-      url: '/clown',
-      color: { ink: '#A3174F', tint: '#FADDE8', dot: '#D6336C' }
     }
   ];
 
@@ -78,6 +86,11 @@
     // Which line an order row belongs to. Prefers the API's `line`, then the
     // stored brand ('goofy' is the legacy spelling of 'goat'), then the
     // order-id prefix. Anything unknown is a pet order.
+    // True for any Goofy Licenses line (goat, clown, forklift…) — everything except plc.
+    isGoofy: function (idOrOrder) {
+      var id = typeof idOrOrder === 'string' ? idOrOrder : this.lineOf(idOrOrder);
+      return !!id && id !== 'plc' && !!byId[id];
+    },
     lineOf: function (order) {
       if (!order) return 'plc';
       if (order.line && byId[order.line]) return order.line;

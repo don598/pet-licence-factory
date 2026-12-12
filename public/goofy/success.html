@@ -126,19 +126,25 @@ footer .fine{font-size:12px;color:var(--muted);opacity:.75;line-height:1.7}
 
 </div>
 
+<script src="/goofy/line-specs.js?v=20261212"></script>
 <script src="/affiliate-tracker.js"></script>
 <script src="/pixels.js"></script>
 <script src="/plf-track.js" defer></script>
 <script>
-// Paid: drop the builder's saved checkout draft (see "Resume after Stripe" in
-// /goofy/index.html) so a later visit starts a fresh nomination.
+// Paid: drop the builder's saved checkout draft so a later visit starts fresh.
 (function(){
   try {
     var open = indexedDB.open('goofy-builder', 1);
     open.onupgradeneeded = function(){ open.result.createObjectStore('drafts'); };
     open.onsuccess = function(){
       var db = open.result;
-      try { var tx = db.transaction('drafts', 'readwrite'); tx.objectStore('drafts').delete('checkout'); tx.oncomplete = tx.onerror = function(){ db.close(); }; }
+      try {
+        var tx = db.transaction('drafts', 'readwrite');
+        var st = tx.objectStore('drafts');
+        st.delete('checkout');
+        if (window.GOOFY_LINE_SPECS) st.delete('checkout_' + window.GOOFY_LINE_SPECS.detectFromPath());
+        tx.oncomplete = tx.onerror = function(){ db.close(); };
+      }
       catch (e) { db.close(); }
     };
   } catch (e) {}
@@ -155,12 +161,56 @@ footer .fine{font-size:12px;color:var(--muted);opacity:.75;line-height:1.7}
 var params    = new URLSearchParams(window.location.search);
 var orderId   = params.get('order_id') || '';
 var sessionId = params.get('session_id') || '';
+var lineId    = (params.get('line') || '').trim().toLowerCase();
+if (!lineId) {
+  try {
+    var _rawPrev = JSON.parse(localStorage.getItem('goofy_last_preview') || '{}');
+    if (_rawPrev && _rawPrev.line) lineId = String(_rawPrev.line).toLowerCase();
+  } catch (e) {}
+}
+var SPEC = window.GOOFY_LINE_SPECS ? window.GOOFY_LINE_SPECS.get(lineId || window.GOOFY_LINE_SPECS.detectFromPath()) : null;
+if (SPEC) {
+  var th = SPEC.theme || {}, sc = SPEC.success || {}, ui = SPEC.ui || {};
+  var rs = document.documentElement.style;
+  if (th.bg) rs.setProperty('--bg', th.bg);
+  if (th.bg2) rs.setProperty('--bg2', th.bg2);
+  if (th.gold) rs.setProperty('--gold', th.gold);
+  if (th.gold2) rs.setProperty('--gold2', th.gold2);
+  if (th.cream) rs.setProperty('--cream', th.cream);
+  if (th.muted) rs.setProperty('--muted', th.muted);
+  if (th.line) rs.setProperty('--line', th.line);
+  var brandA = document.querySelector('.nav .brand');
+  if (brandA) {
+    brandA.setAttribute('href', SPEC.slug || '/goofy/');
+    brandA.innerHTML = SPEC.emoji + ' GOOFY LICENSES<small>' + (ui.brandSub || SPEC.authorityUpper) + '</small>';
+  }
+  var vH1 = document.querySelector('.st-verifying h1');
+  if (vH1 && sc.verifyingH1) vH1.innerHTML = sc.verifyingH1;
+  var vSub = document.querySelector('.st-verifying .sub');
+  if (vSub && sc.verifyingSub) vSub.textContent = sc.verifyingSub;
+  var cSeal = document.querySelector('.st-confirmed .seal');
+  if (cSeal && SPEC.emoji) cSeal.textContent = SPEC.emoji;
+  var cH1 = document.querySelector('.st-confirmed h1');
+  if (cH1 && sc.confirmedH1) cH1.innerHTML = sc.confirmedH1;
+  var cCopy = document.getElementById('confirmedCopy');
+  if (cCopy && sc.confirmedCopyHtml) cCopy.innerHTML = sc.confirmedCopyHtml;
+  var fk = document.querySelector('.filing .k');
+  if (fk && sc.filingLabel) fk.textContent = sc.filingLabel;
+  var ols = document.querySelectorAll('.st-confirmed .next ol li');
+  if (ols[0] && sc.step1Html) ols[0].innerHTML = sc.step1Html;
+  if (ols[1] && sc.step2Html) ols[1].innerHTML = sc.step2Html;
+  var again = document.querySelector('.st-confirmed a.btn');
+  if (again) {
+    again.setAttribute('href', SPEC.slug || '/goofy/');
+    if (sc.againCta) again.textContent = sc.againCta;
+  }
+}
 
 if (orderId) {
   document.getElementById('order-id-display').textContent = orderId;
   document.getElementById('locked-order-id').textContent  = orderId;
 }
-document.title = orderId ? ('Nomination ' + orderId + ' — Goofy Licenses') : 'Goofy Licenses';
+document.title = orderId ? (((SPEC && SPEC.success && SPEC.success.titlePrefix) || 'Nomination') + ' ' + orderId + ' — Goofy Licenses') : 'Goofy Licenses';
 
 function setState(name) {
   if (document.body.dataset.state === name) return;

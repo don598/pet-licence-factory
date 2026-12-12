@@ -9,9 +9,9 @@
 
 export const LINES = {
   plc:      { id: 'plc',      name: "Pet Driver's License", status: 'live' },
-  goat:     { id: 'goat',     name: 'G.O.A.T. License',     status: 'live' },
+  goat:     { id: 'goat',     name: 'G.O.A.T. License',     status: 'live', licenceNo: 'GOAT-0001', authority: 'The Council of G.O.A.T. Affairs', descriptor: 'GOAT' },
+  clown:    { id: 'clown',    name: 'Clown License',        status: 'live', licenceNo: 'HONK-777-LOL', authority: 'International Order of Clowns', descriptor: 'CLOWN' },
   forklift: { id: 'forklift', name: 'Forklift Certified',   status: 'soon' },
-  clown:    { id: 'clown',    name: 'Clown License',        status: 'soon' },
 };
 
 // Lines that take waitlist signups (plus the free-text suggestion box).
@@ -26,13 +26,23 @@ export const WAITLIST_LINES = Object.values(LINES)
 // Email Routing forwards hello@goofylicenses.com to contact@creditcardart.com,
 // so replies land in the same inbox as everything else.
 export const LINE_SENDER = {
-  goat: { name: 'The Council of G.O.A.T. Affairs', email: 'hello@goofylicenses.com' },
+  goat:  { name: 'The Council of G.O.A.T. Affairs', email: 'hello@goofylicenses.com' },
+  clown: { name: 'International Order of Clowns',   email: 'hello@goofylicenses.com' },
 };
 
 export function lineOfBrand(brand) {
   const b = String(brand || '').trim().toLowerCase();
   if (b === 'goofy' || b === 'goat') return 'goat';
   return LINES[b] ? b : 'plc';
+}
+
+export function isGoofyLine(brand) {
+  const l = lineOfBrand(brand);
+  return l !== 'plc' && !!(LINES[l] && LINES[l].status === 'live');
+}
+
+export function isGoofyOrder(row) {
+  return lineOfOrder(row) !== 'plc';
 }
 
 // Line of an order row: its stored brand first; rows from before the brand

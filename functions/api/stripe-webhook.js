@@ -13,7 +13,7 @@ import Stripe from 'stripe';
 import { getDb } from '../_shared/db.js';
 import { sendOrderConfirmationEmail, sendCheckoutRecoveryEmail, sendGoofyConfirmationEmail, sendGoofyRecoveryEmail } from '../_shared/email.js';
 import { attributeOrder } from '../_shared/affiliate.js';
-import { lineOfBrand } from '../_shared/lines.js';
+import { lineOfBrand, isGoofyLine } from '../_shared/lines.js';
 
 function json(status, body) {
   return new Response(JSON.stringify(body), {
@@ -143,7 +143,8 @@ export async function onRequest(context) {
   // Batch note: a Goofy multi-nominee checkout carries its sibling row ids
   // in metadata.order_ids. The extras ride along in $14 (empty for every
   // PLC order, so the PLC path matches exactly one row, as before).
-  const isGoatSession = lineOfBrand(session.metadata?.brand) === 'goat';
+  const goofyLine = isGoofyLine(session.metadata?.brand) ? lineOfBrand(session.metadata?.brand) : null;
+  const isGoatSession = !!goofyLine;
   const batchExtraIds = (isGoatSession && session.metadata?.order_ids
     ? String(session.metadata.order_ids).split(',')
     : []).map((s) => s.trim()).filter((s) => /^GOOFY-/i.test(s) && s !== orderId).slice(0, 4);
@@ -213,7 +214,7 @@ export async function onRequest(context) {
          updated_at     = NOW()
        WHERE order_id = $6`,
       [
-        isGoatSession ? 'goat' : '',
+        isGoatSession ? goofyLine : '',
         (session.metadata?.src || '').slice(0, 120),
         (session.metadata?.variant || '').slice(0, 40),
         (session.metadata?.recipient_name || '').slice(0, 100),
@@ -287,6 +288,7 @@ export async function onRequest(context) {
   try {
     if (isGoatSession) {
       await sendGoofyConfirmationEmail(env, {
+        line:           goofyLine,
         orderId:        orderRow.order_id,
         customerEmail:  orderRow.customer_email,
         customerName:   orderRow.customer_name,
@@ -395,12 +397,14 @@ async function handleSessionExpired(session, db, env) {
     // stays byte-identical: if the brand columns don't exist yet this throws,
     // is caught, and the order is treated as PLC — PLC behaviour preserved).
     let goofyRecipient = null;
+    let goofyRecLine = 'goat';
     try {
       const b = await db.query(
         `SELECT brand, recipient_name FROM pet_orders WHERE order_id = $1 LIMIT 1`,
         [orderId]
       );
-      if (lineOfBrand(b.rows[0]?.brand) === 'goat') {
+      if (isGoofyLine(b.rows[0]?.brand)) {
+        goofyRecLine = lineOfBrand(b.rows[0]?.brand);
         goofyRecipient = b.rows[0]?.recipient_name || claimed.pet_first_name || '';
       }
     } catch (brandErr) {
@@ -412,6 +416,7 @@ async function handleSessionExpired(session, db, env) {
         recipientName: goofyRecipient,
         recoveryUrl,
         orderId,
+        line: goofyRecLine,
       });
     } else {
     await sendCheckoutRecoveryEmail(env, {

@@ -7,6 +7,8 @@
 # e.g. goofylicenses.com/goat?src=frat-batch-1 serves public/goofy/index.html.
 /goat /goofy/ 200
 /goat/* /goofy/:splat 200
+/clown /goofy/ 200
+/clown/* /goofy/:splat 200
 
 # Old product-page URL now lives at the site root (product page became the home page)
 /product.html  /  301

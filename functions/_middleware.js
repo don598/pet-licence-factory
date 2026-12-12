@@ -26,12 +26,13 @@ const GOOFY_ORIGIN = 'https://' + GOOFY_HOST;
 const PLC_ORIGIN = 'https://petlicensefactory.com';
 const GOOFY_ALIASES = new Set(['www.goofylicenses.com', 'goofylicense.com', 'www.goofylicense.com']);
 const PLC_HOSTS = new Set(['petlicensefactory.com', 'www.petlicensefactory.com']);
-const SOON_PATHS = new Set(['/forklift', '/clown']);
+const SOON_PATHS = new Set(['/forklift']);
 
-// Pages that belong to the G.O.A.T. line. Assets under /goofy/ (images, js)
-// are left alone so anything already embedding them keeps working.
+// Pages that belong to Goofy Licenses lines (/goat, /clown, /goofy…). Assets
+// under /goofy/ (images, js) are left alone so embeds keep working.
 function isGoatPage(path) {
   if (path === '/goat' || path.startsWith('/goat/')) return true;
+  if (path === '/clown' || path.startsWith('/clown/')) return true;
   if (path === '/goofy' || path === '/goofy/') return true;
   return path.startsWith('/goofy/') && !/\.(?!html$)[a-z0-9]+$/i.test(path);
 }
@@ -68,10 +69,17 @@ export async function onRequest(context) {
     return new Response(res.body, { status: res.status, headers });
   }
 
-  // Per-card licence QR (public/goofy/qr-config.js licenceUrl): the printed
-  // code is HTTPS://GOOFYLICENSES.COM/L/<ORDER-ID> in caps (smaller QR grid).
-  // Send it to the G.O.A.T. landing with the licence tracker and the order,
-  // which greets that card's recipient by name. Any host, any case.
+  // Per-card licence QR (public/goofy/qr-config.js licenceUrl):
+  //   /L/<ORDER-ID>         → /goat?src=license-qr&o=<ORDER-ID>
+  //   /L/<LINE>/<ORDER-ID>  → /<line>?src=license-qr&o=<ORDER-ID>
+  const cardWithLine = /^\/l\/([a-z0-9-]{2,20})\/([A-Za-z0-9-]{1,40})\/?$/i.exec(path);
+  if (cardWithLine) {
+    const lineSlug = cardWithLine[1].toLowerCase();
+    const dest = new URL('/' + lineSlug, GOOFY_ORIGIN);
+    dest.searchParams.set('src', 'license-qr');
+    dest.searchParams.set('o', cardWithLine[2].toUpperCase());
+    return Response.redirect(dest.toString(), 302);
+  }
   const card = /^\/l(?:\/([A-Za-z0-9-]{1,40}))?\/?$/i.exec(path);
   if (card) {
     const dest = new URL('/goat', GOOFY_ORIGIN);

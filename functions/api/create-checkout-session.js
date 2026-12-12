@@ -9,7 +9,7 @@ import Stripe from 'stripe';
 import { getDb } from '../_shared/db.js';
 import { readRefCookie, normalizeCode } from '../_shared/affiliate.js';
 import { PRICES, GOOFY_PRICES, plcItem } from '../_shared/pricing.js';
-import { lineOfBrand } from '../_shared/lines.js';
+import { lineOfBrand, isGoofyLine, LINES } from '../_shared/lines.js';
 
 // PRICES (US cents) is the canonical source of truth — see
 // functions/_shared/pricing.js. The client mirror is public/pricing.js.
@@ -62,9 +62,11 @@ export async function onRequest(context) {
     shipTo         = null,
   } = body;
 
-  // Brand gate: ONLY the G.O.A.T. line ('goat', or the legacy 'goofy' the
-  // builder still sends) takes the Goofy path. Everything else is PLC.
-  const isGoofy = !!brand && lineOfBrand(brand) === 'goat';
+  // Brand gate: any live Goofy line ('goat', 'clown', or legacy 'goofy')
+  // takes the Goofy checkout branch; everything else is PLC.
+  const goofyLine = !!brand && isGoofyLine(brand) ? lineOfBrand(brand) : null;
+  const isGoofy = !!goofyLine;
+  const lineMeta = goofyLine ? LINES[goofyLine] : null;
   const GOOFY_VARIANTS = ['standard', 'custom-giver', 'custom-anon'];
   const gVariant = GOOFY_VARIANTS.includes(variant) ? variant : 'standard';
   // Headcount: explicit ids win, then the count hint. Clamped 1–5 (matches
@@ -135,15 +137,16 @@ export async function onRequest(context) {
   // (a forged discountEarned is ignored by construction).
   if (isGoofy) {
     const gAmount = gVariant === 'standard' ? GOOFY_PRICES.standard : GOOFY_PRICES.custom;
+    const lName = (lineMeta && lineMeta.name) || 'G.O.A.T. License';
     const gNames = {
-      'standard':     'G.O.A.T. License — Standard Nomination',
-      'custom-giver': 'G.O.A.T. License — Custom Nomination (with giver credit)',
-      'custom-anon':  'G.O.A.T. License — Custom Nomination (anonymous)',
+      'standard':     `${lName} — Standard Nomination`,
+      'custom-giver': `${lName} — Custom Nomination (with giver credit)`,
+      'custom-anon':  `${lName} — Custom Nomination (anonymous)`,
     };
     const gDescs = {
-      'standard':     'Certified G.O.A.T. license kit mailed to your nominee — $4.95 nomination processing fee, all-in.',
-      'custom-giver': 'Custom G.O.A.T. license with nominee name & photo, presented by you — $8.95 nomination processing fee, all-in.',
-      'custom-anon':  'Custom G.O.A.T. license with nominee name & photo, no giver named — $8.95 nomination processing fee, all-in.',
+      'standard':     `Certified ${lName} kit mailed to your nominee — $4.95 nomination processing fee, all-in.`,
+      'custom-giver': `Custom ${lName} with nominee name & photo, presented by you — $8.95 nomination processing fee, all-in.`,
+      'custom-anon':  `Custom ${lName} with nominee name & photo, no giver named — $8.95 nomination processing fee, all-in.`,
     };
     lineItems.length = 0;
     lineItems.push({
@@ -161,9 +164,9 @@ export async function onRequest(context) {
   const siteOrigin = origin || env.URL || 'http://localhost:8788';
   // Goofy nominators land on the Goofy success page — never on PLC copy.
   const successUrl = isGoofy
-    ? `${siteOrigin}/goofy/success.html?session_id={CHECKOUT_SESSION_ID}&order_id=${encodeURIComponent(orderId)}`
+    ? `${siteOrigin}/goofy/success.html?line=${encodeURIComponent(goofyLine)}&session_id={CHECKOUT_SESSION_ID}&order_id=${encodeURIComponent(orderId)}`
     : `${siteOrigin}/success.html?session_id={CHECKOUT_SESSION_ID}&order_id=${encodeURIComponent(orderId)}`;
-  const cancel     = cancelUrl || (isGoofy ? `${siteOrigin}/goofy/nominate.html` : `${siteOrigin}/game.html`);
+  const cancel     = cancelUrl || (isGoofy ? `${siteOrigin}/${goofyLine}` : `${siteOrigin}/game.html`);
 
   // ── Create Stripe Checkout Session ───────────────────────────────────────
   // One Stripe shipping option (fixed amount in cents, business-day window).
@@ -284,7 +287,7 @@ export async function onRequest(context) {
       // stays inside the 22-character card statement limit.
       payment_intent_data: {
         capture_method: 'automatic',
-        ...(isGoofy ? { statement_descriptor_suffix: 'GOAT' } : {}),
+        ...(isGoofy ? { statement_descriptor_suffix: (lineMeta && lineMeta.descriptor) || 'GOOFY' } : {}),
       },
       // The Stripe account is the Pet License Factory business; for G.O.A.T.
       // checkouts show the house brand at the top of the page instead (Stripe
@@ -306,7 +309,7 @@ export async function onRequest(context) {
         discount_earned: String(discountEarned),
         affiliate_ref:   ref || '',
         // ── Goofy Licenses (additive keys; empty on PLC orders) ──
-        brand:           isGoofy ? 'goat' : 'plc',
+        brand:           isGoofy ? goofyLine : 'plc',
         // G.O.A.T. variant, or the pet format (skin | card | bundle).
         variant:         isGoofy ? gVariant : (freebieFreeShipping ? (item.format === 'card' ? 'card' : 'skin') : item.format),
         src:             isGoofy ? String(src || '').slice(0, 120) : '',

@@ -50,7 +50,7 @@ export async function onRequest(context) {
     const result = await db.query(
       `SELECT recipient_name
        FROM pet_orders
-       WHERE order_id = $1 AND brand IN ('goat', 'goofy')
+       WHERE order_id = $1 AND brand IS NOT NULL AND brand <> 'plc'
        LIMIT 1`,
       [orderId]
     );

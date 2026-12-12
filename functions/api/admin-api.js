@@ -7,7 +7,7 @@
 import { getDb } from '../_shared/db.js';
 import { sendShippingNotificationEmail, sendStampShippedEmail, sendOrderConfirmationEmail, sendGoofyConfirmationEmail, sendGoofyShippedEmail } from '../_shared/email.js';
 import { syncShopifyFulfillment } from '../_shared/shopify.js';
-import { lineOfOrder, WAITLIST_LINES } from '../_shared/lines.js';
+import { lineOfOrder, isGoofyOrder, WAITLIST_LINES } from '../_shared/lines.js';
 import { createAndBuyLabel } from '../_shared/easypost.js';
 import { attributeOrder, getPaymentIntentId, createCompCoupon } from '../_shared/affiliate.js';
 import Stripe from 'stripe';
@@ -64,6 +64,7 @@ async function lineColumns(db) {
 function goofyEmailFields(order, overrides = {}) {
   const hasShip = !!order.ship_addr_line1;
   return {
+    line:           lineOfOrder(order),
     orderId:        order.order_id,
     customerEmail:  order.customer_email,
     customerName:   order.customer_name,
@@ -252,7 +253,7 @@ export async function onRequest(context) {
         );
 
         const row = upd.rows[0];
-        const isGoat = lineOfOrder(row) === 'goat';
+        const isGoat = isGoofyOrder(row);
         let emailSent = false;
 
         // Shipping notification trigger: tracking number just got set
@@ -399,7 +400,7 @@ export async function onRequest(context) {
         // 5. Send the confirmation email (non-fatal).
         if (order.customer_email) {
           try {
-            if (lineOfOrder(order) === 'goat') {
+            if (isGoofyOrder(order)) {
               await sendGoofyConfirmationEmail(env, goofyEmailFields(order, { total: isFreebie ? 'Free' : order.total }));
             } else {
               await sendOrderConfirmationEmail(env, {
@@ -536,7 +537,7 @@ export async function onRequest(context) {
         // Fire shipping-notification email — tracking just transitioned empty → set
         if (order.customer_email) {
           try {
-            if (lineOfOrder(order) === 'goat') {
+            if (isGoofyOrder(order)) {
               await sendGoofyShippedEmail(env, goofyEmailFields(order, { trackingNumber: result.tracking_number }));
             } else {
               await sendShippingNotificationEmail(env, {
@@ -822,7 +823,7 @@ export async function onRequest(context) {
 
         let sendResult;
         try {
-          sendResult = lineOfOrder(order) === 'goat'
+          sendResult = isGoofyOrder(order)
             ? await sendGoofyConfirmationEmail(env, goofyEmailFields(order, {
                 customerEmail: target,
                 total: order.affiliate_is_freebie ? 'Free' : order.total,

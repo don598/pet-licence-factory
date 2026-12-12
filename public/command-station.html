@@ -2767,12 +2767,13 @@ button.stat-card:focus-visible { outline: 2px solid var(--accent); outline-offse
   <script src="pricing.js?v=20260923"></script>
   <!-- Product-line registry (window.GOOFY_LINES): names, colors, lineOf(order).
        Drives the line switcher, order chips, per-line stats and waitlists. -->
-  <script src="/lines.js"></script>
-  <!-- G.O.A.T. license card re-print: QR destinations + generator + renderer -->
-  <script src="/goofy/qr-config.js"></script>
+  <script src="/lines.js?v=20261212"></script>
+  <!-- Goofy Licenses multi-line specs, QR destinations, renderer & seals -->
+  <script src="/goofy/line-specs.js?v=20261212"></script>
+  <script src="/goofy/qr-config.js?v=20261212b"></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
-  <script src="/goofy/card-render.js"></script>
-  <script src="/goofy/seal.js"></script>
+  <script src="/goofy/card-render.js?v=20261212"></script>
+  <script src="/goofy/seal.js?v=20261212"></script>
 </head>
 <body>
 
@@ -3355,8 +3356,9 @@ button.stat-card:focus-visible { outline: 2px solid var(--accent); outline-offse
         <div class="goat-grid" id="goat-grid"></div>
         <div class="goat-actions">
           <a class="btn btn-accent goat-cert-btn" id="goat-cert-btn" href="#" target="_blank" rel="noopener">🖨 Print certificate 6×4</a>
+          <a class="btn goat-cert-btn" id="goat-booklet-btn" href="/goofy/booklet?line=goat" target="_blank" rel="noopener">📖 Print 2-Up Booklet</a>
           <button type="button" class="btn goat-card-btn" id="goat-card-btn" onclick="downloadGoatCard()" disabled>⬇ License card PNG</button>
-          <span class="goat-cert-hint">Opens the certificate page in a new tab, pre-filled for this order.</span>
+          <span class="goat-cert-hint">Opens pre-filled printables in a new tab.</span>
         </div>
       </div>
 
@@ -3872,7 +3874,7 @@ let waitlistFilter = 'all';
 function lineOf(o)      { return LINES_REG.lineOf(o); }
 function lineInfo(id)   { return LINES_REG.get(id); }
 function isPetOrder(o)  { return lineOf(o) === 'plc'; }
-function isGoatOrder(o) { return lineOf(o) === 'goat'; }
+function isGoatOrder(o) { return lineOf(o) !== 'plc'; }
 
 // "To ship" = paid but not yet printed/processed (same set as the Paid tab).
 function isToShip(o) { return (o.status || '').trim() === 'paid'; }
@@ -3932,14 +3934,19 @@ function orderDisplayName(o) {
   return [o.pet_first_name, o.pet_last_name].filter(Boolean).join(' ');
 }
 
-// Pre-filled 6×4 certificate page for a G.O.A.T. order (empty params omitted).
+// Pre-filled 6×4 certificate page for any Goofy line order (empty params omitted).
 function goatCertificateUrl(o) {
-  const base = (lineInfo('goat') || {}).certificateUrl || '/goofy/certificate';
-  const qs = [['name', goatRecipient(o)], ['variant', o.variant], ['o', o.order_id], ['src', o.src]]
+  const lid = lineOf(o);
+  const base = '/goofy/certificate';
+  const qs = [['line', lid], ['name', goatRecipient(o)], ['variant', o.variant], ['o', o.order_id], ['src', o.src]]
     .filter(([, v]) => v != null && String(v).trim() !== '')
     .map(([k, v]) => k + '=' + encodeURIComponent(String(v).trim()))
     .join('&');
   return base + (qs ? '?' + qs : '');
+}
+function goatBookletUrl(o) {
+  const lid = lineOf(o);
+  return '/goofy/booklet?line=' + encodeURIComponent(lid) + (o && o.src ? '&src=' + encodeURIComponent(o.src) : '');
 }
 
 // ── Line switcher (sidebar) ──
@@ -3986,7 +3993,7 @@ function setLine(id) {
 // Line-aware wording on the Orders view.
 function applyLineChrome() {
   const lbl = document.getElementById('name-col-label');
-  if (lbl) lbl.textContent = currentLine === 'plc' ? 'Pet' : currentLine === 'goat' ? 'Nominee' : 'For';
+  if (lbl) lbl.textContent = currentLine === 'plc' ? 'Pet' : currentLine !== 'all' ? 'Nominee' : 'For';
   const crumb = document.getElementById('orders-crumb');
   if (crumb) crumb.textContent = (currentLine === 'all'
     ? 'All lines'
@@ -3994,7 +4001,7 @@ function applyLineChrome() {
   const search = document.getElementById('search-input');
   if (search) search.placeholder = currentLine === 'plc'
     ? 'Search pet, order or email'
-    : currentLine === 'goat'
+    : currentLine !== 'all'
       ? 'Search nominee, giver, QR batch, email'
       : 'Search name, order, email';
 }
@@ -4464,7 +4471,7 @@ function renderStats() {
     return;
   }
   const showPet    = currentLine === 'all' || currentLine === 'plc';
-  const showGoat   = currentLine === 'all' || currentLine === 'goat';
+  const showGoat   = currentLine === 'all' || currentLine !== 'plc';
   const petOrders  = scoped.filter(isPetOrder);
   const goatOrders = scoped.filter(isGoatOrder);
 
@@ -4519,7 +4526,7 @@ function renderStats() {
   });
 
   // G.O.A.T. — variant mix + QR batches (src)
-  const goatDot = ((lineInfo('goat') || {}).color || {}).dot || 'var(--amber)';
+  const goatDot = ((lineInfo(currentLine !== 'all' && currentLine !== 'plc' ? currentLine : 'goat') || {}).color || {}).dot || 'var(--amber)';
   const variantCounts = { 'standard': 0, 'custom-giver': 0, 'custom-anon': 0 };
   goatOrders.forEach(o => { const v = o.variant || 'standard'; variantCounts[v] = (variantCounts[v] || 0) + 1; });
   const variantShort = { 'standard': 'Standard', 'custom-giver': 'Custom + giver', 'custom-anon': 'Custom (anon)' };
@@ -4681,16 +4688,16 @@ function renderStats() {
         ${barRow('No Decal',   petOrders.length - withDecal, petOrders.length)}
       </div>` : ''}
 
-      ${showGoat && (currentLine === 'goat' || goatOrders.length) ? `
+      ${showGoat && (currentLine !== 'all' || goatOrders.length) ? `
       <div class="stats-section">
-        <h3>G.O.A.T. Variant Mix</h3>
+        <h3>${esc(currentLine === 'all' ? 'Goofy' : ((lineInfo(currentLine) || {}).short || 'Goofy'))} Variant Mix</h3>
         ${Object.entries(variantCounts)
           .map(([k, v]) => barRow(variantShort[k] || k, v, goatOrders.length || 1, goatDot))
           .join('')}
       </div>
 
       <div class="stats-section">
-        <h3>G.O.A.T. QR Batches</h3>
+        <h3>${esc(currentLine === 'all' ? 'Goofy' : ((lineInfo(currentLine) || {}).short || 'Goofy'))} QR Batches</h3>
         ${topSrc.length
           ? topSrc.map(([s, c]) => barRow(s, c, topSrc[0][1], goatDot)).join('')
           : '<div style="color:var(--muted);font-size:12px">No QR batch data yet</div>'}
@@ -4917,7 +4924,7 @@ function renderOrderPane(o) {
   const lineId = lineOf(o);
   const l = lineInfo(lineId) || {};
   const c = l.color || {};
-  const goat = lineId === 'goat';
+  const goat = lineId !== 'plc';
   const full = paneFullCache.get(String(id)) || null;
   const d = full || o;
   const what = goat ? goatVariantLabel(o.variant) : orderSubline(o).split(' · ')[0];
@@ -4987,7 +4994,7 @@ async function paneDrawGoat(o, full) {
   const id = o.id;
   try {
     const canvas = await window.GoofyCard.render({
-      variant: full.variant, recipientName: goatRecipient(full), giverName: full.giver_name,
+      line: lineOf(full), variant: full.variant, recipientName: goatRecipient(full), giverName: full.giver_name,
       photo: effectivePhoto(full), crop: full.photo_crop, orderId: full.order_id,
     });
     if (String(selectedOrderId) !== String(id)) return;   // moved on
@@ -5895,6 +5902,7 @@ async function renderGoatCardPreview(o) {
   const orderId = o.order_id;
   try {
     const canvas = await window.GoofyCard.render({
+      line:          lineOf(o),
       variant:       o.variant,
       recipientName: goatRecipient(o),
       giverName:     o.giver_name,
@@ -5976,7 +5984,7 @@ async function openOrder(dbId) {
   // Product line. G.O.A.T. (any non-pet line) gets its own panel + certificate
   // and never the pet licence generator / die-cut / PLF printouts.
   const lineId = lineOf(order);
-  const goat   = lineId === 'goat';
+  const goat   = lineId !== 'plc';
   const petLine = lineId === 'plc';
 
   // Keep the print button honest: only promise the shipping email when this
@@ -6015,7 +6023,7 @@ async function openOrder(dbId) {
   if (goatPanel) {
     goatPanel.style.display = goat ? '' : 'none';
     if (goat) {
-      const gl = lineInfo('goat') || {};
+      const gl = lineInfo(lineId) || lineInfo('goat') || {};
       const gc = gl.color || {};
       goatPanel.style.setProperty('--goat-dot', gc.dot || '#A86E0A');
       const chip = document.getElementById('goat-panel-chip');
@@ -6036,6 +6044,8 @@ async function openOrder(dbId) {
         `<div class="goat-field"><span class="gf-k">${esc(k)}</span><span class="gf-v${mono ? ' mono' : ''}">${esc(v)}</span></div>`).join('');
       const certBtn = document.getElementById('goat-cert-btn');
       if (certBtn) certBtn.href = goatCertificateUrl(order);
+      const bookBtn = document.getElementById('goat-booklet-btn');
+      if (bookBtn) bookBtn.href = goatBookletUrl(order);
     }
   }
 
@@ -7000,16 +7010,19 @@ function renderNeutralEnvelopeLabel(o) {
 // anonymous giver), the filing number, and Gerald's seal from /goofy/seal.js.
 // Address: Stripe's shipping address when captured, else the builder's.
 function goatNominatedLine(o) {
-  if (isTruthyFlag(o.self_nominate)) return 'Self-nominated. Bold move.';
+  const lid = lineOf(o);
+  const envSpec = (window.GOOFY_LINE_SPECS && window.GOOFY_LINE_SPECS.get(lid).envelope) || {};
+  if (isTruthyFlag(o.self_nominate)) return envSpec.selfNote || 'Self-nominated. Bold move.';
   if (o.variant === 'custom-giver' && o.giver_name) return 'Nominated by ' + o.giver_name;
-  if (o.variant === 'custom-anon') return 'Nominated by a secret admirer';
-  return 'Nominated by a fellow legend';
+  if (o.variant === 'custom-anon') return envSpec.anonNote || 'Nominated by a secret admirer';
+  return envSpec.stdNote || 'Nominated by a fellow legend';
 }
-// G.O.A.T. envelopes: print the Council's street address as a return address?
-// Off — these go out as stamped First-Class letters, which need none.
+// Goofy envelopes: print return street address? Off for stamped letters.
 const GOAT_ENV_RETURN_ADDRESS = false;
 
 function renderGoatEnvelopeLabel(o, idx) {
+  const lid = lineOf(o);
+  const envSpec = (window.GOOFY_LINE_SPECS && window.GOOFY_LINE_SPECS.get(lid).envelope) || {};
   const hasShip = !!o.ship_addr_line1;
   const line1 = hasShip ? o.ship_addr_line1 : (o.addr_line1 || '');
   const line2 = hasShip ? (o.ship_addr_line2 || '') : '';
@@ -7017,11 +7030,7 @@ function renderGoatEnvelopeLabel(o, idx) {
     ? [o.ship_city, o.ship_state].filter(Boolean).join(', ') + (o.ship_zip ? ' ' + o.ship_zip : '')
     : (o.addr_line2 || '');
   const country = (hasShip && o.ship_country && o.ship_country !== 'US') ? o.ship_country : '';
-  // Council name only, no street: a stamped First-Class letter needs no
-  // return address, and the kit reads better coming from nowhere in
-  // particular. The trade-off is that an undeliverable one can't come back.
-  // Flip GOAT_ENV_RETURN_ADDRESS to true to print it again.
-  const seal = window.GOOFY_SEAL ? window.GOOFY_SEAL.svg('envSeal' + (idx || 0)) : '';
+  const seal = window.GOOFY_SEAL ? window.GOOFY_SEAL.svg('envSeal' + (idx || 0), null, lid) : '';
   const senderCity = GOAT_ENV_RETURN_ADDRESS
     ? [SENDER_ADDRESS.city, SENDER_ADDRESS.state].filter(Boolean).join(', ') + (SENDER_ADDRESS.zip ? ' ' + SENDER_ADDRESS.zip : '')
     : '';
@@ -7030,14 +7039,14 @@ function renderGoatEnvelopeLabel(o, idx) {
     <div class="label-page landscape label-envelope goat-env">
       <div class="ge-frame"></div><div class="ge-frame inner"></div>
       <div class="ge-sender">
-        <b>THE COUNCIL OF G.O.A.T. AFFAIRS</b>
+        <b>${esc(envSpec.sender || 'THE COUNCIL OF G.O.A.T. AFFAIRS')}</b>
         ${street ? `<span>${esc(street)}</span>` : ''}
         ${senderCity ? `<span>${esc(senderCity)}</span>` : ''}
       </div>
-      <div class="ge-official">OFFICIAL<br>COUNCIL BUSINESS<small>PENALTY FOR PRIVATE USE: NONE</small></div>
+      <div class="ge-official">${envSpec.officialHtml || 'OFFICIAL<br>COUNCIL BUSINESS<small>PENALTY FOR PRIVATE USE: NONE</small>'}</div>
       <div class="ge-center">
-        <div class="ge-order"><span></span>BY ORDER OF THE COUNCIL<span></span></div>
-        <div class="ge-script">Deliver to the Honorable</div>
+        <div class="ge-order"><span></span>${esc(envSpec.orderLine || 'BY ORDER OF THE COUNCIL')}<span></span></div>
+        <div class="ge-script">${esc(envSpec.deliverLine || 'Deliver to the Honorable')}</div>
         <div class="ge-name">${esc(goatRecipient(o) || o.customer_name || '')}</div>
         <div class="ge-addr">
           ${line1 ? esc(line1) + '<br>' : ''}
@@ -7050,7 +7059,7 @@ function renderGoatEnvelopeLabel(o, idx) {
         <b>${esc(goatNominatedLine(o))}</b>
         <span>FILING NO. ${esc(o.order_id || '')}</span>
       </div>
-      <div class="ge-seal"><div>DO NOT BEND<br>HANDLE WITH REVERENCE</div>${seal}</div>
+      <div class="ge-seal"><div>${envSpec.warningHtml || 'DO NOT BEND<br>HANDLE WITH REVERENCE'}</div>${seal}</div>
     </div>
   `;
 }
@@ -7428,7 +7437,7 @@ async function buildCardSheet(orders, onCard) {
     const card = isPetOrder(o)
       ? petCardArt.get(String(o.id))
       : await window.GoofyCard.render({
-          variant: o.variant, recipientName: goatRecipient(o), giverName: o.giver_name,
+          line: lineOf(o), variant: o.variant, recipientName: goatRecipient(o), giverName: o.giver_name,
           photo: effectivePhoto(o), crop: o.photo_crop, orderId: o.order_id,
         });
     const w = S.cardWmm * px, h = w * card.height / card.width;

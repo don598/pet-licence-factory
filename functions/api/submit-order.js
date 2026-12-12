@@ -8,7 +8,7 @@
 
 import { getDb } from '../_shared/db.js';
 import { GOOFY_PRICES, plcFormat, plcItem } from '../_shared/pricing.js';
-import { lineOfBrand } from '../_shared/lines.js';
+import { lineOfBrand, isGoofyLine, LINES } from '../_shared/lines.js';
 
 const CORS_HEADERS = {
   'Content-Type': 'application/json',
@@ -83,14 +83,13 @@ export async function onRequest(context) {
     console.warn('submit-order: brand-column DDL failed (non-fatal):', ddlErr);
   }
 
-  // Brand gate: ONLY the G.O.A.T. line ('goat', or the legacy 'goofy' the
-  // builder still sends) takes the Goofy path. Everything else (including
-  // missing) is PLC, unchanged. Stored as the line id: 'goat'.
-  const brand = body.brand && lineOfBrand(body.brand) === 'goat' ? 'goat' : 'plc';
+  // Brand gate: any live Goofy line ('goat', 'clown', or legacy 'goofy')
+  // takes the Goofy nomination path; stored as its canonical line id.
+  const brand = body.brand && isGoofyLine(body.brand) ? lineOfBrand(body.brand) : 'plc';
+  const isGoofyBrand = brand !== 'plc';
 
-  // Generate order ID server-side (brand-prefixed so the two are
-  // distinguishable at a glance in the dashboard and inboxes).
-  const orderId = (brand === 'goat' ? 'GOOFY-' : 'PLF-') + Date.now() + '-' + Math.random().toString(36).slice(2, 6).toUpperCase();
+  // Generate order ID server-side (brand-prefixed so Goofy orders stand out).
+  const orderId = (isGoofyBrand ? 'GOOFY-' : 'PLF-') + Date.now() + '-' + Math.random().toString(36).slice(2, 6).toUpperCase();
 
   // Validate photo size (750KB limit for base64 data URLs)
   const photoUrl = body.photo || null;
@@ -106,7 +105,7 @@ export async function onRequest(context) {
   // recipients[] (one entry per kit); each becomes its own row sharing a
   // batch_id so the webhook/fulfilment can treat them as one checkout.
   // Legacy single shape {recipientName, photo} is wrapped automatically.
-  if (brand === 'goat') {
+  if (isGoofyBrand) {
     const GOOFY_VARIANTS = ['standard', 'custom-giver', 'custom-anon'];
     const variant = GOOFY_VARIANTS.includes(body.variant) ? body.variant : 'standard';
     const isCustom = variant !== 'standard';
@@ -179,7 +178,7 @@ export async function onRequest(context) {
           [
             orderIds[i],
             'pending',
-            'goat',
+            brand,
             s(body.src),
             variant,
             r.name,
@@ -188,12 +187,12 @@ export async function onRequest(context) {
             selfNom,
             r.name,
             '',
-            'GOAT-0001',
+            s(body.licenceNo, (LINES[brand] && LINES[brand].licenceNo) || 'GOAT-0001'),
             '', '', '',
             street,
             addrUnit ? `${addrUnit}, ${cityLine}` : cityLine,
             '', '', '', '',
-            'G',
+            brand.slice(0, 1).toUpperCase(),
             'NONE',
             r.name,
             r.photo,
@@ -201,7 +200,7 @@ export async function onRequest(context) {
             kitFee,
             null,
             null,
-            'goat',
+            brand,
             r.crop,
           ]
         );

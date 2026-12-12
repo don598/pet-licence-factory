@@ -9,7 +9,7 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🐐</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Pinyon+Script&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Fredoka:wght@600;700&family=Pinyon+Script&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet"/>
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 :root{
@@ -17,7 +17,31 @@
   --gold:#a86e0a; --gold2:#8a5f06; --purple:#5b21b6;
   --cream:#2b2118; --muted:#7c7264; --green:#0e7a4f; --red:#c0392b;
   --ink:#202030; --radius:16px; --line:rgba(120,90,20,.28);
+  --cta-bg:#f5c542; --cta-text:#2a1a05; --cta-shadow:#c8920f;
+  --eyebrow-bg:#f5c542; --eyebrow-text:#2a1a05;
 }
+body[data-scene="carnival"] .scene::after{background:linear-gradient(180deg,#d6ecff 0%,rgba(236,246,255,0) 44%)}
+body[data-scene="carnival"] .sun{background:radial-gradient(circle,rgba(255,214,70,.52),rgba(255,214,70,0) 70%)}
+body[data-scene="carnival"] #councilIntro{background:radial-gradient(circle at 50% 42%,#fffdf5 0%,#dff0ff 68%,#cde6ff 100%)}
+body[data-scene="carnival"] .ci-main{color:var(--gold)}
+body[data-scene="carnival"] h1,body[data-scene="carnival"] .ci-main{font-family:'Fredoka','Inter',sans-serif;letter-spacing:.3px}
+body[data-scene="carnival"] .crawl{background:repeating-conic-gradient(from 0deg at 50% 100%,#6b0f22 0deg 10deg,#4c0817 10deg 20deg)}
+/* Carnival floating balloons (pure CSS, subtle pastel, motion-safe) */
+.balloon{position:absolute;bottom:-120px;z-index:2;opacity:.55;animation:balloonrise linear infinite;will-change:transform}
+.balloon svg{width:100%;height:auto;display:block}
+.balloon.bl1{left:5%;width:34px;animation-duration:34s;animation-delay:-8s}
+.balloon.bl2{left:14%;width:26px;animation-duration:44s;animation-delay:-26s}
+.balloon.bl3{right:7%;left:auto;width:36px;animation-duration:38s;animation-delay:-15s}
+.balloon.bl4{right:18%;left:auto;width:24px;animation-duration:48s;animation-delay:-33s}
+@keyframes balloonrise{
+  0%{transform:translate3d(0,0,0) rotate(-3deg);opacity:0}
+  10%{opacity:.52}
+  50%{transform:translate3d(18px,-58vh,0) rotate(3deg);opacity:.52}
+  90%{opacity:.45}
+  100%{transform:translate3d(-10px,-118vh,0) rotate(-2deg);opacity:0}
+}
+.bunting{position:absolute;top:0;left:0;width:100%;height:88px;z-index:2;opacity:.45}
+@media (prefers-reduced-motion:reduce){.balloon{display:none}}
 html{scroll-behavior:smooth}
 body{background:var(--bg);color:var(--cream);font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;overflow-x:hidden}
 body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;background:none}
@@ -165,7 +189,7 @@ input[type=text],input[type=email],input[type=search],input[type=tel],input:not(
 .reframe-btn.show{display:block}
 .reframe-btn:hover{border-color:var(--gold)}
 /* ── Pitch + wizard ── */
-.eyebrow{display:inline-flex;align-items:center;font-size:11px;font-weight:800;letter-spacing:2.5px;color:#2a1a05;background:#f5c542;padding:6px 14px;border-radius:999px}
+.eyebrow{display:inline-flex;align-items:center;font-size:11px;font-weight:800;letter-spacing:2.5px;color:var(--eyebrow-text);background:var(--eyebrow-bg);padding:6px 14px;border-radius:999px}
 .live-dot{width:9px;height:9px;border-radius:50%;background:#0e7a4f;margin-right:9px;position:relative;flex:0 0 auto}
 .live-dot::after{content:'';position:absolute;inset:-4px;border-radius:50%;border:2px solid #0e7a4f;animation:liveping 1.6s ease-out infinite}
 @keyframes liveping{0%{transform:scale(.5);opacity:.9}100%{transform:scale(1.25);opacity:0}}
@@ -326,13 +350,13 @@ button{ -webkit-tap-highlight-color:transparent; }
 .summary .muted{color:var(--muted);font-size:12.5px}
 .summary .save{color:var(--green)}
 .ship-note{font-size:12px;color:var(--muted);margin-top:8px}
-.cta{width:100%;margin-top:14px;background:#f5c542;color:#2a1a05;font-weight:800;font-size:16px;padding:15px;border-radius:12px;border:0;cursor:pointer;box-shadow:0 5px 0 #c8920f;font-family:inherit}
+.cta{width:100%;margin-top:14px;background:var(--cta-bg);color:var(--cta-text);font-weight:800;font-size:16px;padding:15px;border-radius:12px;border:0;cursor:pointer;box-shadow:0 5px 0 var(--cta-shadow);font-family:inherit}
 .cta:disabled{opacity:.6;cursor:wait}
-.cta:not(:disabled):active{transform:translateY(3px);box-shadow:0 2px 0 #c8920f}
+.cta:not(:disabled):active{transform:translateY(3px);box-shadow:0 2px 0 var(--cta-shadow)}
 .trust{display:flex;gap:14px;justify-content:center;margin-top:12px;font-size:12px;color:var(--muted);flex-wrap:wrap}
 .wiz-nav{display:flex;justify-content:space-between;margin-top:16px}
 .nav-btn{background:#f0e9d8;color:var(--cream);border:1px solid var(--line);font-weight:700;font-size:14px;padding:12px 20px;border-radius:10px;cursor:pointer;font-family:inherit}
-.nav-btn.next{background:#f5c542;color:#2a1a05;border:0}
+.nav-btn.next{background:var(--cta-bg);color:var(--cta-text);border:0}
 .nav-btn.hidden{visibility:hidden}
 .err{display:none;margin-top:12px;background:#fdecea;border:1px solid var(--red);color:#8f1d14;font-weight:600;font-size:13.5px;padding:11px 14px;border-radius:10px;line-height:1.5}
 .err.show{display:block}
@@ -625,10 +649,11 @@ footer a{color:var(--gold)}
   </div>
 </div>
 
-<script src="/goofy/qr-config.js?v=20261212"></script>
+<script src="/goofy/line-specs.js?v=20261212"></script>
+<script src="/goofy/qr-config.js?v=20261212b"></script>
 <script src="/goofy/pricing.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
-<script src="/goofy/card-render.js"></script>
+<script src="/goofy/card-render.js?v=20261212"></script>
 <script src="/affiliate-tracker.js"></script>
 <script src="/pixels.js"></script>
 <script src="/plf-track.js" defer></script>
@@ -688,29 +713,146 @@ if (!srcParam) {
   } catch (e) {}
 }
 
-/* ── Card geometry (px on 1010×638) ──
-   Shared with the print renderer (/goofy/card-render.js, GoofyCard.geometry)
-   so the preview, the snapshot and the printed card use the same boxes. The
-   printed GOAT-0001 ID number is part of the art (no overlay). */
-var G = window.GoofyCard.geometry;
+/* ── Active license line spec (from /goofy/line-specs.js) ──
+   /goat → goat, /clown → clown, /goofy/?line=clown → clown.
+   All card geometry, theme colors, copy, carousel slides, FAQ, and QR crawl
+   hydrate from this single spec object so adding a line needs zero builder forks. */
+var LINE_ID = window.GOOFY_LINE_SPECS ? window.GOOFY_LINE_SPECS.detectFromPath() : 'goat';
+var SPEC = window.GOOFY_LINE_SPECS ? window.GOOFY_LINE_SPECS.get(LINE_ID) : null;
+var DRAFT_KEY = 'checkout_' + LINE_ID;
+
+var G = window.GoofyCard.geometryFor ? window.GoofyCard.geometryFor(LINE_ID) : window.GoofyCard.geometry;
 var TW = G.TW, TH = G.TH;
 var PHOTO_BOX = G.PHOTO_BOX, QR_BOX = G.QR_BOX, FIELDS = G.FIELDS, TPL = G.TPL;
 var VALID = { 'standard':1, 'custom-giver':1, 'custom-anon':1 };
-var VARIANT_LABEL = {
+var VARIANT_LABEL = (SPEC && SPEC.card && SPEC.card.variantLabels) || {
   'standard': 'G.O.A.T. Licence — Standard nomination',
   'custom-giver': 'G.O.A.T. Licence — Custom nomination (with giver credit)',
   'custom-anon': 'G.O.A.T. Licence — Custom nomination (anonymous)'
 };
-var CAPTIONS = {
+var CAPTIONS = (SPEC && SPEC.card && SPEC.card.captions) || {
   'standard': '★ Live preview — the Standard kit, certified & generic.',
   'custom-giver': '★ Live preview — their photo, their name, presented by you.',
   'custom-anon': '★ Live preview — their photo, their name, presented by no one.'
 };
 
 var state = { variant:'standard', activeIdx:0, selfNominate:false, nominees:[newNominee()] };
-/* The printed ID number (GOAT-0001) is part of the card art and never
-   overlaid — every nomination files under it. */
-var LICENCE_NO = 'GOAT-0001';
+var LICENCE_NO = (SPEC && SPEC.licenceNo) || 'GOAT-0001';
+
+function hydrateLineSpec(){
+  if (!SPEC) return;
+  var th = SPEC.theme || {}, ui = SPEC.ui || {}, card = SPEC.card || {};
+  document.title = SPEC.title || document.title;
+  var metaDesc = document.querySelector('meta[name="description"]');
+  if (metaDesc && SPEC.description) metaDesc.setAttribute('content', SPEC.description);
+  var canon = document.querySelector('link[rel="canonical"]');
+  if (canon && SPEC.slug) canon.setAttribute('href', 'https://goofylicenses.com' + SPEC.slug + '/');
+  var fav = document.querySelector('link[rel="icon"]');
+  if (fav && SPEC.emoji) fav.setAttribute('href', 'data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>' + encodeURIComponent(SPEC.emoji) + '</text></svg>');
+  var rs = document.documentElement.style;
+  if (th.bg) rs.setProperty('--bg', th.bg);
+  if (th.bg2) rs.setProperty('--bg2', th.bg2);
+  if (th.card) rs.setProperty('--card', th.card);
+  if (th.gold) rs.setProperty('--gold', th.gold);
+  if (th.gold2) rs.setProperty('--gold2', th.gold2);
+  if (th.cream) rs.setProperty('--cream', th.cream);
+  if (th.muted) rs.setProperty('--muted', th.muted);
+  if (th.line) rs.setProperty('--line', th.line);
+  if (th.ctaBg) rs.setProperty('--cta-bg', th.ctaBg);
+  if (th.ctaText) rs.setProperty('--cta-text', th.ctaText);
+  if (th.ctaShadow) rs.setProperty('--cta-shadow', th.ctaShadow);
+  if (th.eyebrowBg) rs.setProperty('--eyebrow-bg', th.eyebrowBg);
+  if (th.eyebrowText) rs.setProperty('--eyebrow-text', th.eyebrowText);
+  if (th.scene) {
+    document.body.dataset.scene = th.scene;
+    applyScene(th.scene);
+  }
+
+  // Intro sting & navbar brand
+  var ciSeal = document.querySelector('#councilIntro .ci-seal');
+  if (ciSeal && SPEC.emoji) ciSeal.textContent = SPEC.emoji;
+  var ciLine = document.querySelector('#councilIntro .ci-line');
+  if (ciLine && ui.introLine) ciLine.textContent = ui.introLine;
+  var ciMain = document.querySelector('#councilIntro .ci-main');
+  if (ciMain && ui.introMain) ciMain.textContent = ui.introMain;
+  var ciStamp = document.querySelector('#councilIntro .ci-stamp');
+  if (ciStamp && ui.introStamp) ciStamp.textContent = ui.introStamp;
+  var bGoat = document.querySelector('.brand-goat');
+  if (bGoat && SPEC.emoji) bGoat.textContent = SPEC.emoji;
+  var bSub = document.querySelector('.brand-txt small');
+  if (bSub && ui.brandSub) bSub.textContent = ui.brandSub;
+  var bLink = document.querySelector('.nav .brand');
+  if (bLink && SPEC.slug) bLink.setAttribute('href', SPEC.slug);
+
+  // Carousel slides + caption
+  if (card.carousel && card.carousel.length) {
+    var car = $('carousel');
+    if (car) {
+      Array.prototype.slice.call(car.querySelectorAll('.cslide')).forEach(function(n){ n.remove(); });
+      var firstBtn = car.querySelector('.c-arrow');
+      card.carousel.forEach(function(sl, idx){
+        var im = document.createElement('img');
+        im.className = 'cslide' + (idx === 0 ? ' active' : '');
+        im.src = sl.src; im.alt = sl.alt || SPEC.name;
+        car.insertBefore(im, firstBtn);
+      });
+    }
+  }
+  var cCap = document.querySelector('#carouselBlock .card-caption');
+  if (cCap && ui.lineupCaption) cCap.textContent = ui.lineupCaption;
+
+  // Pitch copy
+  var eb = document.querySelector('.pitch .eyebrow');
+  if (eb && ui.eyebrow) eb.innerHTML = '<span class="live-dot" aria-hidden="true"></span>' + escHtml(ui.eyebrow);
+  var h1 = document.querySelector('.pitch h1');
+  if (h1 && ui.h1Html) h1.innerHTML = ui.h1Html;
+  var sub = document.querySelector('.pitch .subtitle');
+  if (sub && ui.subtitleHtml) sub.innerHTML = ui.subtitleHtml;
+
+  // Option cards (Standard / Custom)
+  var stdCard = document.querySelector('#optionsBlock .opt-card[data-variant="standard"]');
+  if (stdCard) {
+    var sim = stdCard.querySelector('img');
+    if (sim && card.optionThumbs && card.optionThumbs.standard) { sim.src = card.optionThumbs.standard; sim.alt = SPEC.name + ' Standard'; }
+    var ssp = stdCard.querySelector('.vt span');
+    if (ssp && card.standardDesc) ssp.textContent = card.standardDesc;
+  }
+  var custCard = document.querySelector('#optionsBlock .opt-card[data-variant="custom"]');
+  if (custCard) {
+    var cim = custCard.querySelector('img');
+    if (cim && card.optionThumbs && card.optionThumbs.custom) { cim.src = card.optionThumbs.custom; cim.alt = SPEC.name + ' Custom'; }
+    var csp = custCard.querySelector('.vt span');
+    if (csp && card.customDesc) csp.textContent = card.customDesc;
+  }
+
+  // Form microcopy
+  if ($('fGiver') && ui.giverPlaceholder) $('fGiver').placeholder = ui.giverPlaceholder;
+  if ($('anonNote') && ui.anonNote) $('anonNote').textContent = ui.anonNote;
+  if (ui.selfNomHtml) {
+    Array.prototype.forEach.call(document.querySelectorAll('.self-row > span:last-child'), function(el){ el.innerHTML = ui.selfNomHtml; });
+  }
+  var revH2 = document.querySelector('.step-panel[data-stepkey="review"] .step-title h2');
+  if (revH2 && ui.reviewTitle) revH2.textContent = ui.reviewTitle;
+
+  // FAQ
+  var faqSec = document.querySelector('section.faq');
+  if (faqSec && ui.faq && ui.faq.length) {
+    faqSec.innerHTML = ui.faq.map(function(pair){
+      return '<details><summary>' + escHtml(pair[0]) + '</summary><p>' + escHtml(pair[1]) + '</p></details>';
+    }).join('');
+  }
+
+  // QR proclamation crawl + modal seal
+  var qrSeal = document.querySelector('#qrModal .qr-seal');
+  if (qrSeal && SPEC.emoji) qrSeal.textContent = SPEC.emoji;
+  var crawlBody = $('qrCrawlBody');
+  if (crawlBody && ui.crawlParagraphs && ui.crawlParagraphs.length) {
+    crawlBody.innerHTML =
+      '<p class="crawl-kicker">' + escHtml(ui.crawlKicker || SPEC.authorityUpper) + '</p>' +
+      '<h2 class="crawl-title">' + (ui.crawlTitleHtml || 'WELCOME') + '</h2>' +
+      ui.crawlParagraphs.map(function(p){ return '<p>' + escHtml(p) + '</p>'; }).join('');
+  }
+}
 function newNominee(){ return { name:'', photo:null, crop:{ cx:0.5, cy:0.5, zoom:1 } }; }
 function activeNom(){ return state.nominees[state.activeIdx] || state.nominees[0]; }
 function escHtml(s){
@@ -736,8 +878,8 @@ function buildOverlays(){
     ovQr.style.top = pct(QR_BOX.y, TH);
     ovQr.style.width = pct(QR_BOX.w, TW);
   }
-  // Name overlays: sized and placed in layout() from GoofyCard.nameLayout,
-  // the same numbers the print uses.
+  // Field overlays: sized and placed in layout() from GoofyCard.fieldLayout,
+  // supporting any number of line fields (signatures, printed Name, etc.).
   Object.keys(FIELDS).forEach(function(k){
     var el = document.createElement('div');
     el.className = 'gov gov-name';
@@ -747,13 +889,14 @@ function buildOverlays(){
   });
 }
 
-/* Put a name exactly where the print draws it: same font size, same ink-
-   centred x, and its baseline on the same card-pixel y. The baseline is
-   found with a zero-size probe, so it holds for any font metrics. */
+/* Put any text field exactly where the print draws it: same font, color,
+   size, x, and alphabetic baseline (via a zero-size baseline probe). */
 function placeName(el){
   var fw = frame.clientWidth; if (!fw || !el.textContent) return;
-  var k = fw / TW, lay = window.GoofyCard.nameLayout(el.textContent, el.dataset.field);
-  el.style.fontSize = (lay.size * k) + 'px';
+  var k = fw / TW;
+  var lay = window.GoofyCard.fieldLayout(el.textContent, el.dataset.field, LINE_ID, state.variant);
+  el.style.font = lay.font.replace(/(\d+(?:\.\d+)?)px/, function(_, n){ return (parseFloat(n) * k) + 'px'; });
+  el.style.color = lay.color || '#202030';
   el.style.left = (lay.x * k) + 'px';
   el.style.top = '0px';
   var probe = document.createElement('i');
@@ -764,8 +907,8 @@ function placeName(el){
   el.style.top = (lay.base * k - baseline) + 'px';
 }
 function layout(){
-  ['ov-recipient', 'ov-giver'].forEach(function(id){
-    var el = document.getElementById(id); if (el) placeName(el);
+  Object.keys(FIELDS).forEach(function(key){
+    var el = document.getElementById('ov-' + key); if (el) placeName(el);
   });
   renderPhoto();
 }
@@ -786,11 +929,12 @@ function renderQr(isCustom){
   if (!isCustom) { box.style.display = 'none'; return; }
   try {
     if (!lastQrDataUrl) {
-      var qc = window.GoofyCard.qrCanvas(null, 384);
+      var qc = window.GoofyCard.qrCanvas(null, 384, LINE_ID);
       if (!qc) { box.style.display = 'none'; return; }
       lastQrDataUrl = qc.toDataURL('image/png');
     }
     if (img.getAttribute('src') !== lastQrDataUrl) img.setAttribute('src', lastQrDataUrl);
+    if (QR_BOX && QR_BOX.r) box.style.borderRadius = pct(QR_BOX.r, QR_BOX.w);
     box.style.display = '';
   } catch (e) { box.style.display = 'none'; }
 }
@@ -799,9 +943,15 @@ function refreshPreview(){
   var isCustom = state.variant !== 'standard';
   var nom = activeNom();
   var giver = $('fGiver').value.trim();
-  var rEl = $('ov-recipient'), gEl = $('ov-giver');
-  if (rEl) rEl.textContent = isCustom ? (nom.name.trim() || 'Their Name') : '';
-  if (gEl) gEl.textContent = (state.variant === 'custom-giver') ? (giver || 'Your Name') : '';
+  Object.keys(FIELDS).forEach(function(key){
+    var el = $('ov-' + key);
+    if (!el) return;
+    var f = FIELDS[key];
+    var show = isCustom && (!f.variantOnly || f.variantOnly === state.variant);
+    var src = f.source || (key === 'giver' ? 'giver' : 'recipient');
+    el.style.display = show ? '' : 'none';
+    el.textContent = show ? (src === 'giver' ? (giver || 'Your Name') : (nom.name.trim() || 'Their Name')) : '';
+  });
   var ph = $('ovPhotoPh');
   if (ph) ph.style.display = nom.photo ? 'none' : '';
   renderQr(isCustom);
@@ -1111,9 +1261,12 @@ function setVariant(v, quiet){
   var isCustom = v !== 'standard';
   // Deterministic overlay visibility: Standard shows the finished kit only.
   ovPhoto.style.display = isCustom ? '' : 'none';
-  var rEl = $('ov-recipient'), gEl = $('ov-giver');
-  if (rEl) rEl.style.display = isCustom ? '' : 'none';
-  if (gEl) gEl.style.display = (v === 'custom-giver') ? '' : 'none';
+  Object.keys(FIELDS).forEach(function(key){
+    var el = $('ov-' + key);
+    if (!el) return;
+    var f = FIELDS[key];
+    el.style.display = (isCustom && (!f.variantOnly || f.variantOnly === v)) ? '' : 'none';
+  });
   // The shared address fieldset lives in whichever panel this path uses.
   var home = (v === 'standard') ? $('addressSlotStd') : $('addressSlotCustom');
   var fields = $('addressFields');
@@ -1389,7 +1542,7 @@ function recalc(){
   var per = feeTotal(), n = state.nominees.length, total = per * n;
   var h = '';
   if (state.variant === 'standard') {
-    h += '<div class="line"><span>G.O.A.T. Licence — Standard nomination × ' + n + '</span><span>' + money(total) + '</span></div>';
+    h += '<div class="line"><span>' + escHtml(VARIANT_LABEL.standard) + ' × ' + n + '</span><span>' + money(total) + '</span></div>';
   } else {
     state.nominees.forEach(function(nom, i){
       var nm = nom.name.trim() || ('Nominee ' + (i + 1));
@@ -1402,7 +1555,7 @@ function recalc(){
   h += '<div class="line total"><span>Due today</span><span>' + money(total) + '</span></div>';
   $('summaryLines').innerHTML = h;
   $('wizTotal').textContent = money(total);
-  $('checkoutBtn').textContent = '🐐 Pay ' + money(total) + ' processing fee →';
+  $('checkoutBtn').textContent = ((SPEC && SPEC.emoji) || '🐐') + ' Pay ' + money(total) + ' processing fee →';
 }
 
 /* ── Snapshot (Council card composite for the success page) ──
@@ -1415,6 +1568,7 @@ function buildSnapshot(cb){
   setTimeout(function(){ out(null); }, 8000);   // never block checkout on it
   try {
     window.GoofyCard.render({
+      line: LINE_ID,
       variant: state.variant,
       recipientName: nom.name.trim() || 'Their Name',
       giverName: ($('fGiver').value.trim() || 'Your Name'),
@@ -1432,12 +1586,12 @@ function resumeUrl(){
 }
 function saveDraft(){
   var draft = {
-    v: 1, ts: Date.now(), variant: state.variant, activeIdx: state.activeIdx,
+    v: 1, ts: Date.now(), line: LINE_ID, variant: state.variant, activeIdx: state.activeIdx,
     selfNominate: state.selfNominate, giver: $('fGiver').value,
     nominees: state.nominees.map(function(n){ return { name: n.name, photo: n.photo || null, crop: n.crop }; }),
     addr: { a1: $('fAddr1').value, a2: $('fAddr2').value, city: $('fCity').value, st: $('fState').value, zip: $('fZip').value }
   };
-  return draftStore('readwrite', function(st){ return st.put(draft, 'checkout'); });
+  return draftStore('readwrite', function(st){ return st.put(draft, DRAFT_KEY); });
 }
 function restoreDraft(d){
   if (!d || d.v !== 1 || !VALID[d.variant] || !d.nominees || !d.nominees.length) return false;
@@ -1488,7 +1642,7 @@ function checkout(){
   var btn = $('checkoutBtn'); btn.disabled = true;
   var per = feeTotal(), total = per * noms.length;
   var orderBody = {
-    brand:'goofy', variant:state.variant, src:srcParam,
+    brand:LINE_ID, variant:state.variant, src:srcParam,
     recipients:noms.map(function(nom){
       // crop = the zoom/position the customer set, so a re-print from Command
       // Station (card-render.js) frames the photo exactly as they saw it.
@@ -1506,18 +1660,18 @@ function checkout(){
   }
   buildSnapshot(function(snap){
     var snapName = (activeNom().name.trim() || first);
-    if (snap) { try { localStorage.setItem('goofy_last_preview', JSON.stringify({ recipient:snapName, cardDataUrl:snap, ts:Date.now() })); } catch (e) {} }
+    if (snap) { try { localStorage.setItem('goofy_last_preview', JSON.stringify({ line:LINE_ID, recipient:snapName, cardDataUrl:snap, ts:Date.now() })); } catch (e) {} }
     fetch('/api/submit-order', { method:'POST', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify(orderBody) })
       .then(function(r){ return r.json().then(function(d){ if (!r.ok) throw new Error(d.error || 'save failed'); return d; }); })
       .then(function(d){
         var orderId = d.orderId;
         var orderIds = (d.orderIds && d.orderIds.length) ? d.orderIds : [orderId];
-        if (window.PLFTrack) PLFTrack.step('goofy_order_submitted', { variant:state.variant });
+        if (window.PLFTrack) PLFTrack.step('goofy_order_submitted', { line:LINE_ID, variant:state.variant });
         try { if (snap) { var s = JSON.parse(localStorage.getItem('goofy_last_preview')); s.orderId = orderId; localStorage.setItem('goofy_last_preview', JSON.stringify(s)); } } catch (e) {}
         var affiliateRef = (window.PLFAffiliate && window.PLFAffiliate.getRef && window.PLFAffiliate.getRef()) || '';
         var promoCode = (new URLSearchParams(window.location.search).get('promo') || '').trim() || (window.PLFPromo && window.PLFPromo.getCode && window.PLFPromo.getCode()) || '';
         return fetch('/api/create-checkout-session', { method:'POST', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify({
-          brand:'goofy', variant:state.variant, src:srcParam,
+          brand:LINE_ID, variant:state.variant, src:srcParam,
           recipientName:first, giverName:((state.variant === 'custom-giver') ? giver : ''),
           orderId:orderId, orderIds:orderIds, recipientCount:orderIds.length,
           // Where the kit goes. With this, Stripe doesn't ask for a shipping
@@ -1673,8 +1827,105 @@ function wireStatic(){
   wireCrop();
 }
 
+/* ── Stylized per-line ambient scene ──
+   Each line can define its own parallax skyline + ambient motion while
+   keeping the exact same .l1/.l2/.l3/.d1..d4 compositor scroll layers. */
+function applyScene(name){
+  if (name !== 'carnival') return;   // default markup is G.O.A.T. mountains
+  var sc = document.querySelector('.scene');
+  if (!sc) return;
+  var balloonSvg = function(col){
+    return '<svg viewBox="0 0 40 72"><ellipse cx="20" cy="22" rx="15" ry="18" fill="' + col + '"/><ellipse cx="14" cy="15" rx="4" ry="6" fill="rgba(255,255,255,.45)" transform="rotate(-22 14 15)"/><path d="M17,40 L23,40 L20,44 Z" fill="' + col + '"/><path d="M20,44 Q15,54 22,62 T19,72" fill="none" stroke="rgba(90,115,155,.55)" stroke-width="1.4"/></svg>';
+  };
+  sc.innerHTML =
+    '<div class="sun"></div>' +
+    // Subtle corner bunting pennants framing the sky
+    '<svg class="bunting" viewBox="0 0 1440 90" preserveAspectRatio="none">' +
+      '<path d="M0,0 Q180,58 380,10" fill="none" stroke="#8fb4dc" stroke-width="1.8"/>' +
+      '<polygon points="28,12 58,21 38,44" fill="#f27d8b"/>' +
+      '<polygon points="82,25 112,30 94,54" fill="#ffd666"/>' +
+      '<polygon points="140,33 170,34 154,59" fill="#73b3f5"/>' +
+      '<polygon points="200,33 230,30 216,55" fill="#f27d8b"/>' +
+      '<polygon points="260,26 290,21 278,46" fill="#ffd666"/>' +
+      '<polygon points="318,17 346,12 336,36" fill="#73b3f5"/>' +
+      '<path d="M1060,10 Q1260,58 1440,0" fill="none" stroke="#8fb4dc" stroke-width="1.8"/>' +
+      '<polygon points="1094,12 1122,17 1104,36" fill="#73b3f5"/>' +
+      '<polygon points="1150,21 1180,26 1162,46" fill="#ffd666"/>' +
+      '<polygon points="1210,30 1240,33 1224,55" fill="#f27d8b"/>' +
+      '<polygon points="1270,34 1300,33 1286,59" fill="#73b3f5"/>' +
+      '<polygon points="1328,30 1358,25 1346,54" fill="#ffd666"/>' +
+      '<polygon points="1382,21 1412,12 1402,44" fill="#f27d8b"/>' +
+    '</svg>' +
+    '<div class="cloud-drift d1"><div class="cloud c1"></div></div>' +
+    '<div class="cloud-drift d2"><div class="cloud c2"></div></div>' +
+    // Layer 1 (far): Ferris wheel + distant carnival silhouettes
+    '<svg class="ridges layer l1" viewBox="0 0 1440 420" preserveAspectRatio="xMidYMax slice">' +
+      '<g stroke="#aac9eb" fill="none">' +
+        '<circle cx="1140" cy="215" r="108" stroke-width="5"/>' +
+        '<circle cx="1140" cy="215" r="76" stroke-width="2.5"/>' +
+        '<circle cx="1140" cy="215" r="14" fill="#aac9eb"/>' +
+        '<line x1="1140" y1="107" x2="1140" y2="323" stroke-width="2.2"/>' +
+        '<line x1="1032" y1="215" x2="1248" y2="215" stroke-width="2.2"/>' +
+        '<line x1="1064" y1="139" x2="1216" y2="291" stroke-width="2.2"/>' +
+        '<line x1="1216" y1="139" x2="1064" y2="291" stroke-width="2.2"/>' +
+        '<line x1="1095" y1="117" x2="1185" y2="313" stroke-width="1.8"/>' +
+        '<line x1="1185" y1="117" x2="1095" y2="313" stroke-width="1.8"/>' +
+        '<line x1="1042" y1="170" x2="1238" y2="260" stroke-width="1.8"/>' +
+        '<line x1="1238" y1="170" x2="1042" y2="260" stroke-width="1.8"/>' +
+        '<path d="M1078,365 L1140,215 L1202,365" stroke-width="6" stroke-linecap="round"/>' +
+      '</g>' +
+      '<g fill="#c2dcf5">' +
+        '<circle cx="1140" cy="107" r="9"/><circle cx="1216" cy="139" r="9"/><circle cx="1248" cy="215" r="9"/>' +
+        '<circle cx="1216" cy="291" r="9"/><circle cx="1064" cy="291" r="9"/><circle cx="1032" cy="215" r="9"/>' +
+        '<circle cx="1064" cy="139" r="9"/><circle cx="1185" cy="117" r="8"/><circle cx="1095" cy="117" r="8"/>' +
+      '</g>' +
+      // Distant left mini-tent & rolling pastel horizon
+      '<path d="M210,315 Q260,290 290,235 Q320,290 370,315 Z" fill="#cde1f7"/>' +
+      '<path d="M290,235 L290,212 L314,220 L290,228 Z" fill="#e89cab"/>' +
+      '<path d="M-200,340 Q120,295 420,330 T1020,320 T1640,340 L1640,420 L-200,420 Z" fill="#d3e6fa"/>' +
+    '</svg>' +
+    // Layer 2 (mid): Pastel striped Big-Top circus tents + pennants
+    '<svg class="ridges layer l2" viewBox="0 0 1440 420" preserveAspectRatio="xMidYMax slice">' +
+      // Left big top
+      '<g transform="translate(80 42)">' +
+        '<path d="M20,295 Q115,255 170,155 Q225,255 320,295 Z" fill="#f7d6dc"/>' +
+        '<path d="M72,295 Q130,250 170,155 Q162,245 142,295 Z" fill="#fff7f8"/>' +
+        '<path d="M198,295 Q178,245 170,155 Q210,250 268,295 Z" fill="#fff7f8"/>' +
+        '<rect x="38" y="295" width="264" height="75" fill="#f5ccd5"/>' +
+        '<rect x="78" y="295" width="44" height="75" fill="#fff8f9"/>' +
+        '<rect x="166" y="295" width="44" height="75" fill="#fff8f9"/>' +
+        '<rect x="252" y="295" width="32" height="75" fill="#fff8f9"/>' +
+        '<path d="M170,155 L170,124 L204,134 L170,145 Z" fill="#e86f83"/>' +
+      '</g>' +
+      // Right-center grand big top
+      '<g transform="translate(760 24)">' +
+        '<path d="M10,315 Q125,265 190,140 Q255,265 370,315 Z" fill="#f5ccd5"/>' +
+        '<path d="M68,315 Q142,260 190,140 Q176,255 152,315 Z" fill="#fff9fa"/>' +
+        '<path d="M228,315 Q204,255 190,140 Q238,260 312,315 Z" fill="#fff9fa"/>' +
+        '<rect x="34" y="315" width="312" height="80" fill="#f2c2cd"/>' +
+        '<rect x="82" y="315" width="52" height="80" fill="#fff9fa"/>' +
+        '<rect x="188" y="315" width="52" height="80" fill="#fff9fa"/>' +
+        '<rect x="290" y="315" width="38" height="80" fill="#fff9fa"/>' +
+        '<path d="M190,140 L190,104 L230,116 L190,128 Z" fill="#e86f83"/>' +
+      '</g>' +
+      // Soft fairground meadow strip
+      '<path d="M-200,358 Q220,332 620,355 T1440,348 L1640,355 L1640,420 L-200,420 Z" fill="#c7e2c8" opacity=".62"/>' +
+    '</svg>' +
+    // Layer 3 (near): Fluffy bright carnival clouds along bottom edge
+    '<svg class="ridges layer l3" viewBox="0 0 1440 420" preserveAspectRatio="xMidYMax slice">' +
+      '<path d="M-200,420 L-200,358 Q-120,322 -40,348 Q20,312 105,342 Q190,305 280,340 Q360,315 445,345 Q540,305 640,344 Q735,310 830,342 Q930,302 1030,344 Q1125,312 1220,346 Q1315,308 1415,344 Q1515,314 1640,350 L1640,420 Z" fill="#ffffff" opacity=".88"/>' +
+    '</svg>' +
+    '<div class="cloud-drift d3"><div class="cloud c3"></div></div>' +
+    '<div class="cloud-drift d4"><div class="cloud c4"></div></div>' +
+    '<div class="balloon bl1">' + balloonSvg('#f06478') + '</div>' +
+    '<div class="balloon bl2">' + balloonSvg('#ffd24c') + '</div>' +
+    '<div class="balloon bl3">' + balloonSvg('#5ea6f7') + '</div>' +
+    '<div class="balloon bl4">' + balloonSvg('#f06478') + '</div>';
+}
+
 /* ── Init (everything above must be defined first) ── */
 (function init(){
+  hydrateLineSpec();
   buildOverlays();
   wireStatic();
   buildNominees();
@@ -1746,15 +1997,19 @@ function wireStatic(){
     // No seen-flag: every ?src= load plays the ceremony, so the page can be
     // re-shown to someone straight from the same link, any time.
     var Q = window.GOOFY_QR || {};
+    var LUI = (SPEC && SPEC.ui) || {};
     var urlName = '';
     try { urlName = (qs.get('name') || '').trim().slice(0, 40); } catch (e) {}
     var urlOrder = '';
     try { urlOrder = (qs.get('o') || '').trim().slice(0, 40); } catch (e) {}
-    if (Q.MODAL_BODY) $('qrBody').textContent = Q.MODAL_BODY;
-    if (Q.MODAL_CTA) $('qrCta').textContent = Q.MODAL_CTA;
-    if (Q.MODAL_NOTE) {
+    var mBody = LUI.qrModalBody || Q.MODAL_BODY;
+    var mCta  = LUI.qrModalCta  || Q.MODAL_CTA;
+    var mNote = LUI.qrModalNote || Q.MODAL_NOTE;
+    if (mBody) $('qrBody').textContent = mBody;
+    if (mCta) $('qrCta').textContent = mCta;
+    if (mNote) {
       var P = window.GOOFY_PRICES_USD || {};
-      $('qrNote').textContent = Q.MODAL_NOTE.replace('{price}', P.standard != null ? money(P.standard) : '$4.95');
+      $('qrNote').textContent = mNote.replace('{price}', P.standard != null ? money(P.standard) : '$4.95');
     }
     // Named scans greet by first name; anonymous scans get "Congrats, legend."
     // the ?src= tracker stays silent (still logged, never displayed).
@@ -1908,7 +2163,8 @@ function wireStatic(){
   // Back from Stripe: put everything back the way they left it, then drop
   // ?resume=1 from the address bar so a later reload starts clean.
   if (RESUMING) {
-    draftStore('readonly', function(st){ return st.get('checkout'); })
+    draftStore('readonly', function(st){ return st.get(DRAFT_KEY); })
+      .then(function(d){ return d || draftStore('readonly', function(st){ return st.get('checkout'); }); })
       .then(restoreDraft, function(){ return false; })
       .then(function(){
         if (qs.get('resume') === '1') {

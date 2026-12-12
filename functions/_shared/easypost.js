@@ -4,7 +4,7 @@
 // key (EZAK…) for live. Same code, swap the env var to go live.
 // ---------------------------------------------------------------------------
 
-import { lineOfOrder } from './lines.js';
+import { lineOfOrder, isGoofyOrder, LINES } from './lines.js';
 
 const EP_BASE = 'https://api.easypost.com/v2';
 
@@ -23,9 +23,9 @@ export const FROM_ADDRESS = {
 // G.O.A.T. kits are gifts, often anonymous: the label names the Council, not
 // the business (USPS still needs a street address, so that stays).
 function fromAddressFor(order) {
-  return lineOfOrder(order) === 'goat'
-    ? { ...FROM_ADDRESS, name: 'The Council of G.O.A.T. Affairs' }
-    : FROM_ADDRESS;
+  if (!isGoofyOrder(order)) return FROM_ADDRESS;
+  const l = LINES[lineOfOrder(order)];
+  return { ...FROM_ADDRESS, name: (l && l.authority) || 'Goofy Licenses' };
 }
 
 // Parcel dimensions per order shape. Small rigid mailer for the card-skin
@@ -50,7 +50,7 @@ function parcelFor(order) {
 // Build the EasyPost `to_address` from a paid pet_orders row.
 function toAddressFrom(order) {
   // A G.O.A.T. kit goes to the nominee, not the person who paid.
-  const goatName = lineOfOrder(order) === 'goat' ? (order.recipient_name || order.pet_first_name) : '';
+  const goatName = isGoofyOrder(order) ? (order.recipient_name || order.pet_first_name) : '';
   return {
     name:    goatName || order.customer_name || [order.pet_first_name, order.pet_last_name].filter(Boolean).join(' ') || 'Recipient',
     street1: order.ship_addr_line1 || '',

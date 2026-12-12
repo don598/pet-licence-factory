@@ -49,8 +49,8 @@ body{background:#3a332a;color:var(--ink);font-family:'Inter',sans-serif;min-heig
 .c-achieve{font-size:9.5pt;line-height:1.45;text-align:center;max-width:4.1in}
 .c-date{font-style:italic;font-size:8.5pt;line-height:1.3;margin-top:5px;text-align:center}
 .c-foot{margin-top:auto;width:100%;display:grid;grid-template-columns:1fr auto 1fr;align-items:end}
-.c-sig{justify-self:start;text-align:center;width:1.55in}
-.c-sig .sig-name{font-family:'Pinyon Script',cursive;font-size:20pt;line-height:1.15;-webkit-text-stroke:.2px #000}
+.c-sig{justify-self:start;text-align:center;width:1.72in}
+.c-sig .sig-name{font-family:'Pinyon Script',cursive;font-size:18.5pt;line-height:1.15;white-space:nowrap;-webkit-text-stroke:.2px #000}
 .c-sig .sig-title{font-weight:600;font-size:7pt;letter-spacing:1.5px;text-transform:uppercase;line-height:1.2;border-top:1px solid #000;padding-top:3px;margin-top:1px}
 .c-seal{width:1in;height:1in;justify-self:center;display:block}
 .c-qr{justify-self:end;text-align:center;width:1.1in}
@@ -85,6 +85,7 @@ body{background:#3a332a;color:var(--ink);font-family:'Inter',sans-serif;min-heig
 </head>
 <body>
 <div class="toolbar">
+  <div class="field"><label for="fLine">Line (?line=)</label><select id="fLine"></select></div>
   <div class="field"><label for="fName">Recipient (?name=)</label><input id="fName" type="text" maxlength="40" placeholder="Greg"/></div>
   <div class="field"><label for="fVariant">Honor (?variant=)</label><select id="fVariant">
     <option value="standard">Standard</option>
@@ -104,8 +105,8 @@ body{background:#3a332a;color:var(--ink);font-family:'Inter',sans-serif;min-heig
 </div>
 
 <div class="cert" id="cert">
-  <div class="c-head">THE COUNCIL OF G.O.A.T. AFFAIRS</div>
-  <div class="c-sub"><span class="ink"></span><span class="c-sub-t">Certificate of Nomination</span><span class="ink"></span></div>
+  <div class="c-head" id="cHead">THE COUNCIL OF G.O.A.T. AFFAIRS</div>
+  <div class="c-sub"><span class="ink"></span><span class="c-sub-t" id="cSub">Certificate of Nomination</span><span class="ink"></span></div>
   <div class="c-intro">This certifies that</div>
   <div class="c-name" id="cName"><span id="cNameT">Greg</span></div>
   <div class="c-divider"><span class="ink"></span><span class="gem"></span><span class="ink"></span></div>
@@ -113,20 +114,21 @@ body{background:#3a332a;color:var(--ink);font-family:'Inter',sans-serif;min-heig
   <div class="c-date" id="cDate"></div>
   <div class="c-foot">
     <div class="c-sig">
-      <div class="sig-name">Gerald</div>
-      <div class="sig-title">Keeper of the Seal</div>
+      <div class="sig-name" id="cSigName">Gerald</div>
+      <div class="sig-title" id="cSigTitle">Keeper of the Seal</div>
     </div>
-    <svg class="c-seal" id="cSeal" viewBox="0 0 120 120" role="img" aria-label="Certified GOAT seal"></svg>
+    <svg class="c-seal" id="cSeal" viewBox="0 0 120 120" role="img" aria-label="Official certificate seal"></svg>
     <div class="c-qr">
       <div class="qr-img" id="cQr"></div>
-      <div class="qr-cap">Scan to nominate<br/>the next legend</div>
+      <div class="qr-cap" id="cQrCap">Scan to nominate<br/>the next legend</div>
     </div>
   </div>
   <div class="c-file" id="cFile"></div>
 </div>
 
-<script src="/goofy/qr-config.js"></script>
-<script src="/goofy/seal.js"></script>
+<script src="/goofy/line-specs.js?v=20261212"></script>
+<script src="/goofy/qr-config.js?v=20261212b"></script>
+<script src="/goofy/seal.js?v=20261212"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
 <script>
 (function(){
@@ -134,25 +136,34 @@ body{background:#3a332a;color:var(--ink);font-family:'Inter',sans-serif;min-heig
 var Q = window.GOOFY_QR || { CANONICAL_ORIGIN:'https://goofylicenses.com', LINE_PATH:'/goat' };
 function $(id){ return document.getElementById(id); }
 var VARIANTS = ['standard','custom-giver','custom-anon'];
-var ACHIEVE = {
-  'standard': 'is hereby recognized as a certified G.O.A.T. and entered into the Council record.',
-  'custom-giver': 'whose likeness and name are hereby entered into the Council record as a certified G.O.A.T.',
-  'custom-anon': 'whose likeness and name are hereby entered into the Council record as a certified G.O.A.T.'
-};
 var MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 var LS_KEY = 'goatCertPrefs';
 
-/* ── Seal: Gerald (he has seniority) under the crown, same motif as the seal
-   on the licence card. Pure vector, solid black, so it prints crisp at any
-   DPI. The art lives in /goofy/seal.js (shared with the envelope label);
-   the ring text is an SVG textPath on the page and redrawn on canvas for
-   the PNG (an SVG drawn as an image can't see the page's web fonts). ── */
-var SEAL_ART = window.GOOFY_SEAL.art('seal');
-// Ring text geometry in seal units (viewBox 120). Top reads clockwise with
-// glyphs pointing out; bottom reads left-to-right with glyphs pointing in.
-var SEAL_TEXT = window.GOOFY_SEAL.TEXT;
-function sealTextSvg(){ return window.GOOFY_SEAL.textSvg('seal'); }
-$('cSeal').innerHTML = SEAL_ART + sealTextSvg();
+// Populate Line selector from GOOFY_LINE_SPECS
+(function initLineSelect(){
+  var sel = $('fLine');
+  if (!sel || !window.GOOFY_LINE_SPECS) return;
+  sel.innerHTML = window.GOOFY_LINE_SPECS.list().map(function(s){
+    return '<option value="' + s.id + '">' + s.emoji + ' ' + s.name + '</option>';
+  }).join('');
+})();
+
+function activeLineId(){
+  var v = ($('fLine') && $('fLine').value) || 'goat';
+  return window.GOOFY_LINE_SPECS ? window.GOOFY_LINE_SPECS.normalize(v) : 'goat';
+}
+function activeSpec(){
+  return window.GOOFY_LINE_SPECS ? window.GOOFY_LINE_SPECS.get(activeLineId()) : null;
+}
+
+var SEAL_ART = window.GOOFY_SEAL.art('seal', 'goat');
+var SEAL_TEXT = window.GOOFY_SEAL.textFor ? window.GOOFY_SEAL.textFor('goat') : window.GOOFY_SEAL.TEXT;
+function applySeal(lineId){
+  SEAL_ART = window.GOOFY_SEAL.art('seal', lineId);
+  SEAL_TEXT = window.GOOFY_SEAL.textFor ? window.GOOFY_SEAL.textFor(lineId) : window.GOOFY_SEAL.TEXT;
+  $('cSeal').innerHTML = SEAL_ART + window.GOOFY_SEAL.textSvg('seal', lineId);
+}
+applySeal('goat');
 
 function loadPrefs(){ try { return JSON.parse(localStorage.getItem(LS_KEY)) || {}; } catch (e) { return {}; } }
 // Only Thermal is remembered (it's a property of the printer). Hide QR is
@@ -180,6 +191,12 @@ function syncFromUrl(){
   var qs;
   try { qs = new URLSearchParams(window.location.search); } catch (e) { qs = { get:function(){ return null; } }; }
   var prefs = loadPrefs();
+  var lineParam = (qs.get('line') || '').trim().toLowerCase();
+  if ($('fLine') && window.GOOFY_LINE_SPECS) {
+    $('fLine').value = (lineParam && window.GOOFY_LINE_SPECS.has(lineParam))
+      ? window.GOOFY_LINE_SPECS.normalize(lineParam)
+      : window.GOOFY_LINE_SPECS.detectFromPath();
+  }
   $('fName').value = qs.get('name') || '';
   var v = (qs.get('variant') || 'standard').toLowerCase();
   $('fVariant').value = VARIANTS.indexOf(v) >= 0 ? v : 'standard';
@@ -192,6 +209,7 @@ function syncFromUrl(){
 }
 function params(){
   return {
+    line: activeLineId(),
     name: ($('fName').value.trim() || 'Greg').slice(0, 40),
     variant: VARIANTS.indexOf($('fVariant').value) >= 0 ? $('fVariant').value : 'standard',
     order: $('fOrder').value.trim().slice(0, 40),
@@ -214,12 +232,24 @@ function qrSvg(qr){
 
 function render(){
   var p = params();
+  var spec = activeSpec();
+  var certSpec = (spec && spec.certificate) || {};
   var cert = $('cert');
   cert.classList.toggle('thermal', p.thermal);
   cert.classList.toggle('noqr', !p.qr);
-  // Name: largest size that fits the line. House drops (a kit addressed to a
-  // whole house, not a person) read better as "You", so the certificate the
-  // finder is holding is about them — the verb follows.
+  if (certSpec.header) $('cHead').textContent = certSpec.header;
+  if (certSpec.sub) $('cSub').textContent = certSpec.sub;
+  if (certSpec.signatory) $('cSigName').textContent = certSpec.signatory;
+  if (certSpec.signatoryTitle) $('cSigTitle').textContent = certSpec.signatoryTitle;
+  if (certSpec.qrCaptionHtml) $('cQrCap').innerHTML = certSpec.qrCaptionHtml;
+  document.title = ((spec && spec.shortName) || 'GOAT') + ' Certificate 6x4 Print - Goofy Licenses';
+  applySeal(p.line);
+
+  var achieveMap = certSpec.achieve || {
+    'standard': 'is hereby recognized as a certified G.O.A.T. and entered into the Council record.',
+    'custom-giver': 'whose likeness and name are hereby entered into the Council record as a certified G.O.A.T.',
+    'custom-anon': 'whose likeness and name are hereby entered into the Council record as a certified G.O.A.T.'
+  };
   var nm = $('cName'), nt = $('cNameT');
   var house = /^the\s*g\.?\s*o\.?\s*a\.?\s*t\.?\s*of this house$/i.test(p.name.trim());
   nt.textContent = house ? 'You' : p.name;
@@ -227,23 +257,21 @@ function render(){
   nm.style.fontSize = fs + 'pt';
   while (nt.offsetWidth > nm.clientWidth && fs > 18) { fs -= 1; nm.style.fontSize = fs + 'pt'; }
   $('cAchieve').textContent = house
-    ? ACHIEVE[p.variant].replace(/^is\b/, 'are')
-    : ACHIEVE[p.variant];
+    ? (achieveMap[p.variant] || achieveMap.standard).replace(/^is\b/, 'are')
+    : (achieveMap[p.variant] || achieveMap.standard);
   $('cDate').textContent = dateLine(p.date);
   var file = [];
   if (p.order) file.push('Filing No. ' + p.order);
   if (p.batch) file.push('Batch ' + p.batch);
-  $('cFile').textContent = file.join('  ·  ') || 'Filed by the Council';
-  // The QR keeps the loop going: scan to nominate the next legend (this
-  // batch's nomination URL, personalized to this order when known).
-  // Destination comes from qr-config.js, never hardcoded here.
+  $('cFile').textContent = file.join('  ·  ') || certSpec.fileFallback || 'Filed by the Council';
   qrModel = null;
   $('cQr').innerHTML = '';
   if (p.qr) {
     try {
-      var url = Q.nominationUrl ? Q.nominationUrl(p.batch || 'frat-batch-1')
-        : ((Q.CANONICAL_ORIGIN || 'https://goofylicenses.com') + (Q.LINE_PATH || '/goat')
-          + '?src=' + encodeURIComponent(p.batch || 'frat-batch-1'));
+      var batchVal = p.batch || (p.line === 'goat' ? 'frat-batch-1' : p.line + '-batch-1');
+      var url = Q.nominationUrlForLine ? Q.nominationUrlForLine(p.line, batchVal)
+        : ((Q.CANONICAL_ORIGIN || 'https://goofylicenses.com') + ((spec && spec.slug) || '/goat')
+          + '?src=' + encodeURIComponent(batchVal));
       if (p.order) url += '&o=' + encodeURIComponent(p.order);
       var qr = qrcode(0, 'M');
       qr.addData(url); qr.make();
@@ -252,9 +280,9 @@ function render(){
     } catch (e) { $('cQr').textContent = 'QR unavailable'; }
   }
   savePrefs(p);
-  // Reflect into the URL so a reload or a shared link reproduces this cert.
   try {
     var u = new URL(window.location.href);
+    if (p.line && p.line !== 'goat') u.searchParams.set('line', p.line); else u.searchParams.delete('line');
     u.searchParams.set('name', p.name);
     u.searchParams.set('variant', p.variant);
     [['o', p.order], ['src', p.batch]].forEach(function(kv){
@@ -398,15 +426,16 @@ $('btnPng').addEventListener('click', function(){
   var btn = $('btnPng'), orig = btn.textContent;
   btn.textContent = 'Rendering…';
   renderPNG().then(function(url){
-    var p = params(), a = document.createElement('a');
+    var p = params(), spec = activeSpec(), a = document.createElement('a');
     var slug = p.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'cert';
-    a.href = url; a.download = 'goat-cert-' + slug + (p.thermal ? '-thermal' : '') + '.png';
+    var pref = (spec && spec.certificate && spec.certificate.downloadPrefix) || (p.line + '-cert-');
+    a.href = url; a.download = pref + slug + (p.thermal ? '-thermal' : '') + '.png';
     document.body.appendChild(a); a.click();
     setTimeout(function(){ a.parentNode.removeChild(a); }, 500);
     btn.textContent = orig;
   }).catch(function(){ btn.textContent = 'Failed, try Print'; setTimeout(function(){ btn.textContent = orig; }, 2000); });
 });
-['fName','fVariant','fOrder','fBatch','fDate','fThermal','fNoQr'].forEach(function(id){
+['fLine','fName','fVariant','fOrder','fBatch','fDate','fThermal','fNoQr'].forEach(function(id){
   $(id).addEventListener($(id).tagName === 'INPUT' && $(id).type === 'text' ? 'input' : 'change', render);
 });
 syncFromUrl();

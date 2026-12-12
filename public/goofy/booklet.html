@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Goofy Licenses — 2-Up Printable Booklet</title>
+<meta name="description" content="Print-ready 2-up US Letter double-sided booklet generator for every Goofy License line."/>
+<meta name="robots" content="noindex, nofollow"/>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📖</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=EB+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Montserrat:wght@700;800;900&family=Caveat:wght@600;700&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --ui-bg:#2d2720; --ui-paper:#fffdf7; --ui-ink:#2b2118; --ui-muted:#7c7264;
+  --accent:#9b1c2c;
+  --paper-base:#efe3c6;
+  --paper-deep:#e4d3ae;
+  --text-dark:#1b1d2a;
+}
+body{
+  background:var(--ui-bg);
+  color:var(--ui-ink);
+  font-family:'Inter',-apple-system,sans-serif;
+  min-height:100vh;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  padding:20px 16px 60px;
+  gap:22px;
+}
+
+/* ── Screen toolbar (hidden when printing) ── */
+.toolbar{
+  background:var(--ui-paper);
+  border-radius:14px;
+  padding:16px 18px;
+  width:100%;
+  max-width:8.5in;
+  display:flex;
+  flex-wrap:wrap;
+  gap:12px;
+  align-items:flex-end;
+  box-shadow:0 12px 34px rgba(0,0,0,.35);
+}
+.toolbar .field{flex:1 1 150px}
+.toolbar label{display:block;font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--ui-muted);margin-bottom:5px}
+.toolbar input,.toolbar select{
+  width:100%;
+  border:2px solid rgba(120,90,20,.28);
+  border-radius:8px;
+  font-size:14px;
+  padding:8px 10px;
+  font-family:inherit;
+  background:#fff;
+  color:var(--ui-ink);
+}
+.toolbar .checks{display:flex;gap:18px;align-items:center;padding-bottom:6px;flex-wrap:wrap}
+.toolbar .checks label{display:flex;gap:7px;align-items:center;cursor:pointer;margin:0;font-size:11px}
+.toolbar .checks input{width:auto;transform:scale(1.25)}
+.toolbar button{
+  background:#f5c542;color:#2a1a05;font-weight:800;font-size:14px;
+  padding:10px 18px;border-radius:10px;border:0;cursor:pointer;font-family:inherit;
+  box-shadow:0 3px 0 #c8920f;
+}
+.toolbar button:active{transform:translateY(2px);box-shadow:0 1px 0 #c8920f}
+.toolbar .hint{flex:1 1 100%;font-size:12px;color:var(--ui-muted);line-height:1.55}
+.sheet-label{
+  width:8.5in;max-width:100%;
+  color:#e7dbc4;font-size:12px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;
+  margin-bottom:-14px;
+}
+
+/* ── 8.5×11 US Letter Sheet holding 2 booklets (top + bottom) ── */
+.sheet{
+  width:8.5in;
+  height:11in;
+  background:#fff;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  box-shadow:0 16px 46px rgba(0,0,0,.45);
+  overflow:hidden;
+  page-break-after:always;
+  break-after:page;
+}
+.sheet:last-of-type{page-break-after:auto;break-after:auto}
+
+/* Each booklet strip = 8.5in × 5.44in (tiny 0.12in white cut gap between top & bottom,
+   matching the exact G.O.A.T. / Pet Driver's Handbook 2-up sheet). */
+.strip{
+  width:8.5in;
+  height:5.44in;
+  display:grid;
+  grid-template-columns:4.25in 4.25in;
+  position:relative;
+  overflow:hidden;
+  background:
+    radial-gradient(ellipse at 22% 18%, rgba(255,250,236,.55), transparent 55%),
+    radial-gradient(ellipse at 78% 82%, rgba(196,170,122,.28), transparent 55%),
+    radial-gradient(ellipse at 50% 50%, rgba(246,236,210,.9), rgba(226,208,170,.95));
+}
+/* Subtle vintage paper grain overlay (pure CSS, prints cleanly) */
+.strip::before{
+  content:'';
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  background-image:
+    radial-gradient(rgba(125,95,45,.07) 1px, transparent 0),
+    radial-gradient(rgba(95,70,30,.05) 1px, transparent 0);
+  background-size:14px 14px, 23px 23px;
+  background-position:0 0, 7px 9px;
+  z-index:1;
+}
+/* Center fold crease shadow (gives the authentic vintage booklet spine) */
+.strip::after{
+  content:'';
+  position:absolute;
+  top:0;bottom:0;left:4.02in;width:0.46in;
+  background:linear-gradient(90deg,
+    rgba(110,82,36,0) 0%,
+    rgba(110,82,36,.12) 38%,
+    rgba(90,64,24,.22) 50%,
+    rgba(110,82,36,.10) 62%,
+    rgba(110,82,36,0) 100%);
+  pointer-events:none;
+  z-index:3;
+}
+
+.panel{
+  position:relative;
+  width:4.25in;
+  height:5.44in;
+  padding:0.2in 0.24in;
+  z-index:2;
+  color:var(--text-dark);
+}
+.panel.left-half{padding-right:0.32in}
+.panel.right-half{padding-left:0.32in}
+
+/* Double crimson border frame (outer + inner hairlines, exact match to GOAT booklet) */
+.frame{
+  width:100%;
+  height:100%;
+  border:2px solid var(--accent);
+  padding:3px;
+  display:flex;
+}
+.frame-in{
+  width:100%;
+  height:100%;
+  border:1px solid var(--accent);
+  padding:0.18in 0.2in;
+  display:flex;
+  flex-direction:column;
+}
+
+/* ── PAGE 1 LEFT: BACK COVER ── */
+.bk-issue{
+  font-family:'EB Garamond',Georgia,serif;
+  font-size:8.5pt;
+  letter-spacing:1.4px;
+  text-transform:uppercase;
+  text-align:center;
+  color:#2b2620;
+  margin-top:2px;
+}
+.bk-auth{
+  font-family:'EB Garamond',Georgia,serif;
+  font-weight:700;
+  font-size:15.5pt;
+  line-height:1.18;
+  letter-spacing:.7px;
+  text-transform:uppercase;
+  text-align:center;
+  color:var(--text-dark);
+  margin-top:3px;
+  white-space:pre-line;
+}
+.bk-rule{
+  width:1.65in;
+  height:1.25px;
+  background:var(--accent);
+  margin:9px auto 13px;
+}
+.bk-head{
+  font-family:'EB Garamond',Georgia,serif;
+  font-weight:700;
+  font-size:11.5pt;
+  letter-spacing:.5px;
+  text-transform:uppercase;
+  color:var(--text-dark);
+  margin-bottom:6px;
+}
+.bk-body{
+  font-family:'EB Garamond',Georgia,serif;
+  font-size:11pt;
+  line-height:1.38;
+  color:#231f1a;
+}
+.bk-qr-slot{
+  flex:1;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  padding:8px 0;
+}
+.bk-qr-box{
+  width:1.22in;
+  height:1.22in;
+  background:#fff;
+  padding:5px;
+  border:1.2px solid rgba(27,29,42,.22);
+  border-radius:5px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+.bk-qr-box svg{width:100%;height:100%;display:block}
+.bk-qr-cap{
+  font-family:'EB Garamond',Georgia,serif;
+  font-size:8.5pt;
+  font-style:italic;
+  color:#3c352c;
+  margin-top:4px;
+  text-align:center;
+}
+.bk-foot{
+  font-family:'EB Garamond',Georgia,serif;
+  font-weight:700;
+  font-size:8.6pt;
+  line-height:1.32;
+  letter-spacing:.35px;
+  text-transform:uppercase;
+  text-align:center;
+  color:var(--text-dark);
+  white-space:pre-line;
+  margin-top:auto;
+}
+
+/* ── PAGE 1 RIGHT: FRONT COVER ── */
+.fr-inner{
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  padding:0.25in 0.22in;
+}
+.fr-title{
+  font-family:'Montserrat','Inter',sans-serif;
+  font-weight:800;
+  font-size:29pt;
+  line-height:1.08;
+  letter-spacing:1.2px;
+  text-transform:uppercase;
+  color:var(--text-dark);
+  white-space:pre-line;
+}
+.fr-orn{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  margin:18px 0 18px;
+  width:2.35in;
+}
+.fr-orn .bar{flex:1;height:1.8px;background:var(--accent)}
+.fr-orn svg{width:46px;height:14px;fill:var(--accent);flex:0 0 auto}
+.fr-sub{
+  font-family:'EB Garamond',Georgia,serif;
+  font-style:italic;
+  font-size:12.5pt;
+  line-height:1.35;
+  color:#2b2620;
+  white-space:pre-line;
+  max-width:2.7in;
+}
+
+/* ── PAGE 2 LEFT: INSIDE LETTER ── */
+.lt-inner{padding:0.15in 0.17in 0.14in}
+.lt-head{
+  font-family:'EB Garamond',Georgia,serif;
+  font-weight:700;
+  font-size:14.5pt;
+  line-height:1.15;
+  letter-spacing:.6px;
+  text-transform:uppercase;
+  text-align:center;
+  color:var(--text-dark);
+  white-space:pre-line;
+}
+.lt-rule{
+  width:1.45in;
+  height:1.25px;
+  background:var(--accent);
+  margin:7px auto 11px;
+}
+.lt-body{
+  font-family:'EB Garamond',Georgia,serif;
+  font-size:9.3pt;
+  line-height:1.3;
+  color:#1f1c18;
+  display:flex;
+  flex-direction:column;
+  gap:6.5px;
+}
+.lt-sign{
+  margin-top:auto;
+  padding-top:6px;
+}
+.lt-signoff{
+  font-family:'EB Garamond',Georgia,serif;
+  font-size:9.3pt;
+  color:#1f1c18;
+}
+.lt-sig{
+  font-family:'Caveat',cursive;
+  font-weight:700;
+  font-size:21pt;
+  line-height:1.05;
+  color:#14151c;
+  margin-top:1px;
+}
+
+/* ── PAGE 2 RIGHT: CARD MOUNT PANEL ── */
+.mt-panel{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  padding:0.22in 0.25in 0.22in 0.34in;
+  gap:0.42in;
+}
+.mt-head{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+  width:100%;
+}
+.mt-laurel{
+  width:0.55in;
+  height:1.12in;
+  fill:#15161c;
+  flex:0 0 auto;
+}
+.mt-laurel.right{transform:scaleX(-1)}
+.mt-title{
+  font-family:'EB Garamond',Georgia,serif;
+  font-weight:700;
+  font-size:15pt;
+  line-height:1.2;
+  letter-spacing:.9px;
+  text-transform:uppercase;
+  text-align:center;
+  color:var(--text-dark);
+  white-space:pre-line;
+}
+/* Exact CR80 credit-card dimensions: 3.375in × 2.125in, 0.125in corner radius */
+.mt-box{
+  width:3.375in;
+  height:2.125in;
+  border:2.2pt solid #16171d;
+  border-radius:0.14in;
+}
+
+/* ── Print rules: exact 8.5×11 US Letter, 2 pages (Outside + Inside) ── */
+@media print{
+  html,body{
+    width:8.5in;
+    margin:0 !important;
+    padding:0 !important;
+    background:#fff !important;
+    gap:0 !important;
+    display:block !important;
+    -webkit-print-color-adjust:exact;
+    print-color-adjust:exact;
+  }
+  .toolbar,.sheet-label{display:none !important}
+  .sheet{box-shadow:none !important;margin:0 !important}
+}
+@page{size:8.5in 11in portrait;margin:0}
+</style>
+</head>
+<body>
+
+<div class="toolbar">
+  <div class="field">
+    <label for="fLine">License Line (?line=)</label>
+    <select id="fLine"></select>
+  </div>
+  <div class="field">
+    <label for="fBatch">Back-Cover QR Batch (?src=)</label>
+    <input id="fBatch" type="text" maxlength="120" value="booklet-qr"/>
+  </div>
+  <div class="checks">
+    <label><input id="fShowQr" type="checkbox" checked/> Print QR on back cover</label>
+  </div>
+  <button type="button" id="btnPrint">🖨 Print / Save 2-Up PDF</button>
+  <p class="hint">
+    Fits <b>2 complete booklets per US Letter sheet</b> (Page 1 = Outside Back + Front Cover, Page 2 = Inside Letter + CR80 Card Slot). Print double-sided (<b>flip on long edge</b>, Scale <b>100%</b>, Margins <b>None</b>, Background graphics <b>On</b>), slice horizontally in half, and fold each booklet in half.
+  </p>
+</div>
+
+<div class="sheet-label">Page 1 of 2 · Outside (Back Cover + Front Cover · 2-up)</div>
+<section class="sheet" id="sheetFront"></section>
+
+<div class="sheet-label">Page 2 of 2 · Inside (Letter + CR80 Card Mount · 2-up)</div>
+<section class="sheet" id="sheetBack"></section>
+
+<script src="/goofy/qr-config.js"></script>
+<script src="/goofy/line-specs.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+<script>
+(function(){
+'use strict';
+function $(id){ return document.getElementById(id); }
+function esc(s){
+  return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+var LAUREL_SVG =
+  '<svg class="mt-laurel {CLS}" viewBox="0 0 60 124" aria-hidden="true">' +
+    '<path d="M44,118 C16,96 10,54 32,8" fill="none" stroke="#15161c" stroke-width="2.2" stroke-linecap="round"/>' +
+    '<g fill="#15161c">' +
+      '<ellipse cx="26" cy="18" rx="9" ry="3.4" transform="rotate(-38 26 18)"/>' +
+      '<ellipse cx="36" cy="24" rx="8.5" ry="3.2" transform="rotate(24 36 24)"/>' +
+      '<ellipse cx="18" cy="34" rx="9.5" ry="3.5" transform="rotate(-24 18 34)"/>' +
+      '<ellipse cx="29" cy="40" rx="9" ry="3.3" transform="rotate(32 29 40)"/>' +
+      '<ellipse cx="14" cy="52" rx="10" ry="3.6" transform="rotate(-10 14 52)"/>' +
+      '<ellipse cx="25" cy="58" rx="9.2" ry="3.4" transform="rotate(40 25 58)"/>' +
+      '<ellipse cx="14" cy="70" rx="10" ry="3.6" transform="rotate(6 14 70)"/>' +
+      '<ellipse cx="26" cy="75" rx="9.2" ry="3.4" transform="rotate(52 26 75)"/>' +
+      '<ellipse cx="19" cy="88" rx="9.6" ry="3.5" transform="rotate(20 19 88)"/>' +
+      '<ellipse cx="31" cy="92" rx="9" ry="3.3" transform="rotate(64 31 92)"/>' +
+      '<ellipse cx="29" cy="104" rx="9.2" ry="3.4" transform="rotate(34 29 104)"/>' +
+      '<ellipse cx="40" cy="107" rx="8.5" ry="3.1" transform="rotate(74 40 107)"/>' +
+    '</g>' +
+  '</svg>';
+
+var ORNAMENT_SVG =
+  '<svg viewBox="0 0 60 18" aria-hidden="true">' +
+    '<path d="M30,2 L36,9 L30,16 L24,9 Z"/>' +
+    '<path d="M16,9 C16,5 12,4 9,6 C11,7 11,11 9,12 C12,14 16,13 16,9 Z"/>' +
+    '<path d="M44,9 C44,5 48,4 51,6 C49,7 49,11 51,12 C48,14 44,13 44,9 Z"/>' +
+    '<circle cx="19.5" cy="9" r="1.8"/><circle cx="40.5" cy="9" r="1.8"/>' +
+  '</svg>';
+
+function makeQrSvg(url){
+  if (typeof window.qrcode !== 'function') return '';
+  try {
+    var qr = window.qrcode(0, 'M');
+    qr.addData(url);
+    qr.make();
+    var n = qr.getModuleCount(), m = 1, d = '';
+    for (var r = 0; r < n; r++) for (var c = 0; c < n; c++) {
+      if (qr.isDark(r, c)) d += 'M' + (c + m) + ' ' + (r + m) + 'h1v1h-1z';
+    }
+    var s = n + m * 2;
+    return '<svg viewBox="0 0 ' + s + ' ' + s + '" shape-rendering="crispEdges"><rect width="' + s + '" height="' + s + '" fill="#fff"/><path d="' + d + '" fill="#000"/></svg>';
+  } catch (e) { return ''; }
+}
+
+function buildFrontStrip(spec, qrSvg, showQr){
+  var b = spec.booklet;
+  var qrHtml = (showQr && qrSvg)
+    ? '<div class="bk-qr-box">' + qrSvg + '</div><div class="bk-qr-cap">' + esc(b.qrCaption || 'Scan to nominate the next one') + '</div>'
+    : '';
+  return (
+    '<div class="strip">' +
+      '<div class="panel left-half">' +
+        '<div class="frame"><div class="frame-in">' +
+          '<div class="bk-issue">' + esc(b.backIssue || 'OFFICIAL ISSUE') + '</div>' +
+          '<div class="bk-auth">' + esc(b.backAuthority || spec.authorityUpper) + '</div>' +
+          '<div class="bk-rule"></div>' +
+          '<div class="bk-head">' + esc(b.backHeading || 'YOUR RIGHT OF NOMINATION') + '</div>' +
+          '<p class="bk-body">' + esc(b.backBody || '') + '</p>' +
+          '<div class="bk-qr-slot">' + qrHtml + '</div>' +
+          '<div class="bk-foot">' + esc(b.backFooter || '') + '</div>' +
+        '</div></div>' +
+      '</div>' +
+      '<div class="panel right-half">' +
+        '<div class="frame"><div class="frame-in fr-inner">' +
+          '<div class="fr-title">' + esc(b.frontTitle || ('THE\n' + spec.shortName.toUpperCase() + '\nCODE')) + '</div>' +
+          '<div class="fr-orn"><span class="bar"></span>' + ORNAMENT_SVG + '<span class="bar"></span></div>' +
+          '<div class="fr-sub">' + esc(b.frontSubtitle || '') + '</div>' +
+        '</div></div>' +
+      '</div>' +
+    '</div>'
+  );
+}
+
+function buildBackStrip(spec){
+  var b = spec.booklet;
+  var paras = (b.letterParagraphs || []).map(function(p){ return '<p>' + esc(p) + '</p>'; }).join('');
+  return (
+    '<div class="strip">' +
+      '<div class="panel left-half">' +
+        '<div class="frame"><div class="frame-in lt-inner">' +
+          '<div class="lt-head">' + esc(b.letterHeading || 'A LETTER FROM THE CHAIRMAN') + '</div>' +
+          '<div class="lt-rule"></div>' +
+          '<div class="lt-body">' + paras + '</div>' +
+          '<div class="lt-sign">' +
+            '<div class="lt-signoff">' + esc(b.letterSignoff || 'So it is written,') + '</div>' +
+            '<div class="lt-sig">' + esc(b.letterSignature || spec.signatory) + '</div>' +
+          '</div>' +
+        '</div></div>' +
+      '</div>' +
+      '<div class="panel right-half mt-panel">' +
+        '<div class="mt-head">' +
+          LAUREL_SVG.replace('{CLS}', 'left') +
+          '<div class="mt-title">' + esc(b.insideRightHeading || ('YOUR ' + spec.shortName.toUpperCase() + '\nLICENSE')) + '</div>' +
+          LAUREL_SVG.replace('{CLS}', 'right') +
+        '</div>' +
+        '<div class="mt-box" aria-label="CR80 license card placement box"></div>' +
+      '</div>' +
+    '</div>'
+  );
+}
+
+function populateLines(){
+  var sel = $('fLine');
+  var list = window.GOOFY_LINE_SPECS ? window.GOOFY_LINE_SPECS.list() : [];
+  sel.innerHTML = list.map(function(s){
+    return '<option value="' + esc(s.id) + '">' + esc(s.emoji + ' ' + s.name) + '</option>';
+  }).join('');
+}
+
+function syncFromUrl(){
+  var qs;
+  try { qs = new URLSearchParams(window.location.search); } catch (e) { qs = { get:function(){ return null; } }; }
+  var line = (qs.get('line') || '').trim().toLowerCase();
+  if (line && window.GOOFY_LINE_SPECS && window.GOOFY_LINE_SPECS.has(line)) $('fLine').value = line;
+  else if (window.GOOFY_LINE_SPECS) $('fLine').value = window.GOOFY_LINE_SPECS.detectFromPath();
+  if (qs.get('src') != null) $('fBatch').value = qs.get('src');
+  if (qs.get('qr') === '0') $('fShowQr').checked = false;
+}
+
+function render(){
+  if (!window.GOOFY_LINE_SPECS) return;
+  var lineId = $('fLine').value || 'goat';
+  var spec = window.GOOFY_LINE_SPECS.get(lineId);
+  document.documentElement.style.setProperty('--accent', (spec.booklet && spec.booklet.borderColor) || '#9b1c2c');
+  document.title = spec.name + ' — 2-Up Booklet';
+
+  var showQr = $('fShowQr').checked;
+  var batch = $('fBatch').value.trim() || (spec.id + '-booklet');
+  var Q = window.GOOFY_QR || { CANONICAL_ORIGIN:'https://goofylicenses.com' };
+  var url = (Q.nominationUrlForLine ? Q.nominationUrlForLine(spec.id, batch)
+    : ((Q.CANONICAL_ORIGIN || 'https://goofylicenses.com') + spec.slug + '?src=' + encodeURIComponent(batch)));
+  var qrSvg = showQr ? makeQrSvg(url) : '';
+
+  var f = buildFrontStrip(spec, qrSvg, showQr);
+  var b = buildBackStrip(spec);
+  $('sheetFront').innerHTML = f + f;
+  $('sheetBack').innerHTML = b + b;
+
+  try {
+    var u = new URL(window.location.href);
+    u.searchParams.set('line', spec.id);
+    if ($('fBatch').value.trim()) u.searchParams.set('src', $('fBatch').value.trim()); else u.searchParams.delete('src');
+    if (!showQr) u.searchParams.set('qr', '0'); else u.searchParams.delete('qr');
+    window.history.replaceState(null, '', u.toString());
+  } catch (e) {}
+}
+
+populateLines();
+syncFromUrl();
+render();
+$('fLine').addEventListener('change', render);
+$('fBatch').addEventListener('input', render);
+$('fShowQr').addEventListener('change', render);
+$('btnPrint').addEventListener('click', function(){
+  render();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ setTimeout(function(){ window.print(); }, 80); });
+  else window.print();
+});
+})();
+</script>
+</body>
+</html>

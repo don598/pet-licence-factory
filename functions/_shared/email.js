@@ -278,10 +278,50 @@ function goatButton(href, label) {
   const E = GOAT_EMAIL;
   return `<a href="${esc(href)}" style="display:inline-block;background:${E.btn};color:${E.btnInk};text-decoration:none;font-family:${E.sans};font-weight:800;font-size:15px;padding:14px 28px;border-radius:12px;border-bottom:4px solid ${E.btnShadow};">${label}</a>`;
 }
+// Per-line branding for Goofy Licenses emails (defaults to G.O.A.T.).
+const GOOFY_EMAIL_LINES = {
+  goat: {
+    id: 'goat',
+    slug: '/goat',
+    emoji: '🐐',
+    name: 'G.O.A.T. License',
+    kitName: 'G.O.A.T. license kit',
+    authority: 'The Council of G.O.A.T. Affairs',
+    authorityUpper: 'THE COUNCIL OF G.O.A.T. AFFAIRS',
+    bodyShort: 'The Council',
+    filingLabel: 'COUNCIL FILING NUMBER',
+    sealPath: '/goofy/images/seal-email.png',
+    sealAlt: 'Certified G.O.A.T. seal',
+    anotherQ: 'Know another legend?',
+    anotherCta: '🐐 Nominate another GOAT →',
+    chambers: 'left the chambers',
+  },
+  clown: {
+    id: 'clown',
+    slug: '/clown',
+    emoji: '🤡',
+    name: 'Clown License',
+    kitName: 'Clown License kit',
+    authority: 'International Order of Clowns',
+    authorityUpper: 'INTERNATIONAL ORDER OF CLOWNS',
+    bodyShort: 'The Order',
+    filingLabel: 'ORDER FILING NUMBER',
+    sealPath: '/goofy/images/clown/seal-email.png',
+    sealAlt: 'Certified Clown seal',
+    anotherQ: 'Know another clown?',
+    anotherCta: '🤡 Certify another Clown →',
+    chambers: 'left the big top',
+  },
+};
+function goofyLineEmail(line) {
+  const k = String(line || 'goat').trim().toLowerCase();
+  return GOOFY_EMAIL_LINES[k === 'goofy' ? 'goat' : k] || GOOFY_EMAIL_LINES.goat;
+}
+
 // title: the gold Cinzel headline. lead: one line under it (HTML-escaped by
 // the caller). sections: HTML rows. footer: extra footer HTML.
-function goatEmailShell(env, { subject, preheader, title, lead, sections, footer }) {
-  const E = GOAT_EMAIL, origin = goatOrigin(env);
+function goatEmailShell(env, { line, subject, preheader, title, lead, sections, footer }) {
+  const E = GOAT_EMAIL, L = goofyLineEmail(line), origin = goatOrigin(env);
   return `<!DOCTYPE html>
 <html lang="en">
 <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light only"><title>${esc(subject)}</title>
@@ -296,13 +336,13 @@ function goatEmailShell(env, { subject, preheader, title, lead, sections, footer
     <tr><td align="center" style="padding:0 12px;">
       <table role="presentation" width="560" cellspacing="0" cellpadding="0" border="0" style="max-width:560px;width:100%;">
         <tr><td style="padding:0 6px 16px;text-align:left;">
-          <div style="font-family:${E.serif};font-weight:700;font-size:14px;letter-spacing:2px;color:${E.gold};">🐐 GOOFY LICENSES</div>
-          <div style="font-family:${E.sans};font-weight:700;font-size:10px;letter-spacing:3px;color:${E.muted};margin-top:2px;">THE COUNCIL OF G.O.A.T. AFFAIRS</div>
+          <div style="font-family:${E.serif};font-weight:700;font-size:14px;letter-spacing:2px;color:${E.gold};">${L.emoji} GOOFY LICENSES</div>
+          <div style="font-family:${E.sans};font-weight:700;font-size:10px;letter-spacing:3px;color:${E.muted};margin-top:2px;">${esc(L.authorityUpper)}</div>
         </td></tr>
       </table>
       <table role="presentation" width="560" cellspacing="0" cellpadding="0" border="0" style="max-width:560px;width:100%;background:${E.card};border:1px solid ${E.line};border-radius:18px;">
         <tr><td style="padding:34px 36px 6px;text-align:center;">
-          <img src="${esc(origin)}/goofy/images/seal-email.png" width="88" height="88" alt="Certified G.O.A.T. seal" style="display:block;margin:0 auto 16px;border:0;">
+          <img src="${esc(origin + L.sealPath)}" width="88" height="88" alt="${esc(L.sealAlt)}" style="display:block;margin:0 auto 16px;border:0;">
           <h1 style="margin:0;font-family:${E.serif};font-weight:700;font-size:25px;line-height:1.35;letter-spacing:1.5px;color:${E.gold};">${title}</h1>
           ${lead ? `<p style="margin:14px 0 0;font-size:15px;line-height:1.7;color:${E.muted};">${lead}</p>` : ''}
         </td></tr>
@@ -321,11 +361,11 @@ function goatEmailShell(env, { subject, preheader, title, lead, sections, footer
 </body>
 </html>`;
 }
-function goatFilingBox(orderId) {
-  const E = GOAT_EMAIL;
+function goatFilingBox(orderId, line) {
+  const E = GOAT_EMAIL, L = goofyLineEmail(line);
   return `<tr><td style="padding:22px 36px 6px;">
           <div style="background:${E.filing};border:1px solid ${E.line};border-radius:10px;padding:13px 16px;text-align:center;">
-            <div style="font-size:10px;font-weight:700;letter-spacing:2px;color:${E.muted};">COUNCIL FILING NUMBER</div>
+            <div style="font-size:10px;font-weight:700;letter-spacing:2px;color:${E.muted};">${esc(L.filingLabel)}</div>
             <div style="font-family:'Courier New',monospace;font-size:14px;color:${E.gold};margin-top:4px;word-break:break-all;">${esc(orderId || '—')}</div>
           </div>
         </td></tr>`;
@@ -338,6 +378,7 @@ function goatFilingBox(orderId) {
 // Goes to the NOMINATOR; the kit goes to the nominee.
 export async function sendGoofyConfirmationEmail(env, order) {
   const {
+    line, brand,
     orderId, customerEmail,
     recipientName, giverName, variant, recipientCount,
     shippingOption, total,
@@ -346,14 +387,15 @@ export async function sendGoofyConfirmationEmail(env, order) {
 
   if (!customerEmail) return { skipped: true, reason: 'no email' };
 
+  const L = goofyLineEmail(line || brand);
   const nominee = recipientName || 'your nominee';
   const count = Math.max(1, parseInt(recipientCount) || 1);
   const party = count > 1 ? `${nominee} (+${count - 1} more)` : nominee;
   const honorLabel = ({
-    'standard':     'G.O.A.T. License, Standard',
-    'custom-giver': 'G.O.A.T. License, Custom (with giver credit)',
-    'custom-anon':  'G.O.A.T. License, Custom (anonymous)',
-  })[variant] || 'G.O.A.T. License';
+    'standard':     `${L.name}, Standard`,
+    'custom-giver': `${L.name}, Custom (with giver credit)`,
+    'custom-anon':  `${L.name}, Custom (anonymous)`,
+  })[variant] || L.name;
   const shipLabel = ({
     stamp:    'Stamp mail (USPS)',
     standard: 'Standard, tracked',
@@ -361,25 +403,24 @@ export async function sendGoofyConfirmationEmail(env, order) {
   })[shippingOption] || 'USPS mail';
   const presentedBy = variant === 'custom-giver' && giverName
     ? `Presented by ${giverName}`
-    : variant === 'custom-anon' ? 'Anonymous (your name is not on it)' : 'Filed by the Council';
+    : variant === 'custom-anon' ? 'Anonymous (your name is not on it)' : `Filed by ${L.bodyShort}`;
 
-  // The kit goes to the nominee, so their name heads the address (not the
-  // buyer's name from the card).
   const cityLine = [shipCity, [shipState, shipZip].filter(Boolean).join(' ')].filter(Boolean).join(', ');
   const addrLines = [party, shipAddrLine1, shipAddrLine2, cityLine, shipCountry && shipCountry !== 'US' ? shipCountry : '']
     .filter(Boolean);
   const hasAddr = !!(shipAddrLine1 || cityLine);
 
-  const subject = `🐐 Nomination filed: ${party}'s G.O.A.T. License`;
+  const subject = `${L.emoji} Nomination filed: ${party}'s ${L.name}`;
   const E = GOAT_EMAIL;
 
   const html = goatEmailShell(env, {
+    line: L.id,
     subject,
-    preheader: `The Council has accepted your nomination of ${party}.`,
+    preheader: `${L.bodyShort} has accepted your nomination of ${party}.`,
     title: 'Nomination Filed! ★',
-    lead: `The Council has accepted your nomination. The certified <b style="color:${E.ink};">G.O.A.T. license kit</b> will be printed, sealed, and mailed to ${esc(party)}.`,
+    lead: `${L.bodyShort} has accepted your nomination. The certified <b style="color:${E.ink};">${esc(L.kitName)}</b> will be printed, sealed, and mailed to ${esc(party)}.`,
     sections: `
-        ${goatFilingBox(orderId)}
+        ${goatFilingBox(orderId, L.id)}
         <tr><td style="padding:22px 36px 4px;">
           ${goatH2('🧾 Nomination summary')}
           <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="border-collapse:collapse;">
@@ -402,18 +443,18 @@ export async function sendGoofyConfirmationEmail(env, order) {
         <tr><td style="padding:22px 36px 4px;">
           ${goatH2('⚡ What happens next')}
           <ol style="margin:0;padding-left:20px;font-size:14px;line-height:2;color:${E.muted};">
-            <li>The Council prints the certified license <b style="color:${E.ink};">(2–3 business days)</b>.</li>
+            <li>${L.bodyShort} prints the certified license <b style="color:${E.ink};">(2–3 business days)</b>.</li>
             <li>The kit is sealed, stamped, and mailed to <b style="color:${E.ink};">${esc(party)}</b>.</li>
           </ol>
         </td></tr>`,
   });
 
   const text =
-`Nomination filed! 🐐
+`Nomination filed! ${L.emoji}
 
-The Council has accepted your nomination. The certified G.O.A.T. license kit will be printed, sealed, and mailed to ${party}.
+${L.bodyShort} has accepted your nomination. The certified ${L.kitName} will be printed, sealed, and mailed to ${party}.
 
-Council filing number: ${orderId || '—'}
+Filing number: ${orderId || '—'}
 Honor:    ${honorLabel}
 Nominee:  ${party}
 Credit:   ${presentedBy}
@@ -421,14 +462,14 @@ Delivery: ${shipLabel}
 Processing fee: ${total || '—'}
 
 ${hasAddr ? `Kit mails to:\n${addrLines.join('\n')}\n\n` : ''}What happens next:
-1. The Council prints the certified license (2–3 business days).
+1. ${L.bodyShort} prints the certified license (2–3 business days).
 2. The kit is sealed, stamped, and mailed to ${party}.
 
 Questions? Just reply to this email.
 
-The Council of G.O.A.T. Affairs (Goofy Licenses)`;
+${L.authority} (Goofy Licenses)`;
 
-  return sendEmail(env, { to: customerEmail, subject, html, text, sender: LINE_SENDER.goat, customArgs: { order_id: orderId, email_type: 'goofy_confirmation' } });
+  return sendEmail(env, { to: customerEmail, subject, html, text, sender: LINE_SENDER[L.id] || LINE_SENDER.goat, customArgs: { order_id: orderId, email_type: 'goofy_confirmation' } });
 }
 
 // ── Stamp-mail shipped (called when admin flips a stamp order to 'printed') ──
@@ -971,21 +1012,23 @@ export async function sendShopifyDesignEmail(env, { to, customerName, orderName,
 // with a captured email), Council copy for GOOFY orders so a nominator never
 // receives pet-license copy. One send per order, enforced by
 // pet_orders.recovery_email_sent_at in stripe-webhook.js.
-export async function sendGoofyRecoveryEmail(env, { to, recipientName, recoveryUrl, orderId }) {
+export async function sendGoofyRecoveryEmail(env, { to, recipientName, recoveryUrl, orderId, line }) {
   if (!to || !recoveryUrl) return { skipped: true, reason: 'missing email or url' };
 
+  const L = goofyLineEmail(line);
   const nominee = (recipientName || '').trim() || 'your nominee';
-  const subject = `${nominee}'s G.O.A.T. nomination is still on the clerk's desk`;
+  const subject = `${nominee}'s ${L.name} nomination is still on the clerk's desk`;
 
   const asmGroupId = env.SENDGRID_ASM_GROUP_ID ? parseInt(env.SENDGRID_ASM_GROUP_ID, 10) : null;
   const unsubHref = asmGroupId ? '<%asm_group_unsubscribe_raw_url%>' : '[unsubscribe]';
 
   const E = GOAT_EMAIL;
   const html = goatEmailShell(env, {
+    line: L.id,
     subject,
-    preheader: `The Council kept ${nominee}'s file exactly as you left it.`,
+    preheader: `${L.bodyShort} kept ${nominee}'s file exactly as you left it.`,
     title: 'The file is still open',
-    lead: `You started a G.O.A.T. nomination for ${esc(nominee)} and made it all the way to checkout, then life happened. The Council kept the file exactly as you left it.`,
+    lead: `You started a ${esc(L.name)} nomination for ${esc(nominee)} and made it all the way to checkout, then life happened. ${L.bodyShort} kept the file exactly as you left it.`,
     sections: `
         <tr><td style="padding:24px 36px 4px;text-align:center;">
           <div style="background:${E.filing};border:1px dashed ${E.gold};border-radius:12px;padding:22px 20px;">
@@ -999,9 +1042,9 @@ export async function sendGoofyRecoveryEmail(env, { to, recipientName, recoveryU
   });
 
   const text =
-`${nominee}'s G.O.A.T. nomination is still on the clerk's desk.
+`${nominee}'s ${L.name} nomination is still on the clerk's desk.
 
-You started a G.O.A.T. nomination for ${nominee} and made it all the way to checkout, then life happened. The Council kept the file exactly as you left it.
+You started a ${L.name} nomination for ${nominee} and made it all the way to checkout, then life happened. ${L.bodyShort} kept the file exactly as you left it.
 
 Pick up where you left off (the link works for 30 days):
 ${recoveryUrl}
@@ -1011,11 +1054,11 @@ You are getting this one-time reminder because you started a nomination at Goofy
 Goofy Licenses · novelty gag licenses · not a government document
 Unsubscribe: ${unsubHref}
 
-— The Council of G.O.A.T. Affairs`;
+— ${L.authority}`;
 
   return sendEmail(env, {
     to, subject, html, text,
-    sender: LINE_SENDER.goat,
+    sender: LINE_SENDER[L.id] || LINE_SENDER.goat,
     customArgs: { email_type: 'goofy_recovery', order_id: orderId },
     asmGroupId,
     subscriptionTracking: !asmGroupId,
@@ -1031,12 +1074,14 @@ Unsubscribe: ${unsubHref}
 // says so. Styled like the printed Council certificate: black on cream.
 export async function sendGoofyShippedEmail(env, order) {
   const {
+    line, brand,
     orderId, customerEmail, recipientName, giverName, variant, selfNominate,
     trackingNumber,
     shipAddrLine1, shipAddrLine2, shipCity, shipState, shipZip,
   } = order;
   if (!customerEmail) return { skipped: true, reason: 'no email' };
 
+  const L = goofyLineEmail(line || brand);
   const nominee = (recipientName || '').trim() || 'your nominee';
   const tracking = (trackingNumber || '').trim();
   const trackUrl = tracking ? `https://tools.usps.com/go/TrackConfirmAction?tLabels=${encodeURIComponent(tracking)}` : '';
@@ -1044,13 +1089,13 @@ export async function sendGoofyShippedEmail(env, order) {
     'standard':     'Standard',
     'custom-giver': 'Custom, with giver credit',
     'custom-anon':  'Custom, anonymous',
-  })[variant] || 'G.O.A.T. License';
+  })[variant] || L.name;
   const presentedBy = variant === 'custom-giver' && giverName ? giverName : '';
   const shipTo = [shipAddrLine1, shipAddrLine2, [shipCity, [shipState, shipZip].filter(Boolean).join(' ')].filter(Boolean).join(', ')]
     .filter(Boolean).join(', ');
   const origin = (env.GOOFY_ORIGIN || 'https://goofylicenses.com').replace(/\/+$/, '');
 
-  const subject = `🐐 ${nominee}'s G.O.A.T. license is in the mail`;
+  const subject = `${L.emoji} ${nominee}'s ${L.name} is in the mail`;
 
   const E = GOAT_EMAIL;
   const trackingBlock = tracking
@@ -1065,10 +1110,11 @@ export async function sendGoofyShippedEmail(env, order) {
           </div>`;
 
   const html = goatEmailShell(env, {
+    line: L.id,
     subject,
-    preheader: `${nominee}'s G.O.A.T. license kit has left the chambers.`,
+    preheader: `${nominee}'s ${L.kitName} has ${L.chambers}.`,
     title: 'The certification is in the mail',
-    lead: `${esc(nominee)}'s G.O.A.T. license kit has left the chambers and is on its way.`,
+    lead: `${esc(nominee)}'s ${esc(L.kitName)} has ${L.chambers} and is on its way.`,
     sections: `
         <tr><td style="padding:24px 36px 4px;">
           ${trackingBlock}
@@ -1084,16 +1130,16 @@ export async function sendGoofyShippedEmail(env, order) {
           </table>
         </td></tr>
         <tr><td style="padding:24px 36px 4px;text-align:center;">
-          <div style="font-family:${E.serif};font-weight:700;font-size:17px;color:${E.gold};">Know another legend?</div>
+          <div style="font-family:${E.serif};font-weight:700;font-size:17px;color:${E.gold};">${esc(L.anotherQ)}</div>
           <p style="margin:6px 0 16px;font-size:14px;line-height:1.7;color:${E.muted};">Every kit carries a QR code for the next nomination. Or start one here.</p>
-          ${goatButton(origin + '/goat', '🐐 Nominate another GOAT →')}
+          ${goatButton(origin + L.slug, L.anotherCta)}
         </td></tr>`,
   });
 
   const text =
 `The certification is in the mail.
 
-${nominee}'s G.O.A.T. license kit has left the chambers and is on its way.
+${nominee}'s ${L.kitName} has ${L.chambers} and is on its way.
 
 ${tracking ? `Tracking number: ${tracking}\nTrack it: ${trackUrl}${selfNominate ? '' : `\nIt's a surprise, so tracking goes to you, not to ${nominee}.`}` : 'Sealed, stamped and sent by USPS mail. Stamp mail does not come with tracking.'}
 
@@ -1101,15 +1147,15 @@ Filing no.: ${orderId || ''}
 Honor: ${honorLabel}
 Nominee: ${nominee}${presentedBy ? `\nPresented by: ${presentedBy}` : ''}${shipTo ? `\nShips to: ${shipTo}` : ''}
 
-Know another legend? The kit carries a QR code. Scan it to nominate the next one: ${origin}/goat
+${L.anotherQ} The kit carries a QR code. Scan it to nominate the next one: ${origin}${L.slug}
 
 Questions? Reply to this email.
 
-The Council of G.O.A.T. Affairs (Goofy Licenses)`;
+${L.authority} (Goofy Licenses)`;
 
   return sendEmail(env, {
     to: customerEmail, subject, html, text,
-    sender: LINE_SENDER.goat,
+    sender: LINE_SENDER[L.id] || LINE_SENDER.goat,
     customArgs: { order_id: orderId, email_type: 'goofy_shipped' },
   });
 }
