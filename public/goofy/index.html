@@ -365,8 +365,9 @@ button{ -webkit-tap-highlight-color:transparent; }
 .crawl-skip{position:absolute;bottom:24px;left:50%;transform:translateX(-50%);background:transparent;border:1.5px solid rgba(245,197,66,.6);color:#f5c542;font-weight:800;font-size:14px;padding:10px 26px;border-radius:999px;cursor:pointer;font-family:inherit}
 @media (prefers-reduced-motion:reduce){.crawl{display:none !important}}
 /* QR modal type: bigger than the standard modal type for the celebration */
-#qrTitle{font-size:20px}
+#qrTitle{font-size:26px;line-height:1.25}
 #qrBody{font-size:15.5px;line-height:1.7}
+#qrNote{margin:12px 0 0;text-align:center;font-size:13px;color:var(--muted)}
 .crop-ctl{display:flex;gap:14px;align-items:center;justify-content:center;margin-top:6px;flex-wrap:wrap}
 .dpad{display:grid;grid-template-columns:repeat(3,40px);grid-template-rows:repeat(3,40px);gap:3px}
 .pad{background:var(--bg2);border:1px solid var(--line);color:var(--gold);border-radius:8px;font-size:15px;cursor:pointer;touch-action:none}
@@ -587,8 +588,9 @@ footer a{color:var(--gold)}
     <div class="modal-head" style="justify-content:center;text-align:center">
       <h3 id="qrTitle">🐐 Right of Nomination Granted</h3>
     </div>
-    <p class="step-help" id="qrBody" style="margin-bottom:4px">Congratulations, Fellow GOAT. The Council has granted you the Right of Nomination. Choose the honor below and we will deliver the certification upon submission. The processing fee is the only thing charged.</p>
-    <button class="cta" id="qrCta" type="button">Choose the honor →</button>
+    <p class="step-help" id="qrBody" style="margin-bottom:4px">You're officially a G.O.A.T. Now you get to name the next one, and the Council mails them their license.</p>
+    <button class="cta" id="qrCta" type="button">Nominate someone →</button>
+    <p id="qrNote">From $4.95, the processing fee.</p>
   </div>
 </div>
 
@@ -623,7 +625,7 @@ footer a{color:var(--gold)}
   </div>
 </div>
 
-<script src="/goofy/qr-config.js"></script>
+<script src="/goofy/qr-config.js?v=20261212"></script>
 <script src="/goofy/pricing.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
 <script src="/goofy/card-render.js"></script>
@@ -1733,7 +1735,7 @@ function wireStatic(){
   // grants the Right of Nomination with a mini Council ceremony (seal slam +
   // gold confetti). Copy comes from GOOFY_QR so print and web stay in sync.
   // Headline priority: ?name= preview override → order lookup via ?o=
-  // (per-print licence QRs) → plain Congratulations. Every ?src= load plays;
+  // (per-print licence QRs) → "Congrats, legend." Every ?src= load plays;
   // the tier selection, recipient + address, and $4.95 checkout flow follow.
   (function qrWelcome(){
     var m = $('qrModal');
@@ -1750,12 +1752,17 @@ function wireStatic(){
     try { urlOrder = (qs.get('o') || '').trim().slice(0, 40); } catch (e) {}
     if (Q.MODAL_BODY) $('qrBody').textContent = Q.MODAL_BODY;
     if (Q.MODAL_CTA) $('qrCta').textContent = Q.MODAL_CTA;
-    // Named scans greet by name; anonymous scans just hear Congratulations —
+    if (Q.MODAL_NOTE) {
+      var P = window.GOOFY_PRICES_USD || {};
+      $('qrNote').textContent = Q.MODAL_NOTE.replace('{price}', P.standard != null ? money(P.standard) : '$4.95');
+    }
+    // Named scans greet by first name; anonymous scans get "Congrats, legend."
     // the ?src= tracker stays silent (still logged, never displayed).
     function headline(orderName){
-      var n = urlName || orderName;
-      if (n) return 'Congratulations, ' + n + '! 🎉';
-      return 'Congratulations! 🎉';
+      // First name only ("Congrats, Connor."): the full name read stiff.
+      var n = String(urlName || orderName || '').trim().split(/\s+/)[0];
+      if (n) return 'Congrats, ' + n + '.';
+      return 'Congrats, legend.';
     }
     var orderName = null;
     function paint(){ $('qrTitle').textContent = headline(orderName); }

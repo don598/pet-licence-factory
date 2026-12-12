@@ -22,8 +22,10 @@
 
     // ── Scan modal copy (shown when a visitor lands with ?src= in the URL) ──
     MODAL_TITLE: '🐐 Right of Nomination Granted',
-    MODAL_BODY: 'Congratulations, Fellow GOAT. The Council has granted you the Right of Nomination. Choose the honor below and we will deliver the certification upon submission. The processing fee is the only thing charged.',
-    MODAL_CTA: 'Choose the honor →'
+    MODAL_BODY: "You're officially a G.O.A.T. Now you get to name the next one, and the Council mails them their license.",
+    MODAL_CTA: 'Nominate someone →',
+    // Under the button. {price} = the Standard processing fee (pricing.js).
+    MODAL_NOTE: 'From {price}, the processing fee.'
   };
 
   // Nomination-card URL for a given batch/drop name.
