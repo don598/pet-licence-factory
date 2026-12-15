@@ -118,6 +118,11 @@ export async function onRequest(context) {
     return out;
   }
 
+  if (path === '/custom/') return Response.redirect(GOOFY_ORIGIN + '/custom' + url.search, 301);
+  if (path === '/custom') {
+    return serveAsset(env, request, url, '/goofy/custom');
+  }
+
   const bare = path.replace(/\/+$/, '');
   if (SOON_PATHS.has(bare)) {
     if (bare !== path) return Response.redirect(GOOFY_ORIGIN + bare + url.search, 301);

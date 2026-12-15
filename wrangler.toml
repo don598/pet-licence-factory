@@ -19,6 +19,9 @@ TIKTOK_PIXEL_ID = "D98M0S3C77UDPAPRKQT0"
 # Not a secret. SHOPIFY_WEBHOOK_SECRET / SHOPIFY_CLIENT_ID / SHOPIFY_CLIENT_SECRET
 # are Cloudflare secrets.
 SHOPIFY_STORE_DOMAIN = "7s2nq5-fx.myshopify.com"
+# Public Cloudflare Turnstile site key for /custom anti-bot widget (not a secret).
+# TURNSTILE_SECRET_KEY and OPENROUTER_API_KEY are Cloudflare Pages secrets.
+TURNSTILE_SITE_KEY = "0x4AAAAAAGxKF_9dx5ndt85G"
 
 # Hyperdrive binding for AWS RDS PostgreSQL
 [[hyperdrive]]

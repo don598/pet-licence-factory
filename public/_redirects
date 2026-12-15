@@ -11,8 +11,6 @@
 /clown/* /goofy/:splat 200
 /bum /goofy/ 200
 /bum/* /goofy/:splat 200
-/custom /goofy/custom.html 200
-/custom/ /goofy/custom.html 200
 
 # Old product-page URL now lives at the site root (product page became the home page)
 /product.html  /  301
