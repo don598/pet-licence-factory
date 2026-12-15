@@ -701,8 +701,6 @@ footer.foot{
   .brand b{font-size:13px;letter-spacing:1.1px}
   .brand-sub{display:none}
   .top-links{gap:6px;flex-shrink:0}
-  .motion-btn{width:36px;height:36px;padding:0;justify-content:center}
-  .motion-lbl{display:none}
   .booth{margin-top:4px;box-shadow:0 20px 50px rgba(0,0,0,0.6), 0 0 0 3px #2a0d12}
   .marquee{padding:10px 14px 12px}
   .bulb-row{margin-bottom:6px}
@@ -778,13 +776,6 @@ footer.foot{
     </a>
     <div class="top-links">
       <a class="pill-link" href="/">All Licenses</a>
-      <button type="button" class="pill-link motion-btn" id="btnMotionToggle" aria-label="Pause background motion" aria-pressed="false">
-        <svg class="motion-ico" id="motionIco" viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true">
-          <rect x="3" y="2.5" width="3.5" height="11" rx="1"/>
-          <rect x="9.5" y="2.5" width="3.5" height="11" rx="1"/>
-        </svg>
-        <span class="motion-lbl" id="motionLbl">Pause</span>
-      </button>
     </div>
   </header>
 
@@ -1062,33 +1053,12 @@ function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(
     return '<span class="w-charm" style="--x:' + c[0] + '%;--y:' + c[1] + '%;--s:' + c[2] + 'px;--c:' + c[3] + ';--d:' + c[5] + 's;--delay:' + c[6] + 's">' + c[4] + '</span>';
   }).join('');
 
-  var btnMotion = $('btnMotionToggle');
-  var motionIco = $('motionIco');
-  var motionLbl = $('motionLbl');
   var zVid = $('zoltanVideo');
-  function syncMotionUi(paused){
-    btnMotion.setAttribute('aria-label', paused ? 'Play background motion' : 'Pause background motion');
-    btnMotion.setAttribute('aria-pressed', String(paused));
-    if (motionLbl) motionLbl.textContent = paused ? 'Play' : 'Pause';
-    if (motionIco) {
-      motionIco.innerHTML = paused
-        ? '<path d="M4.2 2.5 L13.2 8 L4.2 13.5 Z"/>'
-        : '<rect x="3" y="2.5" width="3.5" height="11" rx="1"/><rect x="9.5" y="2.5" width="3.5" height="11" rx="1"/>';
-    }
-  }
   var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (reduced) {
     document.body.classList.add('motion-paused');
-    syncMotionUi(true);
     if (zVid) { try { zVid.pause(); } catch (e) {} }
   }
-  btnMotion.addEventListener('click', function(){
-    var paused = document.body.classList.toggle('motion-paused');
-    syncMotionUi(paused);
-    if (zVid) {
-      try { if (paused) zVid.pause(); else zVid.play(); } catch (e) {}
-    }
-  });
 })();
 
 // ── 2. Anti-Bot Security Config (Signed Challenge + PoW + Optional Turnstile) ──
