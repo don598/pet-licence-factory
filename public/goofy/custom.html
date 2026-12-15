@@ -9,7 +9,7 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🔮</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Cinzel+Decorative:wght@700;900&family=Cinzel:wght@600;700;800&family=Fredoka:wght@600;700&family=Inter:wght@400;500;600;700;800&family=Pinyon+Script&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Fredoka:wght@600;700&family=Inter:wght@400;500;600;700;800&family=Pinyon+Script&display=swap" rel="stylesheet"/>
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 :root{
@@ -67,7 +67,7 @@ a:hover{color:#fff}
   inset:-3%;
   width:106%;
   height:106%;
-  opacity:0.9;
+  opacity:0.48;
 }
 .sw-line{fill:none;stroke-linecap:round;vector-effect:non-scaling-stroke}
 .sw-base{stroke:url(#wizGoldSoft);stroke-width:1.6;opacity:0.4}
@@ -83,7 +83,7 @@ a:hover{color:#fff}
   width:var(--s,18px);
   height:var(--s,18px);
   color:var(--c,#ffe491);
-  opacity:0.78;
+  opacity:0.50;
   filter:drop-shadow(0 0 7px currentColor);
   transform:translate(-50%,-50%);
 }
@@ -101,21 +101,38 @@ a:hover{color:#fff}
 @keyframes wizFlow{from{stroke-dashoffset:0}to{stroke-dashoffset:-1100}}
 @keyframes wizFlowRev{from{stroke-dashoffset:0}to{stroke-dashoffset:1100}}
 @keyframes charmTwinkle{
-  0%,100%{opacity:0.42;transform:translate(-50%,-50%) scale(0.86) rotate(-6deg)}
-  50%{opacity:1;transform:translate(-50%,-50%) scale(1.16) rotate(10deg)}
+  0%,100%{opacity:0.28;transform:translate(-50%,-50%) scale(0.86) rotate(-6deg)}
+  50%{opacity:0.72;transform:translate(-50%,-50%) scale(1.12) rotate(10deg)}
 }
 @keyframes orbPulse{0%,100%{opacity:0.72;transform:scale(0.98)}50%{opacity:1;transform:scale(1.05)}}
 @keyframes cardHover{0%,100%{transform:translateY(0px) rotate(-3deg)}50%{transform:translateY(-6px) rotate(2deg)}}
 @keyframes bulbBlink{0%,100%{opacity:0.65}50%{opacity:1}}
 
-/* ── Page Container (Simple, Centered, Single-Column) ── */
+/* Page Container (Simple, Centered, Single-Column) */
 .wrap{
   position:relative;
   z-index:2;
   width:100%;
   max-width:740px;
+  min-height:100dvh;
+  display:flex;
+  flex-direction:column;
   margin:0 auto;
-  padding:0 16px 80px;
+  padding:0 16px 56px;
+}
+.wrap > main{
+  flex:1;
+  display:flex;
+  flex-direction:column;
+}
+@media (min-width:641px){
+  .wrap > main:has(#dispenser[hidden]) .booth{
+    margin-top:auto;
+    margin-bottom:auto;
+  }
+  .wrap > main:has(#dispenser[hidden]) .foot{
+    margin-top:28px;
+  }
 }
 .booth,.dispenser,.booth-window > *,.editions > *,.grid2 > *,.grid3 > *{min-width:0}
 
@@ -137,34 +154,41 @@ a:hover{color:#fff}
   width:38px;height:38px;border-radius:10px;
   background:linear-gradient(145deg,#4c1230,#1b0724);
   border:1.5px solid var(--brass);
-  display:grid;place-items:center;
-  font-size:19px;
+  display:inline-flex;align-items:center;justify-content:center;
+  font-size:20px;line-height:1;flex-shrink:0;
 }
+.brand-text{display:flex;flex-direction:column;gap:1px}
 .brand b{
   display:block;
   font-family:'Cinzel',serif;
   font-size:14px;
   letter-spacing:1.6px;
   color:var(--brass-bright);
+  line-height:1.2;
 }
-.brand span{
+.brand-sub{
   display:block;
   font-size:10px;
   letter-spacing:2px;
   text-transform:uppercase;
   color:var(--muted);
+  line-height:1.2;
 }
 .top-links{display:flex;gap:8px;align-items:center}
 .pill-link{
-  display:inline-flex;align-items:center;gap:6px;
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
   font-size:12.5px;font-weight:600;
   color:var(--muted);text-decoration:none;
   padding:7px 12px;min-height:36px;border-radius:999px;
   border:1px solid rgba(244,193,69,0.28);
-  background:rgba(255,255,255,0.04);
+  background:rgba(18, 6, 28, 0.82);
+  backdrop-filter:blur(8px);
+  -webkit-backdrop-filter:blur(8px);
   cursor:pointer;font-family:inherit;
+  white-space:nowrap;
 }
 .pill-link:hover{color:var(--ink);border-color:var(--brass)}
+.motion-ico{display:block;flex-shrink:0}
 
 /* ── Coin-Op Arcade Fortune Teller Booth ── */
 .booth{
@@ -200,19 +224,13 @@ a:hover{color:#fff}
   background:#fff4c2;
   box-shadow:0 0 8px 2px #f4c145, 0 0 16px #f59e0b;
 }
-.marquee-kicker{
-  font-size:10.5px;
-  font-weight:800;
-  letter-spacing:2.6px;
-  text-transform:uppercase;
-  color:var(--brass-bright);
-  margin-bottom:3px;
-}
 .marquee h1{
-  font-family:'Cinzel Decorative','Cinzel',serif;
-  font-weight:900;
-  font-size:clamp(22px, 4.4vw, 34px);
-  line-height:1.12;
+  font-family:'Cinzel',serif;
+  font-weight:800;
+  font-size:clamp(19px, 3.1vw, 26px);
+  letter-spacing:0.06em;
+  text-wrap:balance;
+  line-height:1.18;
   color:#fff6d6;
   text-shadow:0 2px 0 #4d0815, 0 0 22px rgba(244,193,69,0.45);
 }
@@ -258,7 +276,8 @@ a:hover{color:#fff}
   gap:10px;
 }
 .speech-bubble{
-  background:rgba(255,248,230,0.08);
+  position:relative;
+  background:#271a30;
   border:1.5px solid rgba(244,193,69,0.42);
   border-radius:16px;
   padding:15px 17px;
@@ -267,9 +286,20 @@ a:hover{color:#fff}
   color:#fff8e8;
 }
 .speech-bubble b{color:var(--brass-bright)}
-.speech-sub{
-  font-size:12.5px;
-  color:var(--muted);
+@media (min-width:641px){
+  .speech-bubble::before{
+    content:'';
+    position:absolute;
+    left:-7px;
+    top:50%;
+    width:12px;
+    height:12px;
+    background:#271a30;
+    border-left:1.5px solid rgba(244,193,69,0.42);
+    border-bottom:1.5px solid rgba(244,193,69,0.42);
+    border-bottom-left-radius:2px;
+    transform:translateY(-50%) rotate(45deg);
+  }
 }
 
 /* Coin Slot Prompt Panel (Step 1) */
@@ -330,34 +360,76 @@ a:hover{color:#fff}
 }
 .btn-brass:hover{filter:brightness(1.06)}
 .btn-brass:active{transform:translateY(2px);box-shadow:0 2px 0 var(--brass-deep)}
-.btn-brass:disabled{opacity:0.6;cursor:wait;transform:none}
+.btn-brass:disabled{opacity:0.75;cursor:wait;transform:none}
+.btn-brass.is-conjuring{
+  opacity:1;
+  color:#fffaf0;
+  background:linear-gradient(110deg, #5b1d8c 0%, #9333ea 35%, #d97706 52%, #7e22ce 72%, #5b1d8c 100%);
+  background-size:240% 100%;
+  box-shadow:0 4px 0 #3b0f5e, 0 0 26px rgba(168,85,247,0.55), 0 0 12px rgba(244,193,69,0.35);
+  animation:conjureSweep 1.8s linear infinite;
+}
+.btn-spinner{
+  width:17px;height:17px;border-radius:50%;
+  border:2.5px solid rgba(255,255,255,0.32);
+  border-top-color:#ffe491;
+  display:none;
+  animation:spinRing .8s linear infinite;
+  flex-shrink:0;
+}
+.btn-brass.is-conjuring .btn-spinner{display:inline-block}
+@keyframes conjureSweep{0%{background-position:100% 0}100%{background-position:-140% 0}}
 
-.quick-ideas{
+/* In-View Conjuring Progress Bar */
+.conjure-meter{
+  margin-top:14px;
+  padding:12px 14px;
+  border-radius:13px;
+  border:1px solid rgba(192,132,252,0.45);
+  background:linear-gradient(135deg, rgba(88,28,135,0.34), rgba(20,7,32,0.88));
+  box-shadow:0 0 24px rgba(168,85,247,0.22);
+}
+.conjure-meter-head{
   display:flex;
-  flex-wrap:wrap;
-  gap:8px;
   align-items:center;
-  margin-top:12px;
+  justify-content:space-between;
+  gap:10px;
+  font-size:13px;
+  font-weight:700;
+  color:#fef3c7;
+  margin-bottom:8px;
 }
-.quick-ideas span{font-size:12px;color:var(--muted)}
-.idea-pill{
-  border:1px solid rgba(244,193,69,0.32);
-  background:rgba(244,193,69,0.08);
-  color:#fbecc2;
+.conjure-meter-pct{
+  font-variant-numeric:tabular-nums;
+  color:#d8b4fe;
+  font-size:12px;
+}
+.conjure-track{
+  height:7px;
   border-radius:999px;
-  padding:6px 12px;
-  min-height:32px;
-  font-family:inherit;
-  font-size:12.5px;
-  font-weight:600;
-  cursor:pointer;
+  background:rgba(255,255,255,0.1);
+  overflow:hidden;
 }
-.idea-pill:hover{border-color:var(--brass);background:rgba(244,193,69,0.18);color:#fff}
+.conjure-fill{
+  height:100%;
+  width:12%;
+  border-radius:999px;
+  background:linear-gradient(90deg, #a855f7, #f4c145, #ffe491);
+  box-shadow:0 0 12px rgba(244,193,69,0.65);
+  transition:width .55s cubic-bezier(.22,1,.36,1);
+}
+.card-wrap.just-revealed{
+  animation:cardPop .65s cubic-bezier(.22,1,.36,1);
+}
+@keyframes cardPop{
+  0%{transform:translateY(-14px) scale(0.98);box-shadow:0 0 0 2px var(--brass-bright), 0 0 42px rgba(244,193,69,0.65)}
+  100%{transform:translateY(0) scale(1);box-shadow:0 18px 46px rgba(0,0,0,0.6), 0 0 0 1px rgba(244,193,69,0.32)}
+}
 
 .turnstile-slot{margin-top:12px;display:flex;justify-content:center}
 
 .booth-status{
-  margin-top:12px;
+  margin-top:10px;
   display:flex;
   justify-content:space-between;
   align-items:center;
@@ -365,12 +437,12 @@ a:hover{color:#fff}
   flex-wrap:wrap;
   font-size:13px;
 }
-.status-txt{color:var(--teal);font-weight:600}
+.status-txt{color:var(--brass-bright);font-weight:600}
 .status-txt.err{color:var(--danger)}
 .status-txt.ok{color:var(--ok)}
 .quota-txt{font-size:12px;color:var(--muted)}
 
-/* ── Dispenser Slot: Card Preview + Simple Checkout ── */
+/* Dispenser Slot: Card Preview + Simple Checkout */
 .dispenser{
   margin-top:26px;
   border-radius:22px;
@@ -378,6 +450,24 @@ a:hover{color:#fff}
   background:linear-gradient(180deg, rgba(28,11,42,0.92), rgba(15,6,26,0.96));
   padding:22px;
   box-shadow:0 22px 60px rgba(0,0,0,0.55);
+  opacity:1;
+  translate:0;
+  transition:opacity 0.45s cubic-bezier(.22,1,.36,1), translate 0.45s cubic-bezier(.22,1,.36,1);
+}
+@starting-style{
+  .dispenser{
+    opacity:0;
+    translate:0 -18px;
+  }
+}
+@media (prefers-reduced-motion: reduce){
+  .dispenser{
+    translate:none;
+    transition-duration:0.12s;
+  }
+  @starting-style{
+    .dispenser{translate:none}
+  }
 }
 .slot-lip{
   height:12px;
@@ -446,14 +536,18 @@ progress.loading-spinner:indeterminate{
   font-size:12.5px;
   color:var(--muted);
 }
-.quiet-actions{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.quiet-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-left:auto}
 .text-btn{
-  background:none;border:0;padding:4px 0;
+  display:inline-flex;align-items:center;justify-content:center;
+  min-height:32px;padding:6px 13px;border-radius:999px;
+  border:1px solid rgba(244,193,69,0.28);
+  background:rgba(255,255,255,0.04);
   color:var(--brass-bright);
-  font-family:inherit;font-size:13px;font-weight:700;
-  cursor:pointer;text-decoration:underline;text-underline-offset:3px;
+  font-family:inherit;font-size:12.5px;font-weight:700;
+  cursor:pointer;text-decoration:none;
+  transition:border-color .15s ease, background .15s ease, color .15s ease;
 }
-.text-btn:hover{color:#fff}
+.text-btn:hover{color:#fff;border-color:var(--brass);background:rgba(244,193,69,0.12)}
 
 /* Optional Tweak Drawer (hidden unless user clicks "Edit wording") */
 .tweak-drawer{
@@ -467,21 +561,24 @@ progress.loading-spinner:indeterminate{
 .stat-row{display:grid;grid-template-columns:0.85fr 1.15fr;gap:8px;margin-bottom:8px}
 
 .kit-strip{
-  margin:18px 0;
-  padding:11px 14px;
-  border-radius:12px;
-  background:rgba(244,193,69,0.08);
-  border:1px solid rgba(244,193,69,0.24);
+  margin:16px 0 18px;
+  padding:10px 0;
+  border:0;
+  border-top:1px solid rgba(244,193,69,0.16);
+  border-bottom:1px solid rgba(244,193,69,0.16);
+  background:none;
   font-size:12.5px;
-  color:#f9ebca;
+  color:var(--muted);
   text-align:center;
+  letter-spacing:0.01em;
 }
 
 /* Simple Order Form */
 .order-head{
-  font-family:'Bricolage Grotesque',sans-serif;
-  font-size:21px;
-  font-weight:800;
+  font-family:'Cinzel',serif;
+  font-size:19px;
+  font-weight:700;
+  letter-spacing:0.03em;
   margin-bottom:14px;
   color:#fff8e8;
 }
@@ -504,21 +601,26 @@ progress.loading-spinner:indeterminate{
   background:rgba(244,193,69,0.13);
 }
 .ed-opt input:focus-visible + label{outline:3px solid var(--brass);outline-offset:2px}
-.ed-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.ed-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .ed-name{font-weight:800;font-size:14.5px;color:#fff}
 .ed-price{font-weight:800;font-size:15px;color:var(--brass-bright)}
-.ed-desc{font-size:12px;color:var(--muted)}
 
 .photo-row{
   border:2px dashed rgba(244,193,69,0.42);
   border-radius:14px;
-  padding:13px;
+  padding:13px 14px;
   background:rgba(244,193,69,0.05);
-  display:flex;align-items:center;gap:14px;
+  display:flex;flex-direction:column;gap:10px;
   margin-bottom:16px;
 }
+.photo-main{
+  display:flex;align-items:center;justify-content:space-between;gap:14px;
+}
+.photo-left{
+  display:flex;align-items:center;gap:13px;min-width:0;flex:1;
+}
 .photo-thumb{
-  width:54px;height:66px;border-radius:9px;
+  width:52px;height:62px;border-radius:9px;
   background:rgba(255,255,255,0.07);
   border:1px solid rgba(255,255,255,0.16);
   display:grid;place-items:center;font-size:22px;overflow:hidden;flex:0 0 auto;
@@ -527,20 +629,25 @@ progress.loading-spinner:indeterminate{
 .photo-body{flex:1;min-width:0}
 .photo-body b{display:block;font-size:13.5px}
 .photo-body small{display:block;font-size:12px;color:var(--muted);margin-top:2px}
-.photo-btns{display:flex;align-items:center;gap:10px;margin-top:8px;flex-wrap:wrap}
+.photo-btns{display:flex;align-items:center;gap:10px;flex-shrink:0}
 .btn-soft{
   display:inline-flex;align-items:center;justify-content:center;
   min-height:38px;padding:0 14px;border-radius:10px;
   border:1.5px solid rgba(244,193,69,0.4);
   background:rgba(255,255,255,0.07);color:#fff;
-  font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;
+  font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;
 }
 .btn-soft:hover{border-color:var(--brass);background:rgba(244,193,69,0.14)}
-.zoom-wrap{display:none;align-items:center;gap:8px;font-size:12px;color:var(--muted);flex:1;min-width:130px}
+.zoom-wrap{
+  display:none;align-items:center;gap:10px;
+  font-size:12px;color:var(--muted);
+  padding-top:8px;border-top:1px solid rgba(244,193,69,0.16);
+}
 .zoom-wrap.show{display:flex}
 .zoom-wrap input{flex:1;accent-color:var(--brass)}
 
 .field{display:flex;flex-direction:column;gap:5px;margin-bottom:13px}
+.field.span-full{grid-column:1 / -1}
 .field label{font-size:11.5px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;color:#e0d0eb}
 .field input{
   width:100%;font:inherit;font-size:max(1rem, 15px);min-height:48px;
@@ -587,15 +694,29 @@ footer.foot{
 }
 
 @media (max-width:640px){
-  .topbar{flex-wrap:wrap}
-  .brand span span{display:none}
-  .booth-window{grid-template-columns:1fr;text-align:center;padding:18px}
-  .wizard-stage{max-width:250px;width:100%;margin:0 auto}
+  .topbar{flex-wrap:nowrap;padding:12px 0 10px;gap:8px}
+  .brand{gap:8px;min-width:0}
+  .brand-badge{width:34px;height:34px;font-size:18px}
+  .brand b{font-size:13px;letter-spacing:1.1px}
+  .brand-sub{display:none}
+  .top-links{gap:6px;flex-shrink:0}
+  .motion-btn{width:36px;height:36px;padding:0;justify-content:center}
+  .motion-lbl{display:none}
+  .booth{margin-top:4px;box-shadow:0 20px 50px rgba(0,0,0,0.6), 0 0 0 3px #2a0d12}
+  .marquee{padding:10px 14px 12px}
+  .bulb-row{margin-bottom:6px}
+  .booth-window{grid-template-columns:1fr;text-align:center;padding:14px 16px;gap:12px}
+  .wizard-stage{max-width:176px;width:100%;margin:0 auto}
+  .speech-bubble{padding:12px 14px;font-size:14.5px;line-height:1.44}
+  .coin-panel{padding:14px 16px 16px}
   .prompt-bar{flex-direction:column}
   .btn-brass{width:100%}
-  .editions,.grid2,.grid3{grid-template-columns:1fr}
-  .dispenser,.coin-panel{padding:16px}
-  .booth{box-shadow:0 20px 50px rgba(0,0,0,0.6), 0 0 0 3px #2a0d12}
+  .editions,.grid2{grid-template-columns:1fr}
+  .grid3{grid-template-columns:1fr 1.35fr}
+  .grid3 > :first-child{grid-column:1 / -1}
+  .photo-main{flex-direction:column;align-items:stretch;gap:10px}
+  .photo-btns .btn-soft{width:100%}
+  .dispenser{padding:16px}
 }
 </style>
 </head>
@@ -649,14 +770,20 @@ footer.foot{
   <header class="topbar">
     <a class="brand" href="/">
       <span class="brand-badge" aria-hidden="true">🔮</span>
-      <span>
+      <span class="brand-text">
         <b>GOOFY LICENSES</b>
-        <span>Back-Alley Wizard Booth</span>
+        <span class="brand-sub">Back-Alley Wizard Booth</span>
       </span>
     </a>
     <div class="top-links">
       <a class="pill-link" href="/">All Licenses</a>
-      <button type="button" class="pill-link" id="btnMotionToggle">Pause motion</button>
+      <button type="button" class="pill-link motion-btn" id="btnMotionToggle" aria-label="Pause background motion" aria-pressed="false">
+        <svg class="motion-ico" id="motionIco" viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true">
+          <rect x="3" y="2.5" width="3.5" height="11" rx="1"/>
+          <rect x="9.5" y="2.5" width="3.5" height="11" rx="1"/>
+        </svg>
+        <span class="motion-lbl" id="motionLbl">Pause</span>
+      </button>
     </div>
   </header>
 
@@ -665,12 +792,11 @@ footer.foot{
     <section class="booth" aria-label="The Great Zoltan's License Booth">
       <div class="marquee">
         <div class="bulb-row" aria-hidden="true" id="bulbRow"></div>
-        <div class="marquee-kicker">★ Totally Official · Definitely Not Sketchy ★</div>
         <h1>The Great Zoltan's License Booth</h1>
       </div>
 
       <div class="booth-window">
-        <!-- Seamless 2.5D Blender-rendered looping animatronic Zoltan -->
+        <!-- Seamless Blender-rendered looping Zoltan -->
         <div class="wizard-stage" id="wizardStage">
           <video
             id="zoltanVideo"
@@ -679,26 +805,25 @@ footer.foot{
             muted
             playsinline
             preload="auto"
-            poster="/goofy/images/custom/zoltan-poster.jpg"
+            poster="/goofy/images/custom/zoltan-poster.jpg?v=2"
             aria-label="The Great Zoltan, a shady vintage coin-op fortune teller wizard peering over a glowing purple crystal ball while holding a blank novelty license card"
           >
-            <source src="/goofy/images/custom/zoltan-loop.mp4" type="video/mp4"/>
-            <img src="/goofy/images/custom/zoltan-poster.jpg" alt="The Great Zoltan inside his vintage fortune teller booth"/>
+            <source src="/goofy/images/custom/zoltan-loop.mp4?v=2" type="video/mp4"/>
+            <img src="/goofy/images/custom/zoltan-poster.jpg?v=2" alt="The Great Zoltan inside his vintage fortune teller booth"/>
           </video>
         </div>
 
         <div class="speech">
           <div class="speech-bubble">
-            "Psst... need a license? <b>I know a guy with a laminator.</b> Whisper literally anything into the slot and I will whip up an official-ish card, certificate, and booklet. <b>No questions asked.</b>"
+            "Psst... need a license? <b>I know a guy with a laminator.</b> Whisper anything below for a real printed card, certificate, and booklet. <b>No questions asked.</b>"
           </div>
-          <div class="speech-sub">Real printed CR80 PVC card + 6x4 certificate + folded booklet, mailed straight to their door.</div>
         </div>
       </div>
 
-      <!-- Step 1: Single Simple Prompt Box -->
+      <!-- Prompt Box -->
       <div class="coin-panel">
         <form id="conjureForm" novalidate>
-          <label class="coin-label" for="ideaInput">Step 1: Tell Zoltan what license to make</label>
+          <label class="coin-label" for="ideaInput">Whisper your license idea</label>
           <div class="prompt-bar">
             <input
               id="ideaInput"
@@ -706,12 +831,12 @@ footer.foot{
               class="prompt-input"
               type="text"
               maxlength="80"
-              placeholder="e.g. Certified Bad Driver, World's Best Grill Dad..."
+              placeholder="e.g. Certified Bad Driver, Grill Dad..."
               enterkeyhint="go"
               required
             />
             <button type="submit" class="btn-brass" id="btnConjure">
-              <span aria-hidden="true">🪙</span>
+              <span class="btn-spinner" aria-hidden="true"></span>
               <span id="btnConjureTxt">Conjure License</span>
             </button>
           </div>
@@ -722,27 +847,30 @@ footer.foot{
             <input id="hpWebsite" name="website" type="text" tabindex="-1" autocomplete="off"/>
           </div>
 
-          <div class="quick-ideas" aria-label="Quick ideas">
-            <span>Popular requests:</span>
-            <button type="button" class="idea-pill" data-idea="Certified Bad Driver">Certified Bad Driver</button>
-            <button type="button" class="idea-pill" data-idea="Official Drama Queen">Official Drama Queen</button>
-            <button type="button" class="idea-pill" data-idea="World's Best Grill Dad">World's Best Grill Dad</button>
-            <button type="button" class="idea-pill" data-idea="Professional Nap Champion">Professional Nap Champion</button>
+          <!-- In-view conjuring progress indicator -->
+          <div class="conjure-meter" id="conjureMeter" hidden aria-live="polite">
+            <div class="conjure-meter-head">
+              <span id="meterStep">Zoltan is gazing into the crystal ball...</span>
+              <span class="conjure-meter-pct" id="meterPct">15%</span>
+            </div>
+            <div class="conjure-track">
+              <div class="conjure-fill" id="meterFill"></div>
+            </div>
           </div>
 
           <!-- Cloudflare Turnstile widget mounts here automatically if TURNSTILE_SITE_KEY is set -->
           <div class="turnstile-slot" id="turnstileSlot" hidden></div>
 
-          <div class="booth-status">
-            <div class="status-txt" id="forgeStatus" role="status" aria-live="polite">Zoltan picks the funniest style, stats, and artwork automatically.</div>
+          <div class="booth-status" id="boothStatus" hidden>
+            <div class="status-txt" id="forgeStatus" role="status" aria-live="polite"></div>
             <div class="quota-txt" id="quotaPill"></div>
           </div>
         </form>
       </div>
     </section>
 
-    <!-- Dispenser: Live Card + Simple Checkout -->
-    <section class="dispenser" id="dispenser" aria-label="Your conjured license">
+    <!-- Dispenser: Live Card + Simple Checkout (hidden until first conjure) -->
+    <section class="dispenser" id="dispenser" hidden aria-label="Your conjured license">
       <div class="slot-lip" aria-hidden="true"></div>
 
       <div class="card-wrap" id="canvasFrame">
@@ -757,8 +885,8 @@ footer.foot{
       <div class="card-tools">
         <span id="dragHint">Upload a photo below to drag &amp; zoom right inside the frame.</span>
         <div class="quiet-actions">
-          <button type="button" class="text-btn" id="btnReroll" hidden>🎲 Try another look</button>
-          <button type="button" class="text-btn" id="btnToggleTweak" aria-expanded="false" aria-controls="tweakDrawer">✏️ Edit wording</button>
+          <button type="button" class="text-btn" id="btnReroll" hidden>Try another look</button>
+          <button type="button" class="text-btn" id="btnToggleTweak" aria-expanded="false" aria-controls="tweakDrawer">Edit wording</button>
         </div>
       </div>
 
@@ -778,12 +906,12 @@ footer.foot{
       </div>
 
       <div class="kit-strip">
-        ✓ Real printed PVC card &nbsp;·&nbsp; ✓ Custom 6x4 certificate &nbsp;·&nbsp; ✓ Custom folded booklet &nbsp;·&nbsp; ✓ Stamp mail included
+        Real printed PVC card &nbsp;&middot;&nbsp; 6x4 certificate &nbsp;&middot;&nbsp; Folded booklet &nbsp;&middot;&nbsp; Mail included
       </div>
 
-      <!-- Step 2: Simple Checkout Form -->
+      <!-- Simple Checkout Form -->
       <form id="orderForm" novalidate>
-        <h2 class="order-head">Step 2: Personalize &amp; Mail It</h2>
+        <h2 class="order-head">Personalize &amp; Mail It</h2>
 
         <fieldset style="border:0">
           <legend class="visually-hidden">Choose Edition</legend>
@@ -792,37 +920,44 @@ footer.foot{
               <input class="visually-hidden" type="radio" name="edition" id="ed-photo" value="photo" checked/>
               <label for="ed-photo">
                 <span class="ed-top"><span class="ed-name">With Their Photo</span><span class="ed-price" id="priceCustomLabel">$11.95</span></span>
-                <span class="ed-desc">Photo, name &amp; signature on the card.</span>
               </label>
             </div>
             <div class="ed-opt">
               <input class="visually-hidden" type="radio" name="edition" id="ed-emblem" value="emblem"/>
               <label for="ed-emblem">
                 <span class="ed-top"><span class="ed-name">No Photo (Emblem)</span><span class="ed-price" id="priceStdLabel">$8.95</span></span>
-                <span class="ed-desc">Framed emblem + their name on the card.</span>
               </label>
             </div>
           </div>
         </fieldset>
 
         <div class="photo-row" id="photoBox">
-          <div class="photo-thumb" id="photoThumb" aria-hidden="true">📸</div>
-          <div class="photo-body">
-            <b id="photoTitle">Upload their photo</b>
-            <small id="photoSub">Candid everyday phone photos look the funniest.</small>
+          <div class="photo-main">
+            <div class="photo-left">
+              <div class="photo-thumb" id="photoThumb" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="rgba(255,228,145,0.72)" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+                  <circle cx="12" cy="13" r="4"/>
+                </svg>
+              </div>
+              <div class="photo-body">
+                <b id="photoTitle">Upload their photo</b>
+                <small id="photoSub">Candid phone photos look the funniest.</small>
+              </div>
+            </div>
             <div class="photo-btns">
               <input type="file" id="photoInput" accept="image/*" class="visually-hidden"/>
               <label for="photoInput" class="btn-soft">Choose Photo</label>
-              <div class="zoom-wrap" id="zoomWrap">
-                <label for="photoZoom">Zoom</label>
-                <input id="photoZoom" type="range" min="1" max="3" step="0.05" value="1"/>
-              </div>
             </div>
+          </div>
+          <div class="zoom-wrap" id="zoomWrap">
+            <label for="photoZoom">Zoom</label>
+            <input id="photoZoom" type="range" min="1" max="3" step="0.05" value="1"/>
           </div>
         </div>
 
         <div class="grid2">
-          <div class="field">
+          <div class="field" id="recipientFieldWrap">
             <label for="recipientName">Who is this for? <span aria-hidden="true">*</span></label>
             <input id="recipientName" name="recipientName" type="text" maxlength="36" placeholder="e.g. Jordan Taylor" autocomplete="name" required/>
           </div>
@@ -869,7 +1004,7 @@ footer.foot{
         <div class="err-banner" id="orderErr" role="alert"></div>
 
         <button type="submit" class="btn-brass checkout-btn" id="btnCheckout">
-          🔮 Mail This License ($11.95) →
+          Mail This License ($11.95)
         </button>
         <p class="fine">Stamp mail is included in the fee. Tracked shipping upgrades available at Stripe checkout. Novelty gag item only, not a government ID.</p>
       </form>
@@ -887,7 +1022,7 @@ footer.foot{
   <h2 id="qrDlgTitle">THE WIZARD HAS SPOKEN</h2>
   <div id="qrDlgBody"></div>
   <div style="margin-top:16px">
-    <button type="button" class="btn-brass" id="qrDlgCta" style="min-height:46px;padding:0 20px">🔮 Conjure One for Someone Else →</button>
+    <button type="button" class="btn-brass" id="qrDlgCta" style="min-height:46px;padding:0 20px">Conjure One for Someone Else</button>
   </div>
 </dialog>
 
@@ -927,16 +1062,28 @@ function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(
   }).join('');
 
   var btnMotion = $('btnMotionToggle');
+  var motionIco = $('motionIco');
+  var motionLbl = $('motionLbl');
   var zVid = $('zoltanVideo');
+  function syncMotionUi(paused){
+    btnMotion.setAttribute('aria-label', paused ? 'Play background motion' : 'Pause background motion');
+    btnMotion.setAttribute('aria-pressed', String(paused));
+    if (motionLbl) motionLbl.textContent = paused ? 'Play' : 'Pause';
+    if (motionIco) {
+      motionIco.innerHTML = paused
+        ? '<path d="M4.2 2.5 L13.2 8 L4.2 13.5 Z"/>'
+        : '<rect x="3" y="2.5" width="3.5" height="11" rx="1"/><rect x="9.5" y="2.5" width="3.5" height="11" rx="1"/>';
+    }
+  }
   var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (reduced) {
     document.body.classList.add('motion-paused');
-    btnMotion.textContent = 'Play motion';
+    syncMotionUi(true);
     if (zVid) { try { zVid.pause(); } catch (e) {} }
   }
   btnMotion.addEventListener('click', function(){
     var paused = document.body.classList.toggle('motion-paused');
-    btnMotion.textContent = paused ? 'Play motion' : 'Pause motion';
+    syncMotionUi(paused);
     if (zVid) {
       try { if (paused) zVid.pause(); else zVid.play(); } catch (e) {}
     }
@@ -1037,11 +1184,14 @@ function currentVariant(){
 
 function updatePricingUi(){
   var isPhoto = state.edition === 'photo';
+  var showGiver = isPhoto && !state.anon;
   var usd = isPhoto ? PRICE_CUSTOM_USD : PRICE_STD_USD;
-  $('btnCheckout').textContent = '🔮 Mail This License ($' + usd + ') →';
+  $('btnCheckout').textContent = 'Mail This License ($' + usd + ')';
+  $('dragHint').hidden = !isPhoto;
   $('photoBox').style.display = isPhoto ? 'flex' : 'none';
   $('anonWrap').style.display = isPhoto ? 'block' : 'none';
-  $('giverFieldWrap').style.display = (isPhoto && !state.anon) ? 'flex' : 'none';
+  $('giverFieldWrap').style.display = showGiver ? 'flex' : 'none';
+  $('recipientFieldWrap').classList.toggle('span-full', !showGiver);
 }
 
 // ── 4. Optional Wording Tweaks ──
@@ -1199,12 +1349,28 @@ $('photoZoom').addEventListener('input', function(){
 })();
 
 // ── 6. Conjure with Zoltan (/api/generate-license) ──
-var WIZARD_LINES = [
-  'Firing up the back-alley laminator...',
-  'Bribing an imaginary DMV clerk...',
-  'Painting your one-of-a-kind card with Nano Banana 3...',
-  'Stamping questionable official seals...'
+var WIZARD_STAGES = [
+  { pct: 18, text: 'Reading the crystal ball...' },
+  { pct: 44, text: 'Inventing an official bureau and stats...' },
+  { pct: 72, text: 'Painting custom card artwork...' },
+  { pct: 90, text: 'Running it through the back-alley laminator...' }
 ];
+
+function setBoothStatus(msg, cls){
+  var box = $('boothStatus');
+  var statusEl = $('forgeStatus');
+  statusEl.className = 'status-txt' + (cls ? (' ' + cls) : '');
+  statusEl.textContent = msg || '';
+  box.hidden = !(msg || $('quotaPill').textContent.trim());
+}
+
+async function waitForTurnstile(ms){
+  if (!security.turnstileSiteKey || security.turnstileToken) return;
+  var start = Date.now();
+  while (!security.turnstileToken && Date.now() - start < ms) {
+    await new Promise(function(r){ setTimeout(r, 150); });
+  }
+}
 
 function buildLocalDemoSpec(idea){
   var cleanIdea = idea.replace(/[\u2014\u2013]/g, '-').trim();
@@ -1259,44 +1425,60 @@ function buildLocalDemoSpec(idea){
 async function runConjure(reroll){
   if (state.busy) return;
   var idea = $('ideaInput').value.trim();
-  var statusEl = $('forgeStatus');
   if (idea.length < 3) {
-    statusEl.className = 'status-txt err';
-    statusEl.textContent = 'Whisper an idea into the booth first (at least 3 characters).';
+    setBoothStatus('Whisper an idea into the booth first (at least 3 characters).', 'err');
     $('ideaInput').focus();
     return;
   }
 
   state.busy = true;
-  $('btnConjure').disabled = true;
+  var btn = $('btnConjure');
+  btn.disabled = true;
+  btn.classList.add('is-conjuring');
   $('btnConjureTxt').textContent = 'Conjuring...';
   $('conjureOverlay').classList.add('show');
   if ($('wizardStage')) $('wizardStage').classList.add('conjuring');
-  if ($('zoltanVideo')) { try { $('zoltanVideo').playbackRate = 1.65; } catch (e) {} }
-  statusEl.className = 'status-txt';
-  statusEl.textContent = 'Zoltan is consulting the crystal ball...';
+  if ($('zoltanVideo')) { try { $('zoltanVideo').playbackRate = 1.45; } catch (e) {} }
+  setBoothStatus('', '');
+
+  var meter = $('conjureMeter');
+  var meterStep = $('meterStep');
+  var meterPct = $('meterPct');
+  var meterFill = $('meterFill');
+  meter.hidden = false;
 
   var stepIdx = 0;
-  $('conjureStep').textContent = WIZARD_LINES[0];
+  function paintStage(idx){
+    var st = WIZARD_STAGES[Math.min(idx, WIZARD_STAGES.length - 1)];
+    meterStep.textContent = st.text;
+    meterPct.textContent = st.pct + '%';
+    meterFill.style.width = st.pct + '%';
+    $('conjureStep').textContent = st.text;
+  }
+  paintStage(0);
   var stepTimer = setInterval(function(){
-    stepIdx = (stepIdx + 1) % WIZARD_LINES.length;
-    $('conjureStep').textContent = WIZARD_LINES[stepIdx];
-  }, 2000);
+    if (stepIdx < WIZARD_STAGES.length - 1) {
+      stepIdx += 1;
+      paintStage(stepIdx);
+    }
+  }, 2400);
 
+  var succeeded = false;
   try {
     if (IS_DEMO) {
-      await new Promise(function(r){ setTimeout(r, 850); });
+      await new Promise(function(r){ setTimeout(r, 950); });
       state.spec = buildLocalDemoSpec(idea);
       state.hasConjured = true;
       populateEditors();
       await renderCard();
       $('btnReroll').hidden = false;
-      statusEl.className = 'status-txt ok';
-      statusEl.textContent = 'Demo preview ready! Add GEMINI_API_KEY in Cloudflare for live Nano Banana 3 art.';
+      succeeded = true;
+      setBoothStatus('Demo preview ready.', 'ok');
       return;
     }
 
     if (!security.challenge) await fetchSecurityChallenge();
+    await waitForTurnstile(5000);
     var solved = await solvePow(security.challenge);
 
     var resp = await fetch('/api/generate-license', {
@@ -1325,30 +1507,48 @@ async function runConjure(reroll){
       throw new Error((data && data.error) || 'The crystal ball flickered out. Try again in a second.');
     }
 
+    meterStep.textContent = 'Hot off the laminator!';
+    meterPct.textContent = '100%';
+    meterFill.style.width = '100%';
+
     state.spec = window.GOOFY_LINE_SPECS.fromCustomSpec(data.spec);
     state.hasConjured = true;
     populateEditors();
     await renderCard();
     $('btnReroll').hidden = false;
-    statusEl.className = 'status-txt ok';
-    statusEl.textContent = data.cached
-      ? 'Pulled straight from Zoltan\'s secret vault! Add a photo and address below.'
-      : 'Fresh out of the back-alley laminator! Add a photo and address below.';
+    succeeded = true;
     if (typeof data.remaining === 'number') {
       $('quotaPill').textContent = data.remaining + ' free conjure' + (data.remaining === 1 ? '' : 's') + ' left today';
     }
+    setBoothStatus(
+      data.cached ? 'Pulled from Zoltan\'s vault.' : 'Fresh out of the laminator.',
+      'ok'
+    );
     try { window.PLFTrack && window.PLFTrack.event && window.PLFTrack.event('other', 'ai_license_conjured'); } catch (e) {}
   } catch (err) {
-    statusEl.className = 'status-txt err';
-    statusEl.textContent = (err && err.message) || 'The crystal ball flickered out. Please try again.';
+    setBoothStatus((err && err.message) || 'The crystal ball flickered out. Please try again.', 'err');
   } finally {
     clearInterval(stepTimer);
     $('conjureOverlay').classList.remove('show');
     if ($('wizardStage')) $('wizardStage').classList.remove('conjuring');
     if ($('zoltanVideo')) { try { $('zoltanVideo').playbackRate = 1.0; } catch (e) {} }
     state.busy = false;
-    $('btnConjure').disabled = false;
+    btn.disabled = false;
+    btn.classList.remove('is-conjuring');
     $('btnConjureTxt').textContent = 'Conjure License';
+    setTimeout(function(){ meter.hidden = true; }, succeeded ? 600 : 100);
+    if (succeeded) {
+      var disp = $('dispenser');
+      disp.hidden = false;
+      var frame = $('canvasFrame');
+      frame.classList.remove('just-revealed');
+      void frame.offsetWidth;
+      frame.classList.add('just-revealed');
+      disp.scrollIntoView({
+        behavior: document.body.classList.contains('motion-paused') ? 'auto' : 'smooth',
+        block: 'start'
+      });
+    }
   }
 }
 
@@ -1358,13 +1558,6 @@ $('conjureForm').addEventListener('submit', function(e){
 });
 $('ideaInput').addEventListener('keydown', function(e){ if (e.isComposing) return; });
 $('btnReroll').addEventListener('click', function(){ runConjure(true); });
-
-document.querySelectorAll('.idea-pill').forEach(function(btn){
-  btn.addEventListener('click', function(){
-    $('ideaInput').value = btn.getAttribute('data-idea') || '';
-    $('ideaInput').focus();
-  });
-});
 
 // ── 7. Simple Order Form & Stripe Checkout ──
 document.querySelectorAll('input[name="edition"]').forEach(function(r){
@@ -1505,7 +1698,12 @@ $('orderForm').addEventListener('submit', async function(e){
   dlg.addEventListener('click', function(e){ if (e.target === dlg) dlg.close(); });
   function openWelcome(name, customSpec){
     var sp = customSpec ? window.GOOFY_LINE_SPECS.fromCustomSpec(customSpec) : state.spec;
-    if (customSpec) { state.spec = sp; populateEditors(); renderCard(); }
+    if (customSpec) {
+      state.spec = sp;
+      $('dispenser').hidden = false;
+      populateEditors();
+      renderCard();
+    }
     $('qrDlgKicker').textContent = (sp.ui && sp.ui.crawlKicker) || sp.authorityUpper || 'THE GREAT ZOLTAN\'S LICENSE BOOTH';
     $('qrDlgTitle').textContent = name ? ('PSST, ' + name.toUpperCase() + '!') : 'THE WIZARD HAS SPOKEN!';
     var paras = (sp.ui && sp.ui.crawlParagraphs) || [

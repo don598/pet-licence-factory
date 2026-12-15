@@ -602,17 +602,17 @@
             color: '#141724', align: 'left', source: 'recipient'
           },
           recipient: {
-            x: 540, w: 408, base: 568, max: 46,
+            x: 540, w: 408, base: 563, max: 46,
             font: '{size}px "Pinyon Script",cursive',
             color: '#141c34', align: 'center', source: 'recipient',
             byVariant: {
-              'custom-giver': { x: 514, w: 218, base: 568, max: 40 },
-              'custom-anon':  { x: 540, w: 408, base: 568, max: 46 },
-              'standard':     { x: 540, w: 408, base: 568, max: 46 }
+              'custom-giver': { x: 514, w: 218, base: 563, max: 40 },
+              'custom-anon':  { x: 540, w: 408, base: 563, max: 46 },
+              'standard':     { x: 540, w: 408, base: 563, max: 46 }
             }
           },
           giver: {
-            x: 754, w: 218, base: 568, max: 40,
+            x: 754, w: 218, base: 563, max: 40,
             font: '{size}px "Pinyon Script",cursive',
             color: '#141c34', align: 'center', source: 'giver',
             variantOnly: 'custom-giver'

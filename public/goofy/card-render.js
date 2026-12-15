@@ -46,17 +46,17 @@
         color: '#141724', align: 'left', source: 'recipient'
       },
       recipient: {
-        x: 540, w: 408, base: 568, max: 46,
+        x: 540, w: 408, base: 563, max: 46,
         font: '{size}px "Pinyon Script",cursive',
         color: '#141c34', align: 'center', source: 'recipient',
         byVariant: {
-          'custom-giver': { x: 514, w: 218, base: 568, max: 40 },
-          'custom-anon':  { x: 540, w: 408, base: 568, max: 46 },
-          'standard':     { x: 540, w: 408, base: 568, max: 46 }
+          'custom-giver': { x: 514, w: 218, base: 563, max: 40 },
+          'custom-anon':  { x: 540, w: 408, base: 563, max: 46 },
+          'standard':     { x: 540, w: 408, base: 563, max: 46 }
         }
       },
       giver: {
-        x: 754, w: 218, base: 568, max: 40,
+        x: 754, w: 218, base: 563, max: 40,
         font: '{size}px "Pinyon Script",cursive',
         color: '#141c34', align: 'center', source: 'giver',
         variantOnly: 'custom-giver'
@@ -539,37 +539,56 @@
     x.lineWidth = 1.5;
     x.beginPath(); x.moveTo(326, 238); x.lineTo(800, 238); x.stroke();
 
-    stats.slice(0, 4).forEach(function (row, idx) {
-      var ry = 278 + idx * 52;
+    // Measure tilted rubber stamp first so bottom stat row gets exact dynamic clearance
+    var stampTxt = String(ch.stampText || 'CERTIFIED').toUpperCase();
+    var stW = 0;
+    if (stampTxt) {
+      x.font = '900 18px "Inter",sans-serif';
+      stW = Math.min(176, Math.max(112, x.measureText(stampTxt).width + 26));
+    }
+    var stampLeft = stampTxt ? (736 - stW / 2 - 14) : (sp.x + sp.w - 20);
+
+    // Pre-measure all 4 stat labels to compute one clean shared value column
+    var statRows = stats.slice(0, 4);
+    var preparedRows = [];
+    var maxLblW = 0;
+    statRows.forEach(function (row) {
       var lbl = String((row && row.label) || 'Info').replace(/:+$/, '') + ':';
       var val = String((row && row.value) || '');
-      x.fillStyle = accent;
       x.font = '700 20px "Fredoka","Inter",sans-serif';
+      var lblSize = 20;
       var lblW = x.measureText(lbl).width;
       if (lblW > 175) {
-        fitText(x, lbl, 175, 20, 14, '700 {size}px "Fredoka","Inter",sans-serif');
+        lblSize = fitText(x, lbl, 175, 20, 14, '700 {size}px "Fredoka","Inter",sans-serif');
         lblW = x.measureText(lbl).width;
       }
-      x.fillText(lbl, 328, ry);
+      if (lblW > maxLblW) maxLblW = lblW;
+      preparedRows.push({ lbl: lbl, val: val, lblSize: lblSize });
+    });
 
-      var vx = 328 + Math.min(182, Math.max(106, lblW + 12));
-      // Reserve clear room on the bottom stat row so the tilted rubber stamp never overlaps text
-      var rightPad = idx === 3 ? 196 : 20;
-      var maxValW = Math.max(120, (sp.x + sp.w - rightPad) - vx);
+    var sharedVx = 328 + Math.min(188, Math.max(114, maxLblW + 14));
+
+    preparedRows.forEach(function (item, idx) {
+      var ry = 278 + idx * 52;
+      x.fillStyle = accent;
+      x.font = '700 ' + item.lblSize + 'px "Fredoka","Inter",sans-serif';
+      x.fillText(item.lbl, 328, ry);
+
+      // Reserve exact room on the bottom stat row so the tilted rubber stamp never overlaps text
+      var maxValW = idx === 3
+        ? Math.max(120, stampLeft - sharedVx)
+        : Math.max(120, (sp.x + sp.w - 20) - sharedVx);
       x.fillStyle = textColor;
-      fitText(x, val, maxValW, 21, 13, '600 {size}px "Inter",sans-serif');
-      x.fillText(val, vx, ry);
+      fitText(x, item.val, maxValW, 21, 13, '600 {size}px "Inter",sans-serif');
+      x.fillText(item.val, sharedVx, ry);
     });
 
     // Tilted Rubber Stamp Accent in bottom-right of stats panel
-    var stampTxt = String(ch.stampText || 'CERTIFIED').toUpperCase();
     if (stampTxt) {
       x.save();
       x.translate(736, 428);
       x.rotate(-0.18);
       x.globalAlpha = 0.86;
-      x.font = '900 18px "Inter",sans-serif';
-      var stW = Math.min(176, Math.max(112, x.measureText(stampTxt).width + 26));
       var stH = 38;
       roundRect(x, { x: -stW / 2, y: -stH / 2, w: stW, h: stH, r: 6 });
       x.fillStyle = dark ? 'rgba(18,14,32,0.78)' : 'rgba(255,253,248,0.82)';
@@ -610,6 +629,7 @@
     drawStar(x, scx, scy, 34, 15, 5);
     x.fillStyle = dark ? 'rgba(246,210,104,0.18)' : 'rgba(200,140,20,0.16)';
     x.fill();
+    x.fillStyle = '#000000';
     x.font = '34px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
     x.textAlign = 'center';
     x.textBaseline = 'middle';
