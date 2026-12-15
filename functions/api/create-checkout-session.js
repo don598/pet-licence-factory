@@ -144,7 +144,7 @@ export async function onRequest(context) {
     const feeUsd = '$' + (gAmount / 100).toFixed(2);
     const lName = (isAiCustom && clip(customTitle, 60)) || (lineMeta && lineMeta.name) || 'G.O.A.T. License';
     const gNames = {
-      'standard':     isAiCustom ? `${lName}: AI Emblem Edition` : `${lName}: Standard Nomination`,
+      'standard':     isAiCustom ? `${lName}: Name Only Edition` : `${lName}: Standard Nomination`,
       'custom-giver': `${lName}: Custom Nomination (with giver credit)`,
       'custom-anon':  `${lName}: Custom Nomination (anonymous)`,
     };

@@ -926,7 +926,7 @@ footer.foot{
             <div class="ed-opt">
               <input class="visually-hidden" type="radio" name="edition" id="ed-emblem" value="emblem"/>
               <label for="ed-emblem">
-                <span class="ed-top"><span class="ed-name">AI Mascot (No Photo)</span><span class="ed-price" id="priceStdLabel">$8.95</span></span>
+                <span class="ed-top"><span class="ed-name">Name Only</span><span class="ed-price" id="priceStdLabel">$8.95</span></span>
               </label>
             </div>
           </div>
@@ -1620,7 +1620,7 @@ $('orderForm').addEventListener('submit', async function(e){
 
   if (!rName) { showOrderErr('Tell Zoltan whose name goes on the card.'); $('recipientName').focus(); return; }
   if (variant !== 'standard' && !state.photo) {
-    showOrderErr('Upload a photo first, or switch to AI Mascot (No Photo) ($' + PRICE_STD_USD + ').');
+    showOrderErr('Upload a photo first, or switch to Name Only ($' + PRICE_STD_USD + ').');
     $('photoInput').focus();
     return;
   }
