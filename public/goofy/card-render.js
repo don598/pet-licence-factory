@@ -43,7 +43,10 @@
       name: {
         x: 416, w: 378, base: 222, max: 26,
         font: '700 {size}px "Fredoka","Inter",sans-serif',
-        color: '#141724', align: 'left', source: 'recipient'
+        color: '#141724', align: 'left', source: 'recipient',
+        byVariant: {
+          'standard': { x: 162, w: 560, base: 222, max: 28 }
+        }
       },
       recipient: {
         x: 540, w: 408, base: 563, max: 46,
@@ -476,49 +479,70 @@
     fitText(x, tagStr, 740, 15, 11, '700 {size}px "Inter",sans-serif');
     x.fillText(tagStr, 428, 138);
 
-    // Photo Frame (double border)
-    var pb = card.PHOTO_BOX;
-    roundRect(x, { x: pb.x - 5, y: pb.y - 5, w: pb.w + 10, h: pb.h + 10, r: (pb.r || 14) + 3 });
-    x.fillStyle = dark ? '#1a152e' : '#ffffff';
-    x.fill();
-    x.strokeStyle = primary;
-    x.lineWidth = 4;
-    x.stroke();
+    var isEmblemOnly = variant === 'standard';
 
-    roundRect(x, pb);
-    x.fillStyle = dark ? '#221c3a' : '#eef3f8';
-    x.fill();
+    if (!isEmblemOnly) {
+      // Photo Frame (double border) - only shown in With-Photo editions
+      var pb = card.PHOTO_BOX;
+      roundRect(x, { x: pb.x - 5, y: pb.y - 5, w: pb.w + 10, h: pb.h + 10, r: (pb.r || 14) + 3 });
+      x.fillStyle = dark ? '#1a152e' : '#ffffff';
+      x.fill();
+      x.strokeStyle = primary;
+      x.lineWidth = 4;
+      x.stroke();
 
-    // Standard / No-photo emblem inside the photo frame so card looks awesome immediately
-    if (!hasPhoto) {
-      x.save();
       roundRect(x, pb);
-      x.clip();
-      var pGrad = x.createLinearGradient(pb.x, pb.y, pb.x + pb.w, pb.y + pb.h);
-      pGrad.addColorStop(0, dark ? '#251c48' : '#e6eef7');
-      pGrad.addColorStop(1, dark ? '#130e29' : '#f8fafc');
-      x.fillStyle = pGrad;
-      x.fillRect(pb.x, pb.y, pb.w, pb.h);
+      x.fillStyle = dark ? '#221c3a' : '#eef3f8';
+      x.fill();
 
-      var pcx = pb.x + pb.w / 2, pcy = pb.y + pb.h / 2 - 14;
-      x.strokeStyle = dark ? 'rgba(246,210,104,0.45)' : 'rgba(26,35,66,0.22)';
-      x.lineWidth = 2.5;
-      x.beginPath(); x.arc(pcx, pcy, 72, 0, Math.PI * 2); x.stroke();
-      x.beginPath(); x.arc(pcx, pcy, 58, 0, Math.PI * 2); x.stroke();
+      // Unmistakable portrait placeholder slot before a photo is uploaded
+      if (!hasPhoto) {
+        x.save();
+        roundRect(x, pb);
+        x.clip();
+        var pGrad = x.createLinearGradient(pb.x, pb.y, pb.x + pb.w, pb.y + pb.h);
+        pGrad.addColorStop(0, dark ? '#251c48' : '#e8eff7');
+        pGrad.addColorStop(1, dark ? '#130e29' : '#f8fafc');
+        x.fillStyle = pGrad;
+        x.fillRect(pb.x, pb.y, pb.w, pb.h);
 
-      x.font = '74px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
-      x.textAlign = 'center';
-      x.textBaseline = 'middle';
-      x.fillText(String(ch.emoji || spec.emoji || '✨'), pcx, pcy + 4);
+        // Subtle dashed inner crop guide
+        x.save();
+        x.setLineDash([7, 6]);
+        roundRect(x, { x: pb.x + 14, y: pb.y + 14, w: pb.w - 28, h: pb.h - 28, r: 10 });
+        x.strokeStyle = dark ? 'rgba(246,210,104,0.34)' : 'rgba(26,35,66,0.20)';
+        x.lineWidth = 2;
+        x.stroke();
+        x.restore();
 
-      x.fillStyle = dark ? '#f6d268' : primary;
-      x.font = '800 13px "Inter",sans-serif';
-      x.fillText(variant === 'standard' ? 'OFFICIAL EMBLEM' : 'UPLOAD PHOTO', pcx, pb.y + pb.h - 32);
-      x.restore();
+        // Clean vector head-and-shoulders silhouette
+        var pcx = pb.x + pb.w / 2, pcy = pb.y + pb.h / 2 - 22;
+        var silColor = dark ? 'rgba(246,210,104,0.26)' : 'rgba(26,35,66,0.18)';
+        x.fillStyle = silColor;
+        x.beginPath();
+        x.arc(pcx, pcy - 22, 34, 0, Math.PI * 2);
+        x.fill();
+        x.beginPath();
+        x.arc(pcx, pcy + 78, 66, Math.PI * 1.12, Math.PI * 1.88);
+        x.closePath();
+        x.fill();
+
+        x.fillStyle = dark ? '#f6d268' : primary;
+        x.textAlign = 'center';
+        x.textBaseline = 'middle';
+        x.font = '800 13px "Inter",sans-serif';
+        x.fillText('YOUR PHOTO HERE', pcx, pb.y + pb.h - 34);
+        x.restore();
+      }
     }
 
-    // Stats Card Panel
-    var sp = { x: 306, y: 174, w: 516, h: 290, r: 14 };
+    // Stats Card Panel (expands cleanly across left+center in No-Photo Emblem mode)
+    var sp = isEmblemOnly
+      ? { x: 42, y: 174, w: 720, h: 290, r: 14 }
+      : { x: 306, y: 174, w: 516, h: 290, r: 14 };
+    var lx = isEmblemOnly ? 70 : 328;
+    var stampCx = isEmblemOnly ? 664 : 736;
+
     roundRect(x, sp);
     x.fillStyle = panelBg;
     x.fill();
@@ -532,12 +556,12 @@
     x.textBaseline = 'alphabetic';
     x.font = '700 22px "Fredoka","Inter",sans-serif';
     x.fillStyle = accent;
-    x.fillText('Name:', 328, 222);
+    x.fillText('Name:', lx, 222);
 
     // Subtle divider under Name row
     x.strokeStyle = dark ? 'rgba(255,255,255,0.12)' : 'rgba(20,30,55,0.10)';
     x.lineWidth = 1.5;
-    x.beginPath(); x.moveTo(326, 238); x.lineTo(800, 238); x.stroke();
+    x.beginPath(); x.moveTo(lx - 2, 238); x.lineTo(sp.x + sp.w - 22, 238); x.stroke();
 
     // Measure tilted rubber stamp first so bottom stat row gets exact dynamic clearance
     var stampTxt = String(ch.stampText || 'CERTIFIED').toUpperCase();
@@ -546,7 +570,7 @@
       x.font = '900 18px "Inter",sans-serif';
       stW = Math.min(176, Math.max(112, x.measureText(stampTxt).width + 26));
     }
-    var stampLeft = stampTxt ? (736 - stW / 2 - 14) : (sp.x + sp.w - 20);
+    var stampLeft = stampTxt ? (stampCx - stW / 2 - 14) : (sp.x + sp.w - 20);
 
     // Pre-measure all 4 stat labels to compute one clean shared value column
     var statRows = stats.slice(0, 4);
@@ -558,35 +582,36 @@
       x.font = '700 20px "Fredoka","Inter",sans-serif';
       var lblSize = 20;
       var lblW = x.measureText(lbl).width;
-      if (lblW > 175) {
-        lblSize = fitText(x, lbl, 175, 20, 14, '700 {size}px "Fredoka","Inter",sans-serif');
+      var maxLblCap = isEmblemOnly ? 210 : 175;
+      if (lblW > maxLblCap) {
+        lblSize = fitText(x, lbl, maxLblCap, 20, 14, '700 {size}px "Fredoka","Inter",sans-serif');
         lblW = x.measureText(lbl).width;
       }
       if (lblW > maxLblW) maxLblW = lblW;
       preparedRows.push({ lbl: lbl, val: val, lblSize: lblSize });
     });
 
-    var sharedVx = 328 + Math.min(188, Math.max(114, maxLblW + 14));
+    var sharedVx = lx + Math.min(isEmblemOnly ? 224 : 188, Math.max(114, maxLblW + 14));
 
     preparedRows.forEach(function (item, idx) {
       var ry = 278 + idx * 52;
       x.fillStyle = accent;
       x.font = '700 ' + item.lblSize + 'px "Fredoka","Inter",sans-serif';
-      x.fillText(item.lbl, 328, ry);
+      x.fillText(item.lbl, lx, ry);
 
       // Reserve exact room on the bottom stat row so the tilted rubber stamp never overlaps text
       var maxValW = idx === 3
         ? Math.max(120, stampLeft - sharedVx)
-        : Math.max(120, (sp.x + sp.w - 20) - sharedVx);
+        : Math.max(120, (sp.x + sp.w - 22) - sharedVx);
       x.fillStyle = textColor;
-      fitText(x, item.val, maxValW, 21, 13, '600 {size}px "Inter",sans-serif');
+      fitText(x, item.val, maxValW, isEmblemOnly ? 22 : 21, 13, '600 {size}px "Inter",sans-serif');
       x.fillText(item.val, sharedVx, ry);
     });
 
     // Tilted Rubber Stamp Accent in bottom-right of stats panel
     if (stampTxt) {
       x.save();
-      x.translate(736, 428);
+      x.translate(stampCx, 428);
       x.rotate(-0.18);
       x.globalAlpha = 0.86;
       var stH = 38;
@@ -607,37 +632,39 @@
       x.restore();
     }
 
-    // Circular Custom Agency Seal (centered right below QR box at cx=909, cy=318)
-    var scx = 909, scy = 318, sr = 72;
+    // Circular Custom Agency Seal (larger featured medallion in No-Photo Emblem mode)
+    var scx = isEmblemOnly ? 876 : 909;
+    var scy = 318;
+    var sr = isEmblemOnly ? 92 : 72;
     x.save();
     x.beginPath(); x.arc(scx, scy, sr, 0, Math.PI * 2);
-    x.fillStyle = dark ? 'rgba(22, 16, 44, 0.92)' : 'rgba(255, 252, 245, 0.94)';
+    x.fillStyle = dark ? 'rgba(22, 16, 44, 0.94)' : 'rgba(255, 252, 245, 0.96)';
     x.fill();
     x.strokeStyle = primary;
-    x.lineWidth = 4;
+    x.lineWidth = isEmblemOnly ? 5 : 4;
     x.stroke();
-    x.beginPath(); x.arc(scx, scy, sr - 6, 0, Math.PI * 2);
+    x.beginPath(); x.arc(scx, scy, sr - 7, 0, Math.PI * 2);
     x.strokeStyle = accent;
-    x.lineWidth = 1.6;
+    x.lineWidth = isEmblemOnly ? 2.2 : 1.6;
     x.stroke();
-    x.beginPath(); x.arc(scx, scy, sr - 24, 0, Math.PI * 2);
+    x.beginPath(); x.arc(scx, scy, sr - (isEmblemOnly ? 30 : 24), 0, Math.PI * 2);
     x.strokeStyle = primary;
     x.lineWidth = 1.8;
     x.stroke();
 
-    // Inner star + emoji inside seal
-    drawStar(x, scx, scy, 34, 15, 5);
-    x.fillStyle = dark ? 'rgba(246,210,104,0.18)' : 'rgba(200,140,20,0.16)';
+    // Inner star + vivid emoji inside seal
+    drawStar(x, scx, scy, isEmblemOnly ? 46 : 34, isEmblemOnly ? 20 : 15, 5);
+    x.fillStyle = dark ? 'rgba(246,210,104,0.22)' : 'rgba(200,140,20,0.20)';
     x.fill();
     x.fillStyle = '#000000';
-    x.font = '34px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
+    x.font = (isEmblemOnly ? 48 : 34) + 'px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
     x.textAlign = 'center';
     x.textBaseline = 'middle';
     x.fillText(String(ch.emoji || spec.emoji || '✨'), scx, scy + 2);
 
     var ringInk = dark ? '#f6d268' : primary;
-    drawArcLabel(x, scx, scy, sr - 15, ch.sealTop || spec.sealTop || 'OFFICIAL LICENSE', false, '700 9.5px "Cinzel","Inter",serif', ringInk);
-    drawArcLabel(x, scx, scy, sr - 14, ch.sealBottom || spec.sealBottom || 'GOOFY LICENSES', true, '700 8.5px "Cinzel","Inter",serif', ringInk);
+    drawArcLabel(x, scx, scy, sr - (isEmblemOnly ? 18 : 15), ch.sealTop || spec.sealTop || 'OFFICIAL LICENSE', false, '700 ' + (isEmblemOnly ? '11.5px' : '9.5px') + ' "Cinzel","Inter",serif', ringInk);
+    drawArcLabel(x, scx, scy, sr - (isEmblemOnly ? 17 : 14), ch.sealBottom || spec.sealBottom || 'GOOFY LICENSES', true, '700 ' + (isEmblemOnly ? '10px' : '8.5px') + ' "Cinzel","Inter",serif', ringInk);
     x.restore();
 
     // Bottom-Left Warning / Motto Banner (40px safe margin from bottom edge)

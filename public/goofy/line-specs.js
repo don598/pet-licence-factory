@@ -599,7 +599,10 @@
           name: {
             x: 416, w: 378, base: 222, max: 26,
             font: '700 {size}px "Fredoka","Inter",sans-serif',
-            color: '#141724', align: 'left', source: 'recipient'
+            color: '#141724', align: 'left', source: 'recipient',
+            byVariant: {
+              'standard': { x: 162, w: 560, base: 222, max: 28 }
+            }
           },
           recipient: {
             x: 540, w: 408, base: 563, max: 46,
