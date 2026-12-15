@@ -16,19 +16,9 @@
   var STARS = '<span class="star" style="left:9%;top:16%;width:6px;height:6px"></span><span class="star" style="left:86%;top:23%;width:4px;height:4px"></span><span class="star" style="left:18%;top:77%;width:4px;height:4px"></span><span class="star" style="left:92%;top:80%;width:6px;height:6px"></span>';
 
   var CUSTOM_ART =
-    '<div class="custom-magic-card" aria-hidden="true">' +
-      '<svg class="cm-swirl" viewBox="0 0 420 260" preserveAspectRatio="none">' +
-        '<path d="M-20,60 C90,10 170,130 270,55 C340,10 390,90 440,40" fill="none" stroke="#f7cb56" stroke-width="2.2" stroke-opacity="0.72"/>' +
-        '<path d="M-20,210 C110,145 210,255 320,175 C375,135 405,195 445,165" fill="none" stroke="#c084fc" stroke-width="2" stroke-opacity="0.65"/>' +
-        '<path d="M-10,140 C120,210 240,70 430,135" fill="none" stroke="#5eead4" stroke-width="1.5" stroke-opacity="0.5"/>' +
-      '</svg>' +
-      '<div class="cm-inner">' +
-        '<div class="cm-bar">THE GREAT ZOLTAN\'S LICENSE BOOTH · NO QUESTIONS ASKED</div>' +
-        '<div class="cm-mid">' +
-          '<div class="cm-ph"><video autoplay loop muted playsinline poster="/goofy/images/custom/zoltan-poster.jpg"><source src="/goofy/images/custom/zoltan-loop.mp4" type="video/mp4"/></video></div>' +
-          '<div class="cm-lines"><b>I KNOW A GUY WITH A LAMINATOR</b><span>Certified Bad Driver · Grill Dad · Literally Anything</span><em>Insert idea · Get real printed card</em></div>' +
-        '</div>' +
-      '</div>' +
+    '<div class="custom-duo" aria-hidden="true">' +
+      '<div class="custom-duo-wiz"><video autoplay loop muted playsinline poster="/goofy/images/custom/zoltan-poster.jpg?v=2"><source src="/goofy/images/custom/zoltan-loop.mp4?v=2" type="video/mp4"/></video></div>' +
+      '<div class="custom-duo-card"><img src="/goofy/images/custom/sample-grill-dad.jpg" alt="" width="640" height="404"/></div>' +
     '</div>';
 
   function liveTile(l){

@@ -88,7 +88,7 @@
       maker: 'The Great Zoltan (No Questions Asked)',
       status: 'live',
       priceFrom: '$8.95',
-      priceNote: 'Emblem $8.95 · Custom with photo $11.95',
+      priceNote: 'Name Only $8.95 · With photo $11.95',
       blurb: 'Psst. Need a license for literally anything? Whisper your idea to our sketchy coin-op wizard and we print and mail the real card, certificate, and booklet.',
       cta: 'Visit the Wizard Booth',
       url: '/custom',
