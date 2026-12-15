@@ -544,7 +544,7 @@ async function callGeminiTextSpec(apiKey, textModel, idea, style, tone, useOpenR
     '4. Never impersonate a real government ID (no real states, no FBI/CIA/Passport/SSN). Always invent a funny fictional bureau or council.',
     '5. Choose the best "recommendedStyle" from ["dmv", "retro", "royal", "celestial", "neon", "hazard"] that fits the idea best.',
     '6. Provide an "artDirection" string describing a TEXT-FREE thematic border illustration around the outer perimeter matching the idea and recommendedStyle.',
-    '7. Provide a "mascotDescription" string describing ONE hilarious, expressive ID-photo style head-and-shoulders mascot character (animal, cartoon persona, or parody figure, never a real celebrity) tailored to the idea, looking straight at the camera for its official license photo.',
+    '7. Provide a "mascotDescription" string describing ONE hilarious, expressive ID-photo style head-and-shoulders mascot character tailored to the idea, looking straight at the camera for an official license photo. DEFAULT TO A FUNNY HUMAN CHARACTER/PERSONA (fictional, never a real celebrity), such as a goofy theatrical court jester, a proud mustachioed grill dad, or a wide-eyed stressed driver. ONLY use an animal, monster, alien, or non-human creature when the user idea clearly calls for one (e.g. Goat, Goblin, Cat, Vampire, Alien).',
     'Return ONLY JSON with these exact keys:',
     '{',
     '  "recommendedStyle": "dmv | retro | royal | celestial | neon | hazard",',
@@ -595,7 +595,7 @@ async function callGeminiTextSpec(apiKey, textModel, idea, style, tone, useOpenR
     '    "paragraphs": ["funny para 1", "funny para 2", "funny para 3"]',
     '  },',
     '  "artDirection": "Specific thematic props/motifs around the outer perimeter edges for a text-free 3:2 card background illustration",',
-    '  "mascotDescription": "Hilarious head-and-shoulders ID mugshot mascot character tailored to this idea (e.g. a wide-eyed raccoon wearing sunglasses gripping a broken steering wheel)"',
+    '  "mascotDescription": "Hilarious head-and-shoulders ID mugshot of a funny fictional HUMAN character tailored to this idea (e.g. a goofy theatrical court jester in a velvet bell-tipped hat, or a wide-eyed panicked driver gripping a steering wheel). Only use an animal/monster if the idea clearly calls for a non-human."',
     '}',
   ].join('\n');
 
@@ -787,7 +787,7 @@ export async function onRequest(context) {
   const dailyLimit = Math.max(1, Math.min(20, parseInt(env.AI_GEN_DAILY_LIMIT || '3', 10) || 3));
   const globalDailyCap = Math.max(10, Math.min(5000, parseInt(env.AI_GEN_GLOBAL_DAILY_CAP || '250', 10) || 250));
   const ipHash = await sha256Hex('goofy-ai-v1:' + ip);
-  const cacheKey = await sha256Hex(`v2-mascot|${idea.toLowerCase()}|${style}|${tone}`);
+  const cacheKey = await sha256Hex(`v3-human-mascot|${idea.toLowerCase()}|${style}|${tone}`);
   const cookieCount = await readCookieCount(request, secret);
 
   let db = null;
@@ -904,7 +904,7 @@ export async function onRequest(context) {
     const mascotDesc = cleanText(
       rawSpec.mascotDescription,
       220,
-      `a hilarious, expressive illustrated mascot character representing "${idea}" posing straight at the camera for an official ID mugshot`
+      `a hilarious, expressive fictional human character representing "${idea}" posing straight at the camera for an official ID mugshot`
     );
 
     const imagePrompt = [
