@@ -578,7 +578,7 @@
       ? { x: 42, y: 174, w: 720, h: 290, r: 14 }
       : { x: 306, y: 174, w: 516, h: 290, r: 14 };
     var lx = isEmblemOnly ? 70 : 328;
-    var stampCx = isEmblemOnly ? 664 : 736;
+    var stampCx = isEmblemOnly ? 672 : 744;
 
     roundRect(x, sp);
     x.fillStyle = panelBg;
@@ -604,10 +604,11 @@
     var stampTxt = String(ch.stampText || 'CERTIFIED').toUpperCase();
     var stW = 0;
     if (stampTxt) {
-      x.font = '900 18px "Inter",sans-serif';
-      stW = Math.min(176, Math.max(112, x.measureText(stampTxt).width + 26));
+      x.font = '900 17px "Inter",sans-serif';
+      stW = Math.min(156, Math.max(106, x.measureText(stampTxt).width + 24));
     }
-    var stampLeft = stampTxt ? (stampCx - stW / 2 - 14) : (sp.x + sp.w - 20);
+    // Account for -0.18 rad tilt extra horizontal overhang (~8px) + breathing gap
+    var stampLeft = stampTxt ? (stampCx - stW / 2 - 20) : (sp.x + sp.w - 20);
 
     // Pre-measure all 4 stat labels to compute one clean shared value column
     var statRows = stats.slice(0, 4);
@@ -638,10 +639,10 @@
 
       // Reserve exact room on the bottom stat row so the tilted rubber stamp never overlaps text
       var maxValW = idx === 3
-        ? Math.max(120, stampLeft - sharedVx)
+        ? Math.max(84, stampLeft - sharedVx)
         : Math.max(120, (sp.x + sp.w - 22) - sharedVx);
       x.fillStyle = textColor;
-      fitText(x, item.val, maxValW, isEmblemOnly ? 22 : 21, 13, '600 {size}px "Inter",sans-serif');
+      fitText(x, item.val, maxValW, isEmblemOnly ? 22 : 21, 10, '600 {size}px "Inter",sans-serif');
       x.fillText(item.val, sharedVx, ry);
     });
 

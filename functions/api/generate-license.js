@@ -284,7 +284,8 @@ function normalizeGeneratedSpec(raw, { idea, style, tone, genId, backgroundUrl }
   const d = st.defaults;
   const r = raw && typeof raw === 'object' ? raw : {};
 
-  const title = cleanText(r.title, 34, idea.toUpperCase()).toUpperCase();
+  const rawTitle = cleanText(r.title, 34, idea.toUpperCase()).toUpperCase();
+  const title = rawTitle.replace(/^LICENSED\s+(.+?)(?:\s+LICENSE)?$/i, 'CERTIFIED $1 LICENSE');
   const shortName = cleanText(r.shortName || title.replace(/\s*LICENSE$/i, ''), 22, 'Custom');
   const authority = cleanText(r.authority, 44, 'Zoltan\'s Back-Alley Licensing Bureau');
   const authorityUpper = authority.toUpperCase();
@@ -544,11 +545,11 @@ async function callGeminiTextSpec(apiKey, textModel, idea, style, tone, useOpenR
     '4. Never impersonate a real government ID (no real states, no FBI/CIA/Passport/SSN). Always invent a funny fictional bureau or council.',
     '5. Choose the best "recommendedStyle" from ["dmv", "retro", "royal", "celestial", "neon", "hazard"] that fits the idea best.',
     '6. Provide an "artDirection" string describing a TEXT-FREE thematic border illustration around the outer perimeter matching the idea and recommendedStyle.',
-    '7. Provide a "mascotDescription" string describing ONE hilarious, expressive ID-photo style head-and-shoulders mascot character tailored to the idea, looking straight at the camera for an official license photo. DEFAULT TO A FUNNY HUMAN CHARACTER/PERSONA (fictional, never a real celebrity), such as a goofy theatrical court jester, a proud mustachioed grill dad, or a wide-eyed stressed driver. ONLY use an animal, monster, alien, or non-human creature when the user idea clearly calls for one (e.g. Goat, Goblin, Cat, Vampire, Alien).',
+    '7. Provide a "mascotDescription" string describing ONE funny, lighthearted, friendly character tailored to the idea for a clean 2D editorial cartoon illustration portrait (never photorealistic, never creepy or scary, never full-face ski masks or balaclavas, never a real celebrity). DEFAULT TO A FUNNY HUMAN CARTOON CHARACTER (such as a cheerful court jester, a proud mustachioed grill dad, or a cheeky cartoon snack burglar with crumbs on his chin wearing a tiny classic domino eye mask). ONLY use an animal, monster, alien, or non-human creature when the user idea clearly calls for one (e.g. Goat, Goblin, Cat, Vampire, Alien).',
     'Return ONLY JSON with these exact keys:',
     '{',
     '  "recommendedStyle": "dmv | retro | royal | celestial | neon | hazard",',
-    '  "title": "SHORT UPPERCASE TITLE ENDING IN LICENSE (max 30 chars)",',
+    '  "title": "SHORT UPPERCASE TITLE ENDING IN LICENSE (max 30 chars, never start with LICENSED if ending in LICENSE)",',
     '  "displayName": "Title Case Name (e.g. Certified Bad Driver License)",',
     '  "shortName": "1-2 words (e.g. Bad Driver)",',
     '  "authority": "Funny fictional issuing bureau (max 40 chars)",',
@@ -595,7 +596,7 @@ async function callGeminiTextSpec(apiKey, textModel, idea, style, tone, useOpenR
     '    "paragraphs": ["funny para 1", "funny para 2", "funny para 3"]',
     '  },',
     '  "artDirection": "Specific thematic props/motifs around the outer perimeter edges for a text-free 3:2 card background illustration",',
-    '  "mascotDescription": "Hilarious head-and-shoulders ID mugshot of a funny fictional HUMAN character tailored to this idea (e.g. a goofy theatrical court jester in a velvet bell-tipped hat, or a wide-eyed panicked driver gripping a steering wheel). Only use an animal/monster if the idea clearly calls for a non-human."',
+    '  "mascotDescription": "Lighthearted, charming 2D cartoon illustration of a funny fictional HUMAN character tailored to this idea (e.g. a goofy theatrical court jester, or a cheeky cartoon snack bandit with cookie crumbs and a tiny domino eye mask). Never creepy, never a ski mask or balaclava. Only use an animal/monster if the idea clearly calls for a non-human."',
     '}',
   ].join('\n');
 
@@ -787,7 +788,7 @@ export async function onRequest(context) {
   const dailyLimit = Math.max(1, Math.min(20, parseInt(env.AI_GEN_DAILY_LIMIT || '3', 10) || 3));
   const globalDailyCap = Math.max(10, Math.min(5000, parseInt(env.AI_GEN_GLOBAL_DAILY_CAP || '250', 10) || 250));
   const ipHash = await sha256Hex('goofy-ai-v1:' + ip);
-  const cacheKey = await sha256Hex(`v3-human-mascot|${idea.toLowerCase()}|${style}|${tone}`);
+  const cacheKey = await sha256Hex(`v4-clean-mascot|${idea.toLowerCase()}|${style}|${tone}`);
   const cookieCount = await readCookieCount(request, secret);
 
   let db = null;
@@ -904,7 +905,7 @@ export async function onRequest(context) {
     const mascotDesc = cleanText(
       rawSpec.mascotDescription,
       220,
-      `a hilarious, expressive fictional human character representing "${idea}" posing straight at the camera for an official ID mugshot`
+      `a charming, funny 2D cartoon human character representing "${idea}" smiling at the camera for an official novelty ID portrait`
     );
 
     const imagePrompt = [
@@ -912,7 +913,7 @@ export async function onRequest(context) {
       `Theme inspiration: "${idea}".`,
       `Visual style: ${st.artPrompt}`,
       rawSpec.artDirection ? `Thematic accents around the outer perimeter: ${cleanText(rawSpec.artDirection, 240)}` : '',
-      `MASCOT PORTRAIT (CRITICAL): In the EXACT position and size of the blue silhouette box on the left, paint a hilarious, expressive ID-photo style head-and-shoulders mascot portrait of ${mascotDesc}, looking straight at the camera! Fill that exact portrait area with a clean studio photo backdrop, and DO NOT draw any dark rectangular picture frame, drop shadow, or box outline around it (our app overlays the crisp printed border directly on top).`,
+      `MASCOT PORTRAIT (CRITICAL): In the EXACT position and size of the blue silhouette box on the left, paint a charming, lighthearted, clean 2D editorial cartoon illustration (warm expressive comic/vector style, NEVER hyper-realistic photography, NEVER uncanny or scary, NEVER a full-face ski mask or balaclava) head-and-shoulders portrait of ${mascotDesc}, looking at the camera! Fill that exact portrait area with a clean studio sunburst/solid backdrop, and DO NOT draw any dark rectangular picture frame, drop shadow, or box outline around it (our app overlays the crisp printed border directly on top).`,
       'CRITICAL LAYOUT RULES (DO NOT VIOLATE):',
       '- ABSOLUTELY ZERO TEXT, ZERO LETTERS, ZERO NUMBERS, ZERO WORDS, ZERO LOGOS, ZERO STAMPS, ZERO QR CODES anywhere in the image.',
       '- DO NOT draw the light-grey template rectangles or guide lines from the blueprint! Replace the entire right 70%, top, and bottom interior with a seamless, calm, low-contrast thematic background texture so crisp ID text panels can be overlaid cleanly on top.',
