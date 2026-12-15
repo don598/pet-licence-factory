@@ -426,7 +426,8 @@ a:hover{color:#fff}
   100%{transform:translateY(0) scale(1);box-shadow:0 18px 46px rgba(0,0,0,0.6), 0 0 0 1px rgba(244,193,69,0.32)}
 }
 
-.turnstile-slot{margin-top:12px;display:flex;justify-content:center}
+.turnstile-slot{display:flex;justify-content:center}
+.turnstile-slot:empty{display:none}
 
 .booth-status{
   margin-top:10px;
@@ -1122,6 +1123,7 @@ function mountTurnstile(siteKey){
     security.turnstileWidgetId = window.turnstile.render('#turnstileSlot', {
       sitekey: siteKey,
       theme: 'dark',
+      appearance: 'interaction-only',
       callback: function(tok){ security.turnstileToken = tok; },
       'expired-callback': function(){ security.turnstileToken = ''; }
     });
