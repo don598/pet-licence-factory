@@ -17,7 +17,7 @@
 
   var CUSTOM_ART =
     '<div class="custom-duo" aria-hidden="true">' +
-      '<div class="custom-duo-wiz"><video autoplay loop muted playsinline poster="/goofy/images/custom/zoltan-poster.jpg?v=2"><source src="/goofy/images/custom/zoltan-loop.mp4?v=2" type="video/mp4"/></video></div>' +
+      '<div class="custom-duo-wiz" data-zoltan-eyes><video autoplay loop muted playsinline poster="/goofy/images/custom/zoltan-poster.jpg?v=2"><source src="/goofy/images/custom/zoltan-loop.mp4?v=2" type="video/mp4"/></video></div>' +
       '<div class="custom-duo-card"><img src="/goofy/images/custom/sample-grill-dad.jpg" alt="" width="640" height="404"/></div>' +
     '</div>';
 
@@ -29,12 +29,12 @@
       ? (STARS + CUSTOM_ART)
       : ((l.id === 'plc' ? STARS : '') + '<img src="' + esc(l.image) + '" alt="A sample ' + esc(l.name) + '" loading="lazy" width="390" height="246"/>');
     return '<article class="tile" data-line="' + esc(l.id) + '">' +
-      '<div class="stub"><b>' + esc(l.audience) + '</b><span>' + esc(l.maker || '') + '</span></div>' +
+      '<div class="stub"><span>' + esc(l.maker || '') + '</span></div>' +
       '<div class="shot ' + esc(l.id) + '" style="background:' + esc(c.panel || '#EDE4D0') + '">' + shotBody + '</div>' +
       '<div class="tile-body">' +
         '<div class="tile-meta"><span class="chip" style="background:' + esc(c.tint) + ';color:' + esc(c.ink) + '">' + (l.id === 'custom' ? '🔮 Custom Booth' : 'Open now') + '</span>' +
           (l.priceFrom ? '<span class="price">From ' + esc(l.priceFrom) + '</span>' : '') + '</div>' +
-        '<h3>' + esc(l.name) + '</h3><p>' + esc(l.blurb) + '</p>' +
+        '<h3>' + esc(l.name) + '</h3>' +
         '<a class="btn btn-solid go" href="' + esc(l.url) + '" data-track="home_tile_' + esc(l.id) + '">' + esc(l.cta || 'Start') + ARROW + '</a>' +
         alt +
       '</div></article>';
@@ -56,19 +56,19 @@
   function soonTile(l){
     var c = l.color || {};
     return '<article class="tile" data-line="' + esc(l.id) + '">' +
-      '<div class="stub"><b>' + esc(l.audience) + '</b><span class="soon">Coming soon</span></div>' +
+      '<div class="stub"><span class="soon">Coming soon</span></div>' +
       '<div class="tile-body">' +
         '<div class="soon-title"><div class="soon-icon" style="background:' + esc(c.tint) + ';color:' + esc(c.ink) + '">' + (ICONS[l.id] || ICONS.suggest) + '</div>' +
           '<h3><a href="' + esc(l.url) + '" style="text-decoration:none">' + esc(l.name) + '</a></h3></div>' +
-        '<p>' + esc(l.blurb) + '</p>' + notifyForm(l.id, false) +
+        notifyForm(l.id, false) +
       '</div></article>';
   }
   function suggestTile(){
     return '<article class="tile suggest">' +
-      '<div class="stub"><b>Your idea here</b><span>Suggestion box</span></div>' +
+      '<div class="stub"><span>Suggestion box</span></div>' +
       '<div class="tile-body">' +
         '<div class="soon-title"><div class="soon-icon">' + ICONS.suggest + '</div><h3>Suggest a license</h3></div>' +
-        '<p>Know someone who needs official recognition? Tell the Bureau what to license next.</p>' + notifyForm('suggest', true) +
+        notifyForm('suggest', true) +
       '</div></article>';
   }
 
