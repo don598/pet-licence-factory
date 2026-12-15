@@ -26,6 +26,7 @@
 // ---------------------------------------------------------------------------
 
 import { getDb } from '../_shared/db.js';
+import { NB3_LAYOUT_GUIDE_BASE64, NB3_LAYOUT_GUIDE_DATA_URL } from '../_shared/nb3-layout-guide.js';
 
 const BASE_HEADERS = {
   'Content-Type': 'application/json',
@@ -339,6 +340,7 @@ function normalizeGeneratedSpec(raw, { idea, style, tone, genId, backgroundUrl }
     tone,
     idea: cleanText(idea, 80),
     backgroundUrl,
+    hasMascotPortrait: true,
     name: title.endsWith('LICENSE') ? title : (title + ' LICENSE'),
     displayName: cleanText(r.displayName || title, 40, title),
     shortName,
@@ -482,7 +484,13 @@ async function callOpenRouterImage(apiKey, env, promptText) {
         model,
         modalities: ['image', 'text'],
         image_config: { aspect_ratio: '3:2', image_size: '1K' },
-        messages: [{ role: 'user', content: promptText }],
+        messages: [{
+          role: 'user',
+          content: [
+            { type: 'image_url', image_url: { url: NB3_LAYOUT_GUIDE_DATA_URL } },
+            { type: 'text', text: promptText },
+          ],
+        }],
       }),
     });
 
@@ -535,7 +543,8 @@ async function callGeminiTextSpec(apiKey, textModel, idea, style, tone, useOpenR
     '3. Match the humor automatically to the idea (if the idea is a roast like "Bad Driver" or "Certified Bum", make it hilariously cheeky; if it is sweet like "Best Mom", make it warm and funny).',
     '4. Never impersonate a real government ID (no real states, no FBI/CIA/Passport/SSN). Always invent a funny fictional bureau or council.',
     '5. Choose the best "recommendedStyle" from ["dmv", "retro", "royal", "celestial", "neon", "hazard"] that fits the idea best.',
-    '6. Provide an "artDirection" string describing a TEXT-FREE thematic background illustration (no words, no letters, no faces, no boxes) matching the idea and recommendedStyle.',
+    '6. Provide an "artDirection" string describing a TEXT-FREE thematic border illustration around the outer perimeter matching the idea and recommendedStyle.',
+    '7. Provide a "mascotDescription" string describing ONE hilarious, expressive ID-photo style head-and-shoulders mascot character (animal, cartoon persona, or parody figure, never a real celebrity) tailored to the idea, looking straight at the camera for its official license photo.',
     'Return ONLY JSON with these exact keys:',
     '{',
     '  "recommendedStyle": "dmv | retro | royal | celestial | neon | hazard",',
@@ -585,7 +594,8 @@ async function callGeminiTextSpec(apiKey, textModel, idea, style, tone, useOpenR
     '    "title": "THE WIZARD HAS SPOKEN",',
     '    "paragraphs": ["funny para 1", "funny para 2", "funny para 3"]',
     '  },',
-    '  "artDirection": "Specific thematic props/motifs around the edges for a text-free 3:2 card background illustration"',
+    '  "artDirection": "Specific thematic props/motifs around the outer perimeter edges for a text-free 3:2 card background illustration",',
+    '  "mascotDescription": "Hilarious head-and-shoulders ID mugshot mascot character tailored to this idea (e.g. a wide-eyed raccoon wearing sunglasses gripping a broken steering wheel)"',
     '}',
   ].join('\n');
 
@@ -645,7 +655,13 @@ async function callNanoBananaImage(apiKey, env, promptText) {
   for (const model of candidates) {
     const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
     const payload = {
-      contents: [{ role: 'user', parts: [{ text: promptText }] }],
+      contents: [{
+        role: 'user',
+        parts: [
+          { inlineData: { mimeType: 'image/png', data: NB3_LAYOUT_GUIDE_BASE64 } },
+          { text: promptText },
+        ],
+      }],
       generationConfig: {
         responseModalities: ['IMAGE'],
         imageConfig: {
@@ -771,7 +787,7 @@ export async function onRequest(context) {
   const dailyLimit = Math.max(1, Math.min(20, parseInt(env.AI_GEN_DAILY_LIMIT || '3', 10) || 3));
   const globalDailyCap = Math.max(10, Math.min(5000, parseInt(env.AI_GEN_GLOBAL_DAILY_CAP || '250', 10) || 250));
   const ipHash = await sha256Hex('goofy-ai-v1:' + ip);
-  const cacheKey = await sha256Hex(`${idea.toLowerCase()}|${style}|${tone}`);
+  const cacheKey = await sha256Hex(`v2-mascot|${idea.toLowerCase()}|${style}|${tone}`);
   const cookieCount = await readCookieCount(request, secret);
 
   let db = null;
@@ -885,15 +901,22 @@ export async function onRequest(context) {
     const st = STYLE_DIRECTIONS[chosenStyle] || STYLE_DIRECTIONS.celestial;
     const genId = 'ai_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
 
+    const mascotDesc = cleanText(
+      rawSpec.mascotDescription,
+      220,
+      `a hilarious, expressive illustrated mascot character representing "${idea}" posing straight at the camera for an official ID mugshot`
+    );
+
     const imagePrompt = [
-      'Create a flat 2D print-ready horizontal (3:2 landscape) background illustration for a novelty ID card, filling the entire canvas edge-to-edge (no mockup, no table, no drop shadow, no perspective tilt).',
+      'Use the provided 3:2 spatial blueprint ONLY to position the artwork, then replace the entire canvas with rich finished flat 2D print-ready novelty ID card art (edge-to-edge, no mockup, no table, no drop shadow, no tilt).',
       `Theme inspiration: "${idea}".`,
       `Visual style: ${st.artPrompt}`,
       rawSpec.artDirection ? `Thematic accents around the outer perimeter: ${cleanText(rawSpec.artDirection, 240)}` : '',
+      `MASCOT PORTRAIT (CRITICAL): In the EXACT position and size of the blue silhouette box on the left, paint a hilarious, expressive ID-photo style head-and-shoulders mascot portrait of ${mascotDesc}, looking straight at the camera! Fill that exact portrait area with a clean studio photo backdrop, and DO NOT draw any dark rectangular picture frame, drop shadow, or box outline around it (our app overlays the crisp printed border directly on top).`,
       'CRITICAL LAYOUT RULES (DO NOT VIOLATE):',
       '- ABSOLUTELY ZERO TEXT, ZERO LETTERS, ZERO NUMBERS, ZERO WORDS, ZERO LOGOS, ZERO STAMPS, ZERO QR CODES anywhere in the image.',
-      '- ABSOLUTELY ZERO HUMAN FACES, ZERO PORTRAITS, ZERO PHOTO FRAMES, ZERO RECTANGULAR BOXES drawn in the image.',
-      '- Keep visual detail rich around the perimeter/corners while keeping the interior calm, low-contrast, and clean so crisp typography and a photo box can be overlaid cleanly on top.',
+      '- DO NOT draw the light-grey template rectangles or guide lines from the blueprint! Replace the entire right 70%, top, and bottom interior with a seamless, calm, low-contrast thematic background texture so crisp ID text panels can be overlaid cleanly on top.',
+      '- Keep the mascot completely contained inside the exact left portrait zone so nothing spills into the stats area on the right.',
     ].filter(Boolean).join('\n');
 
     const imgResult = useOpenRouter

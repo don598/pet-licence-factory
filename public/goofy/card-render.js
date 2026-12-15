@@ -479,60 +479,97 @@
     fitText(x, tagStr, 740, 15, 11, '700 {size}px "Inter",sans-serif');
     x.fillText(tagStr, 428, 138);
 
-    var isEmblemOnly = variant === 'standard';
+    var hasMascotBg = !!(spec.hasMascotPortrait && spec.backgroundUrl);
+    var isEmblemOnly = variant === 'standard' && !hasMascotBg;
 
     if (!isEmblemOnly) {
-      // Photo Frame (double border) - only shown in With-Photo editions
+      // Photo Frame (double border) - frames either the AI mascot portrait shining
+      // through from the background OR the customer's uploaded custom photo on top.
       var pb = card.PHOTO_BOX;
-      roundRect(x, { x: pb.x - 5, y: pb.y - 5, w: pb.w + 10, h: pb.h + 10, r: (pb.r || 14) + 3 });
-      x.fillStyle = dark ? '#1a152e' : '#ffffff';
-      x.fill();
-      x.strokeStyle = primary;
-      x.lineWidth = 4;
-      x.stroke();
+      var outerBox = { x: pb.x - 5, y: pb.y - 5, w: pb.w + 10, h: pb.h + 10, r: (pb.r || 14) + 3 };
 
-      roundRect(x, pb);
-      x.fillStyle = dark ? '#221c3a' : '#eef3f8';
-      x.fill();
-
-      // Unmistakable portrait placeholder slot before a photo is uploaded
-      if (!hasPhoto) {
+      if (hasMascotBg && !hasPhoto) {
+        // Draw ONLY the outer bezel ring around PHOTO_BOX so the interior stays 100%
+        // transparent and the Nano Banana 3 mascot portrait shines straight through!
         x.save();
-        roundRect(x, pb);
-        x.clip();
-        var pGrad = x.createLinearGradient(pb.x, pb.y, pb.x + pb.w, pb.y + pb.h);
-        pGrad.addColorStop(0, dark ? '#251c48' : '#e8eff7');
-        pGrad.addColorStop(1, dark ? '#130e29' : '#f8fafc');
-        x.fillStyle = pGrad;
-        x.fillRect(pb.x, pb.y, pb.w, pb.h);
-
-        // Subtle dashed inner crop guide
-        x.save();
-        x.setLineDash([7, 6]);
-        roundRect(x, { x: pb.x + 14, y: pb.y + 14, w: pb.w - 28, h: pb.h - 28, r: 10 });
-        x.strokeStyle = dark ? 'rgba(246,210,104,0.34)' : 'rgba(26,35,66,0.20)';
-        x.lineWidth = 2;
+        roundRect(x, outerBox);
+        x.strokeStyle = dark ? '#1a152e' : '#ffffff';
+        x.lineWidth = 10;
         x.stroke();
-        x.restore();
+        roundRect(x, outerBox);
+        x.strokeStyle = primary;
+        x.lineWidth = 4;
+        x.stroke();
 
-        // Clean vector head-and-shoulders silhouette
-        var pcx = pb.x + pb.w / 2, pcy = pb.y + pb.h / 2 - 22;
-        var silColor = dark ? 'rgba(246,210,104,0.26)' : 'rgba(26,35,66,0.18)';
-        x.fillStyle = silColor;
-        x.beginPath();
-        x.arc(pcx, pcy - 22, 34, 0, Math.PI * 2);
+        // In With-Photo mode before a photo is uploaded, show a subtle bottom badge
+        // so the buyer knows their uploaded photo will replace the mascot cleanly.
+        if (variant !== 'standard') {
+          roundRect(x, pb);
+          x.clip();
+          var pillW = pb.w - 28, pillH = 28;
+          var pillX = pb.x + 14, pillY = pb.y + pb.h - pillH - 12;
+          roundRect(x, { x: pillX, y: pillY, w: pillW, h: pillH, r: 999 });
+          x.fillStyle = 'rgba(18, 12, 30, 0.78)';
+          x.fill();
+          x.strokeStyle = 'rgba(255, 228, 145, 0.65)';
+          x.lineWidth = 1.4;
+          x.stroke();
+          x.fillStyle = '#fff6d6';
+          x.textAlign = 'center';
+          x.textBaseline = 'middle';
+          x.font = '700 11px "Inter",sans-serif';
+          x.fillText('UPLOAD PHOTO TO REPLACE', pb.x + pb.w / 2, pillY + pillH / 2 + 0.5);
+        }
+        x.restore();
+      } else {
+        roundRect(x, outerBox);
+        x.fillStyle = dark ? '#1a152e' : '#ffffff';
         x.fill();
-        x.beginPath();
-        x.arc(pcx, pcy + 78, 66, Math.PI * 1.12, Math.PI * 1.88);
-        x.closePath();
+        x.strokeStyle = primary;
+        x.lineWidth = 4;
+        x.stroke();
+
+        roundRect(x, pb);
+        x.fillStyle = dark ? '#221c3a' : '#eef3f8';
         x.fill();
 
-        x.fillStyle = dark ? '#f6d268' : primary;
-        x.textAlign = 'center';
-        x.textBaseline = 'middle';
-        x.font = '800 13px "Inter",sans-serif';
-        x.fillText('YOUR PHOTO HERE', pcx, pb.y + pb.h - 34);
-        x.restore();
+        // Fallback portrait silhouette when no mascot background exists yet
+        if (!hasPhoto) {
+          x.save();
+          roundRect(x, pb);
+          x.clip();
+          var pGrad = x.createLinearGradient(pb.x, pb.y, pb.x + pb.w, pb.y + pb.h);
+          pGrad.addColorStop(0, dark ? '#251c48' : '#e8eff7');
+          pGrad.addColorStop(1, dark ? '#130e29' : '#f8fafc');
+          x.fillStyle = pGrad;
+          x.fillRect(pb.x, pb.y, pb.w, pb.h);
+
+          x.save();
+          x.setLineDash([7, 6]);
+          roundRect(x, { x: pb.x + 14, y: pb.y + 14, w: pb.w - 28, h: pb.h - 28, r: 10 });
+          x.strokeStyle = dark ? 'rgba(246,210,104,0.34)' : 'rgba(26,35,66,0.20)';
+          x.lineWidth = 2;
+          x.stroke();
+          x.restore();
+
+          var pcx = pb.x + pb.w / 2, pcy = pb.y + pb.h / 2 - 22;
+          var silColor = dark ? 'rgba(246,210,104,0.26)' : 'rgba(26,35,66,0.18)';
+          x.fillStyle = silColor;
+          x.beginPath();
+          x.arc(pcx, pcy - 22, 34, 0, Math.PI * 2);
+          x.fill();
+          x.beginPath();
+          x.arc(pcx, pcy + 78, 66, Math.PI * 1.12, Math.PI * 1.88);
+          x.closePath();
+          x.fill();
+
+          x.fillStyle = dark ? '#f6d268' : primary;
+          x.textAlign = 'center';
+          x.textBaseline = 'middle';
+          x.font = '800 13px "Inter",sans-serif';
+          x.fillText('YOUR PHOTO HERE', pcx, pb.y + pb.h - 34);
+          x.restore();
+        }
       }
     }
 
@@ -762,18 +799,21 @@
       drawPhoto(x, await loadImg(o.line.mascotUrl), null, card.PHOTO_BOX);
     }
 
-    // For layered AI cards, always draw Name + Signature even in standard emblem mode
+    // For layered AI cards, always draw Name + Signature even in standard mascot/emblem mode
     // (because every AI custom card is personalized to the recipient!).
     if (custom || isLayered) {
       var fields = card.FIELDS || DEFAULT_CARD.FIELDS;
       var darkName = isLayered && o.line.chrome && (o.line.chrome.darkPanel || o.line.chrome.style === 'royal' || o.line.chrome.style === 'neon');
+      var hasMascotPortrait = !!(isLayered && o.line.hasMascotPortrait && o.line.backgroundUrl);
       Object.keys(fields).forEach(function (k) {
-        var f = resolveField(card, k, variant);
+        // When an AI mascot portrait occupies PHOTO_BOX in standard mode, keep Name at the portrait-layout x coordinate
+        var fieldVariant = (k === 'name' && variant === 'standard' && hasMascotPortrait) ? 'custom-anon' : variant;
+        var f = resolveField(card, k, fieldVariant);
         if (f.variantOnly && f.variantOnly !== variant) return;
         var src = f.source || (k === 'giver' ? 'giver' : 'recipient');
         var txt = src === 'giver' ? (o.giverName || '') : (o.recipientName || 'Their Name');
         if (!txt) return;
-        var lay = fieldLayout(txt, k, o.line, variant);
+        var lay = fieldLayout(txt, k, o.line, fieldVariant);
         if (!lay.text) return;
         x.fillStyle = (k === 'name' && darkName) ? '#f8f4ea' : lay.color;
         x.textAlign = 'left';

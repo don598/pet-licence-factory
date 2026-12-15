@@ -763,6 +763,7 @@
       tone: r.tone || 'playful',
       idea: r.idea || '',
       backgroundUrl: r.backgroundUrl || null,
+      hasMascotPortrait: !!r.hasMascotPortrait,
       name: r.displayName || r.name || ch.title || base.name,
       shortName: r.shortName || base.shortName,
       emoji: r.emoji || ch.emoji || base.emoji,

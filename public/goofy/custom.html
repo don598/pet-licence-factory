@@ -926,7 +926,7 @@ footer.foot{
             <div class="ed-opt">
               <input class="visually-hidden" type="radio" name="edition" id="ed-emblem" value="emblem"/>
               <label for="ed-emblem">
-                <span class="ed-top"><span class="ed-name">No Photo (Emblem)</span><span class="ed-price" id="priceStdLabel">$8.95</span></span>
+                <span class="ed-top"><span class="ed-name">AI Mascot (No Photo)</span><span class="ed-price" id="priceStdLabel">$8.95</span></span>
               </label>
             </div>
           </div>
@@ -1030,8 +1030,8 @@ footer.foot{
 <script src="/goofy/pricing.js?v=20261214a"></script>
 <script src="/goofy/qr-config.js?v=20261214a"></script>
 <script src="/goofy/seal.js?v=20261214a"></script>
-<script src="/goofy/line-specs.js?v=20261215b"></script>
-<script src="/goofy/card-render.js?v=20261215b"></script>
+<script src="/goofy/line-specs.js?v=20261215c"></script>
+<script src="/goofy/card-render.js?v=20261215c"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
 <script src="/affiliate-tracker.js"></script>
 <script src="/pixels.js"></script>
@@ -1583,6 +1583,7 @@ function serializeCustomSpecForOrder(){
     tone: sp.tone || 'playful',
     idea: sp.idea || $('ideaInput').value.trim() || sp.name,
     backgroundUrl: sp.backgroundUrl || null,
+    hasMascotPortrait: !!sp.hasMascotPortrait,
     name: sp.name, displayName: sp.name, shortName: sp.shortName,
     emoji: sp.emoji, authority: sp.authority, authorityUpper: sp.authorityUpper,
     licenceNo: sp.licenceNo, signatory: sp.signatory, signatoryTitle: sp.signatoryTitle,
@@ -1619,7 +1620,7 @@ $('orderForm').addEventListener('submit', async function(e){
 
   if (!rName) { showOrderErr('Tell Zoltan whose name goes on the card.'); $('recipientName').focus(); return; }
   if (variant !== 'standard' && !state.photo) {
-    showOrderErr('Upload a photo first, or switch to No Photo / Emblem ($' + PRICE_STD_USD + ').');
+    showOrderErr('Upload a photo first, or switch to AI Mascot (No Photo) ($' + PRICE_STD_USD + ').');
     $('photoInput').focus();
     return;
   }
