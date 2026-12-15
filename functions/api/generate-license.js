@@ -230,7 +230,7 @@ async function verifyTurnstile(secret, token, ip) {
 // Signed HttpOnly cookie counter to catch mobile IP hopping (format: day.count.sig)
 async function readCookieCount(request, secret) {
   const raw = request.headers.get('Cookie') || '';
-  const m = /(?:^|;\s*)goofy_wiz_c=([0-9]+)\.([0-9]+)\.([a-f0-9]{32})/i.exec(raw);
+  const m = /(?:^|;\s*)goofy_wiz_c2=([0-9]+)\.([0-9]+)\.([a-f0-9]{32})/i.exec(raw);
   if (!m) return 0;
   const day = m[1], cnt = parseInt(m[2], 10) || 0, sig = m[3];
   const today = String(Math.floor(Date.now() / 86400000));
@@ -242,7 +242,7 @@ async function readCookieCount(request, secret) {
 async function makeCountCookie(count, secret) {
   const day = String(Math.floor(Date.now() / 86400000));
   const sig = (await hmacHex(secret, `wc:${day}:${count}`)).slice(0, 32);
-  return `goofy_wiz_c=${day}.${count}.${sig}; Path=/; Max-Age=86400; HttpOnly; SameSite=Lax; Secure`;
+  return `goofy_wiz_c2=${day}.${count}.${sig}; Path=/; Max-Age=86400; HttpOnly; SameSite=Lax; Secure`;
 }
 
 async function ensureGenTables(db) {
