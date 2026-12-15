@@ -54,7 +54,7 @@ a:hover{color:#fff}
 }
 .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 
-/* ── Cheesy Wizardry Swirling Lines, Stars & Crescent Moons Backdrop ── */
+/* Smoky Wizard Backdrop & Floating Interactive Potion Bottles */
 .wizard-sky{
   position:fixed;
   inset:0;
@@ -62,50 +62,197 @@ a:hover{color:#fff}
   z-index:0;
   overflow:hidden;
 }
-.wizard-swirls{
+.smoke-bank{
   position:absolute;
-  inset:-3%;
-  width:106%;
-  height:106%;
-  opacity:0.48;
+  inset:-8%;
+  background:
+    radial-gradient(ellipse 34% 26% at 13% 22%, rgba(139, 92, 246, 0.28), transparent 68%),
+    radial-gradient(ellipse 36% 28% at 88% 20%, rgba(168, 85, 247, 0.26), transparent 68%),
+    radial-gradient(ellipse 38% 34% at 11% 62%, rgba(109, 40, 217, 0.28), transparent 72%),
+    radial-gradient(ellipse 38% 32% at 89% 66%, rgba(147, 51, 234, 0.25), transparent 72%),
+    radial-gradient(ellipse 30% 24% at 18% 86%, rgba(244, 193, 69, 0.14), transparent 70%),
+    radial-gradient(ellipse 30% 24% at 82% 84%, rgba(244, 193, 69, 0.14), transparent 70%);
+  filter:blur(32px);
 }
-.sw-line{fill:none;stroke-linecap:round;vector-effect:non-scaling-stroke}
-.sw-base{stroke:url(#wizGoldSoft);stroke-width:1.6;opacity:0.4}
-.sw-a{stroke:url(#wizGold);stroke-width:2.8;stroke-dasharray:420 150 110 110;opacity:0.86;filter:url(#wizGlow)}
-.sw-b{stroke:url(#wizPurple);stroke-width:2.4;stroke-dasharray:340 160 95 120;opacity:0.78;filter:url(#wizGlow)}
-.sw-c{stroke:url(#wizTeal);stroke-width:1.9;stroke-dasharray:260 170 80 120;opacity:0.65}
-
-.wizard-charms{position:absolute;inset:0}
-.w-charm{
+.smoke-texture{
   position:absolute;
-  left:var(--x);
-  top:var(--y);
-  width:var(--s,18px);
-  height:var(--s,18px);
-  color:var(--c,#ffe491);
-  opacity:0.50;
-  filter:drop-shadow(0 0 7px currentColor);
-  transform:translate(-50%,-50%);
+  inset:-4%;
+  width:108%;
+  height:108%;
+  opacity:0.20;
+  mix-blend-mode:screen;
+}
+
+/* Floating Potion Bottle Flanks (strictly outside the 740px booth) */
+.potion-flank{
+  position:fixed;
+  top:64px;
+  bottom:24px;
+  width:max(0px, calc(50vw - 386px));
+  z-index:3;
+  pointer-events:none;
+}
+.potion-flank.left{left:0}
+.potion-flank.right{right:0}
+
+.potion-btn{
+  position:absolute;
+  left:var(--px);
+  top:var(--py);
+  transform:translate(-50%, -50%) rotate(var(--rot, 0deg));
+  pointer-events:auto;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:4px;
+  padding:4px 8px;
+  border:0;
+  background:none;
+  cursor:grab;
+  color:#fdf6e7;
+  font-family:'Inter',sans-serif;
+  user-select:none;
+  -webkit-user-select:none;
+  touch-action:none;
+  transition:transform .3s cubic-bezier(.22,1,.36,1), opacity .22s ease, filter .28s ease;
+}
+.potion-btn.is-dragging-src{
+  opacity:0.22;
+  filter:saturate(0.4);
+  pointer-events:none;
+}
+.potion-svg-wrap{
+  width:64px;
+  height:76px;
+  display:grid;
+  place-items:center;
+  filter:drop-shadow(0 10px 18px rgba(8, 2, 18, 0.72)) drop-shadow(0 0 18px var(--glow, rgba(168,85,247,0.45)));
+  transition:transform .3s cubic-bezier(.22,1,.36,1), filter .28s ease;
+}
+.potion-svg-wrap svg{
+  width:100%;
+  height:100%;
+  overflow:visible;
+}
+.potion-tag{
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  padding:4px 10px;
+  border-radius:7px;
+  border:1px solid rgba(244, 193, 69, 0.34);
+  background:linear-gradient(180deg, rgba(44, 18, 54, 0.86), rgba(20, 8, 30, 0.90));
+  box-shadow:0 6px 16px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 236, 170, 0.18);
+  font-size:12px;
+  font-weight:700;
+  letter-spacing:0.01em;
+  color:#f7ead6;
+  white-space:nowrap;
+  transition:border-color .22s ease, background .22s ease, color .2s ease, box-shadow .25s ease;
+}
+.potion-tag .p-ico{font-size:13.5px;line-height:1}
+
+.potion-btn:hover,
+.potion-btn:focus-visible{
+  transform:translate(-50%, calc(-50% - 7px)) rotate(0deg) scale(1.08);
+  outline:none;
+  z-index:5;
+}
+.potion-btn:hover .potion-svg-wrap,
+.potion-btn:focus-visible .potion-svg-wrap{
+  transform:rotate(-7deg) scale(1.06);
+  filter:drop-shadow(0 14px 24px rgba(8, 2, 18, 0.8)) drop-shadow(0 0 26px var(--glow, rgba(244,193,69,0.75))) drop-shadow(0 0 10px rgba(255,236,170,0.5));
+}
+.potion-btn:hover .potion-tag,
+.potion-btn:focus-visible .potion-tag{
+  border-color:#ffe491;
+  color:#fff8dc;
+  background:linear-gradient(180deg, rgba(72, 26, 86, 0.94), rgba(32, 12, 46, 0.96));
+  box-shadow:0 8px 20px rgba(0,0,0,0.6), 0 0 18px var(--glow, rgba(244,193,69,0.4));
+}
+
+/* Flying / Dragged Potion Ghost + Glitter FX Canvas */
+.potion-fx-canvas{
+  position:fixed;
+  inset:0;
+  width:100vw;
+  height:100vh;
+  pointer-events:none;
+  z-index:70;
+}
+.potion-ghost{
+  position:fixed;
+  left:0;
+  top:0;
+  width:72px;
+  height:86px;
+  pointer-events:none;
+  z-index:68;
+  will-change:transform, opacity;
+  filter:drop-shadow(0 14px 26px rgba(8, 2, 18, 0.82)) drop-shadow(0 0 28px var(--glow, rgba(244,193,69,0.75)));
+}
+.potion-ghost svg{width:100%;height:100%;overflow:visible}
+
+/* Input Drop-Target & Magical Pour Glow States */
+.prompt-input{
+  transition:border-color .22s ease, box-shadow .28s ease, background .25s ease;
+}
+.prompt-input.drop-ready{
+  border-color:#f4c145;
+  background:rgba(36, 12, 56, 0.92);
+  box-shadow:
+    0 0 0 3px rgba(244, 193, 69, 0.34),
+    0 0 28px rgba(168, 85, 247, 0.45),
+    0 0 14px var(--drop-glow, rgba(244, 193, 69, 0.42)),
+    inset 0 0 18px rgba(192, 132, 252, 0.22);
+  animation:dropPulse 1.15s ease-in-out infinite;
+}
+.prompt-input.drop-hover{
+  border-color:#fff2b2;
+  background:rgba(52, 16, 78, 0.96);
+  box-shadow:
+    0 0 0 5px rgba(255, 228, 145, 0.55),
+    0 0 42px var(--drop-glow, rgba(244, 193, 69, 0.72)),
+    0 0 24px rgba(192, 132, 252, 0.65),
+    inset 0 0 24px rgba(255, 228, 145, 0.28);
+}
+.prompt-input.potion-splash{
+  border-color:#fff5c4;
+  background:rgba(46, 14, 70, 0.95);
+  box-shadow:
+    0 0 0 5px rgba(255, 228, 145, 0.52),
+    0 0 44px var(--drop-glow, rgba(244, 193, 69, 0.78)),
+    0 0 22px rgba(168, 85, 247, 0.62),
+    inset 0 0 24px rgba(255, 228, 145, 0.24);
+}
+body.is-dragging-potion,
+body.is-dragging-potion *{
+  cursor:grabbing !important;
+}
+
+@media (max-width:1120px){
+  .potion-flank{display:none}
 }
 
 @media (prefers-reduced-motion: no-preference){
-  body:not(.motion-paused) .sw-a{animation:wizFlow 22s linear infinite}
-  body:not(.motion-paused) .sw-b{animation:wizFlowRev 28s linear infinite}
-  body:not(.motion-paused) .sw-c{animation:wizFlow 34s linear infinite}
-  body:not(.motion-paused) .w-charm{animation:charmTwinkle var(--d,4.8s) ease-in-out var(--delay,0s) infinite}
-  body:not(.motion-paused) .wiz-orb-glow{animation:orbPulse 3.6s ease-in-out infinite}
-  body:not(.motion-paused) .wiz-card-hand{animation:cardHover 3.4s ease-in-out infinite}
+  body:not(.motion-paused) .smoke-bank{animation:smokeDrift 24s ease-in-out infinite alternate}
+  body:not(.motion-paused) .potion-btn{animation:potionBob var(--fd, 7.2s) ease-in-out var(--fdelay, 0s) infinite}
+  body:not(.motion-paused) .potion-btn:hover{animation-play-state:paused}
   body:not(.motion-paused) .bulb-odd{animation:bulbBlink 2.2s ease-in-out infinite}
   body:not(.motion-paused) .bulb-even{animation:bulbBlink 2.2s ease-in-out 1.1s infinite}
 }
-@keyframes wizFlow{from{stroke-dashoffset:0}to{stroke-dashoffset:-1100}}
-@keyframes wizFlowRev{from{stroke-dashoffset:0}to{stroke-dashoffset:1100}}
-@keyframes charmTwinkle{
-  0%,100%{opacity:0.28;transform:translate(-50%,-50%) scale(0.86) rotate(-6deg)}
-  50%{opacity:0.72;transform:translate(-50%,-50%) scale(1.12) rotate(10deg)}
+@keyframes smokeDrift{
+  0%{transform:translate3d(-1.8%, -1%, 0) scale(1)}
+  100%{transform:translate3d(1.8%, 1.4%, 0) scale(1.04)}
 }
-@keyframes orbPulse{0%,100%{opacity:0.72;transform:scale(0.98)}50%{opacity:1;transform:scale(1.05)}}
-@keyframes cardHover{0%,100%{transform:translateY(0px) rotate(-3deg)}50%{transform:translateY(-6px) rotate(2deg)}}
+@keyframes potionBob{
+  0%,100%{transform:translate(-50%, -50%) rotate(var(--rot, 0deg)) translateY(0px)}
+  50%{transform:translate(-50%, -50%) rotate(var(--rot, 0deg)) translateY(-9px)}
+}
+@keyframes dropPulse{
+  0%,100%{box-shadow:0 0 0 3px rgba(244,193,69,0.32), 0 0 24px rgba(168,85,247,0.42), 0 0 14px var(--drop-glow, rgba(244,193,69,0.38)), inset 0 0 16px rgba(192,132,252,0.18)}
+  50%{box-shadow:0 0 0 5px rgba(255,228,145,0.52), 0 0 38px rgba(168,85,247,0.62), 0 0 24px var(--drop-glow, rgba(244,193,69,0.62)), inset 0 0 22px rgba(255,228,145,0.24)}
+}
 @keyframes bulbBlink{0%,100%{opacity:0.65}50%{opacity:1}}
 
 /* Page Container (Simple, Centered, Single-Column) */
@@ -721,49 +868,23 @@ footer.foot{
 </head>
 <body>
 
-<!-- Cheesy Wizardry Swirling Lines & Twinkling Stars/Moons -->
+<!-- Smoky Wizard Backdrop & Floating Interactive Potion Bottles -->
 <div class="wizard-sky" aria-hidden="true">
-  <svg class="wizard-swirls" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
+  <div class="smoke-bank"></div>
+  <svg class="smoke-texture" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
     <defs>
-      <filter id="wizGlow" x="-20%" y="-20%" width="140%" height="140%">
-        <feGaussianBlur stdDeviation="2.5" result="blur"/>
-        <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+      <filter id="smokeNoise" x="0%" y="0%" width="100%" height="100%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.008 0.014" numOctaves="4" seed="7"/>
+        <feColorMatrix type="matrix" values="0.65 0 0 0 0.14  0 0.35 0 0 0.05  0 0 0.95 0 0.24  0 0 0 0.48 -0.16"/>
       </filter>
-      <linearGradient id="wizGoldSoft" x1="0%" y1="0%" x2="100%" y2="0%">
-        <stop offset="0%" stop-color="#f4c145" stop-opacity="0.06"/>
-        <stop offset="40%" stop-color="#ffe491" stop-opacity="0.5"/>
-        <stop offset="75%" stop-color="#c084fc" stop-opacity="0.45"/>
-        <stop offset="100%" stop-color="#f4c145" stop-opacity="0.06"/>
-      </linearGradient>
-      <linearGradient id="wizGold" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" stop-color="#f4c145" stop-opacity="0.1"/>
-        <stop offset="38%" stop-color="#ffe799" stop-opacity="0.95"/>
-        <stop offset="72%" stop-color="#f59e0b" stop-opacity="0.82"/>
-        <stop offset="100%" stop-color="#f4c145" stop-opacity="0.1"/>
-      </linearGradient>
-      <linearGradient id="wizPurple" x1="100%" y1="0%" x2="0%" y2="100%">
-        <stop offset="0%" stop-color="#a855f7" stop-opacity="0.1"/>
-        <stop offset="42%" stop-color="#d8b4fe" stop-opacity="0.88"/>
-        <stop offset="78%" stop-color="#f472b6" stop-opacity="0.72"/>
-        <stop offset="100%" stop-color="#a855f7" stop-opacity="0.1"/>
-      </linearGradient>
-      <linearGradient id="wizTeal" x1="0%" y1="100%" x2="100%" y2="0%">
-        <stop offset="0%" stop-color="#5eead4" stop-opacity="0.08"/>
-        <stop offset="48%" stop-color="#5eead4" stop-opacity="0.82"/>
-        <stop offset="82%" stop-color="#ffe491" stop-opacity="0.62"/>
-        <stop offset="100%" stop-color="#5eead4" stop-opacity="0.08"/>
-      </linearGradient>
     </defs>
-    <path class="sw-line sw-base" d="M-80,190 C200,20 420,350 740,160 C1040,-15 1230,295 1530,110"/>
-    <path class="sw-line sw-base" d="M-70,540 C240,700 500,290 840,510 C1140,710 1280,360 1530,470"/>
-    <path class="sw-line sw-a" d="M-80,190 C200,20 420,350 740,160 C1040,-15 1230,295 1530,110"/>
-    <path class="sw-line sw-b" d="M-70,540 C240,700 500,290 840,510 C1140,710 1280,360 1530,470"/>
-    <path class="sw-line sw-c" d="M-90,780 C260,590 540,870 890,700 C1190,540 1330,800 1540,660"/>
-    <path class="sw-line sw-b" d="M85,-40 C260,155 -20,380 185,575 C330,710 90,820 190,950"/>
-    <path class="sw-line sw-a" d="M1360,-40 C1180,165 1440,375 1245,580 C1095,730 1350,820 1240,950"/>
+    <rect width="1440" height="900" filter="url(#smokeNoise)"/>
   </svg>
-  <div class="wizard-charms" id="wizardCharms"></div>
 </div>
+
+<div class="potion-flank left" id="potionFlankLeft" aria-label="Floating potion license ideas"></div>
+<div class="potion-flank right" id="potionFlankRight" aria-label="More floating potion license ideas"></div>
+<canvas class="potion-fx-canvas" id="potionFxCanvas" aria-hidden="true"></canvas>
 
 <div class="wrap">
   <header class="topbar">
@@ -1033,7 +1154,7 @@ footer.foot{
 function $(id){ return document.getElementById(id); }
 function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]; }); }
 
-// ── 1. Marquee Bulbs + Cheesy Wizard Stars & Crescent Moons ──
+// 1. Marquee Bulbs + Floating Wizard Potions (Click-to-Pour + Drag-and-Drop + Glitter FX)
 (function initWizardDecor(){
   var bulbs = '';
   for (var i = 0; i < 15; i++) {
@@ -1041,24 +1162,408 @@ function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(
   }
   $('bulbRow').innerHTML = bulbs;
 
-  var star5 = '<svg viewBox="0 0 24 24" fill="currentColor" width="100%" height="100%"><path d="M12 2 L14.9 8.6 L22 9.3 L16.6 14 L18.2 21 L12 17.3 L5.8 21 L7.4 14 L2 9.3 L9.1 8.6 Z"/></svg>';
-  var moon = '<svg viewBox="0 0 24 24" fill="currentColor" width="100%" height="100%"><path d="M15.5 3.5a8.5 8.5 0 1 0 5 15.2A7 7 0 1 1 15.5 3.5Z"/></svg>';
-  var charms = [
-    [6,14,18,'#ffe491',star5,4.2,0.1],[15,29,16,'#d8b4fe',moon,5.8,1.0],[88,16,20,'#ffe491',star5,4.9,0.5],
-    [93,34,17,'#ffe491',moon,6.1,1.6],[8,56,15,'#5eead4',star5,5.0,0.9],[92,62,16,'#d8b4fe',star5,4.5,2.1],
-    [11,82,19,'#ffe491',moon,5.4,1.3],[86,84,18,'#ffe491',star5,4.7,0.4],[25,11,12,'#5eead4',star5,5.3,1.8],
-    [75,12,13,'#d8b4fe',star5,4.4,0.8],[4,38,11,'#ffe491',star5,4.1,2.0],[96,48,12,'#5eead4',star5,5.2,0.7]
-  ];
-  $('wizardCharms').innerHTML = charms.map(function(c){
-    return '<span class="w-charm" style="--x:' + c[0] + '%;--y:' + c[1] + '%;--s:' + c[2] + 'px;--c:' + c[3] + ';--d:' + c[5] + 's;--delay:' + c[6] + 's">' + c[4] + '</span>';
-  }).join('');
-
   var zVid = $('zoltanVideo');
   var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (reduced) {
     document.body.classList.add('motion-paused');
     if (zVid) { try { zVid.pause(); } catch (e) {} }
   }
+
+  // 8 distinct apothecary glass bottle silhouettes with corks, glowing elixirs, bubbles & specular shine
+  function buildPotionSvg(p, uid){
+    var gid = 'pg_' + uid;
+    var cid = 'pc_' + uid;
+    var bodyPath = '';
+    var shinePath = '';
+    var neckY = 24;
+    if (p.shape === 'round') {
+      bodyPath = 'M30,24 L30,36 C16,40 12,56 16,70 C20,82 30,86 40,86 C50,86 60,82 64,70 C68,56 64,40 50,36 L50,24 Z';
+      shinePath = 'M23,49 C19,57 20,68 25,74';
+    } else if (p.shape === 'diamond') {
+      bodyPath = 'M31,22 L31,34 L14,56 L40,87 L66,56 L49,34 L49,22 Z';
+      shinePath = 'M26,48 L21,56 L32,71';
+    } else if (p.shape === 'tall') {
+      bodyPath = 'M32,18 L32,32 C24,35 22,42 22,50 L22,80 C22,84 26,87 40,87 C54,87 58,84 58,80 L58,50 C58,42 56,35 48,32 L48,18 Z';
+      shinePath = 'M28,45 L28,76';
+      neckY = 18;
+    } else if (p.shape === 'teardrop') {
+      bodyPath = 'M32,22 L32,33 C25,44 14,56 17,71 C20,82 29,87 40,87 C51,87 60,82 63,71 C66,56 55,44 48,33 L48,22 Z';
+      shinePath = 'M24,56 C22,64 24,72 29,77';
+    } else if (p.shape === 'square') {
+      bodyPath = 'M31,23 L31,34 L19,40 C17,41 16,44 16,47 L16,79 C16,84 20,87 25,87 L55,87 C60,87 64,84 64,79 L64,47 C64,44 63,41 61,40 L49,34 L49,23 Z';
+      shinePath = 'M22,48 L22,77';
+    } else if (p.shape === 'amphora') {
+      bodyPath = 'M31,22 L31,34 C19,37 15,47 18,58 L26,80 C28,85 33,87 40,87 C47,87 52,85 54,80 L62,58 C65,47 61,37 49,34 L49,22 Z';
+      shinePath = 'M24,49 L29,73';
+    } else if (p.shape === 'conical') {
+      bodyPath = 'M32,20 L32,36 L14,76 C12,82 16,87 23,87 L57,87 C64,87 68,82 66,76 L48,36 L48,20 Z';
+      shinePath = 'M28,53 L21,74';
+      neckY = 20;
+    } else {
+      bodyPath = 'M31,21 L31,32 C22,35 20,45 25,52 C17,58 15,71 21,80 C25,85 32,87 40,87 C48,87 55,85 59,80 C65,71 63,58 55,52 C60,45 58,35 49,32 L49,21 Z';
+      shinePath = 'M24,63 C22,70 24,76 28,80';
+    }
+
+    var liqY = p.fillY || 50;
+    return '<svg viewBox="0 0 80 96" aria-hidden="true">' +
+      '<defs>' +
+        '<clipPath id="' + cid + '"><path d="' + bodyPath + '"/></clipPath>' +
+        '<linearGradient id="' + gid + '" x1="0%" y1="0%" x2="0%" y2="100%">' +
+          '<stop offset="0%" stop-color="' + p.c1 + '"/>' +
+          '<stop offset="55%" stop-color="' + p.c2 + '"/>' +
+          '<stop offset="100%" stop-color="' + p.c3 + '"/>' +
+        '</linearGradient>' +
+        '<radialGradient id="' + gid + 'h" cx="35%" cy="30%" r="65%">' +
+          '<stop offset="0%" stop-color="#ffffff" stop-opacity="0.30"/>' +
+          '<stop offset="60%" stop-color="#ffffff" stop-opacity="0.06"/>' +
+          '<stop offset="100%" stop-color="#0a0214" stop-opacity="0.28"/>' +
+        '</radialGradient>' +
+      '</defs>' +
+      '<path d="M33,' + (neckY - 11) + ' L47,' + (neckY - 11) + ' L45,' + (neckY + 2) + ' L35,' + (neckY + 2) + ' Z" fill="#b77b43" stroke="#6c3f18" stroke-width="1.3"/>' +
+      '<path d="M34,' + (neckY - 10) + ' L46,' + (neckY - 10) + '" stroke="#e3b178" stroke-width="1.5" stroke-linecap="round"/>' +
+      '<path d="' + bodyPath + '" fill="rgba(22, 10, 38, 0.56)"/>' +
+      '<g clip-path="url(#' + cid + ')">' +
+        '<path d="M4,' + liqY + ' Q22,' + (liqY - 4) + ' 40,' + liqY + ' T76,' + liqY + ' L76,94 L4,94 Z" fill="url(#' + gid + ')" opacity="0.92"/>' +
+        '<ellipse cx="40" cy="' + liqY + '" rx="26" ry="3.2" fill="' + p.c1 + '" opacity="0.72"/>' +
+        '<circle cx="33" cy="' + (liqY + 18) + '" r="2.6" fill="#fff" opacity="0.58"/>' +
+        '<circle cx="47" cy="' + (liqY + 11) + '" r="1.9" fill="#fff" opacity="0.65"/>' +
+        '<circle cx="41" cy="' + (liqY + 25) + '" r="2.1" fill="#fff" opacity="0.45"/>' +
+        '<circle cx="51" cy="' + (liqY + 22) + '" r="1.4" fill="#fff" opacity="0.5"/>' +
+      '</g>' +
+      '<path d="' + bodyPath + '" fill="url(#' + gid + 'h)" stroke="rgba(255, 240, 200, 0.52)" stroke-width="1.8" stroke-linejoin="round"/>' +
+      '<rect x="28" y="' + (neckY - 2) + '" width="24" height="4.5" rx="2.2" fill="rgba(255, 242, 214, 0.28)" stroke="rgba(255, 232, 178, 0.65)" stroke-width="1.2"/>' +
+      '<path d="M30,' + (neckY + 7) + ' Q40,' + (neckY + 10) + ' 50,' + (neckY + 7) + '" fill="none" stroke="#f4c145" stroke-width="2" stroke-linecap="round"/>' +
+      '<path d="' + shinePath + '" fill="none" stroke="rgba(255, 255, 255, 0.55)" stroke-width="2.4" stroke-linecap="round"/>' +
+    '</svg>';
+  }
+
+  var leftPotions = [
+    { shape: 'round',    ico: '🚗', label: 'Bad Driver',    idea: 'Certified Bad Driver',      x: 54, y: 15, rot: -6, fd: 7.4, delay: 0,    c1: '#ff926b', c2: '#ef4444', c3: '#7f1d1d', glow: 'rgba(239, 68, 68, 0.62)',  fillY: 50 },
+    { shape: 'conical',  ico: '🔥', label: 'Grill Dad',     idea: "World's Best Grill Dad",    x: 34, y: 38, rot:  5, fd: 8.2, delay: -2.1, c1: '#fde047', c2: '#f97316', c3: '#9a3412', glow: 'rgba(249, 115, 22, 0.62)', fillY: 48 },
+    { shape: 'teardrop', ico: '😴', label: 'Nap Champion',  idea: 'Professional Nap Champion', x: 58, y: 62, rot: -4, fd: 7.8, delay: -4.2, c1: '#93c5fd', c2: '#6366f1', c3: '#312e81', glow: 'rgba(99, 102, 241, 0.62)', fillY: 52 },
+    { shape: 'square',   ico: '☕', label: 'Coffee Addict', idea: 'Certified Coffee Addict',   x: 38, y: 85, rot:  4, fd: 8.8, delay: -1.4, c1: '#fcd34d', c2: '#b45309', c3: '#451a03', glow: 'rgba(245, 158, 11, 0.60)', fillY: 50 }
+  ];
+  var rightPotions = [
+    { shape: 'diamond',  ico: '🎭', label: 'Drama Queen',   idea: 'Official Drama Queen',      x: 46, y: 16, rot:  6, fd: 8.0, delay: -1.2, c1: '#f9a8d4', c2: '#ec4899', c3: '#831843', glow: 'rgba(236, 72, 153, 0.62)', fillY: 49 },
+    { shape: 'double',   ico: '🛋️', label: 'Couch Potato',  idea: 'Certified Couch Potato',    x: 64, y: 39, rot: -5, fd: 7.2, delay: -3.4, c1: '#6ee7b7', c2: '#10b981', c3: '#064e3b', glow: 'rgba(16, 185, 129, 0.60)', fillY: 51 },
+    { shape: 'tall',     ico: '🎮', label: 'Rage Quitter',  idea: 'Certified Rage Quitter',    x: 42, y: 63, rot:  5, fd: 8.6, delay: -0.8, c1: '#67e8f9', c2: '#06b6d4', c3: '#164e63', glow: 'rgba(6, 182, 212, 0.62)',  fillY: 47 },
+    { shape: 'amphora',  ico: '🍕', label: 'Snack Thief',   idea: 'Licensed Snack Thief',      x: 58, y: 85, rot: -5, fd: 7.9, delay: -2.8, c1: '#d8b4fe', c2: '#a855f7', c3: '#4c1d95', glow: 'rgba(168, 85, 247, 0.65)', fillY: 50 }
+  ];
+  var ALL_POTIONS = leftPotions.concat(rightPotions);
+
+  function renderPotions(containerId, items, offset){
+    var el = $(containerId);
+    if (!el) return;
+    el.innerHTML = items.map(function(p, i){
+      var pid = offset + i;
+      return '<button type="button" class="potion-btn" data-pidx="' + pid + '" data-idea="' + esc(p.idea) + '" title="Click or drag into the slot: ' + esc(p.idea) + '" style="--px:' + p.x + '%;--py:' + p.y + '%;--rot:' + p.rot + 'deg;--fd:' + p.fd + 's;--fdelay:' + p.delay + 's;--glow:' + p.glow + '">' +
+        '<span class="potion-svg-wrap">' + buildPotionSvg(p, 'b' + pid) + '</span>' +
+        '<span class="potion-tag"><span class="p-ico" aria-hidden="true">' + p.ico + '</span><span>' + esc(p.label) + '</span></span>' +
+      '</button>';
+    }).join('');
+  }
+  renderPotions('potionFlankLeft', leftPotions, 0);
+  renderPotions('potionFlankRight', rightPotions, leftPotions.length);
+
+  // Lightweight 60fps Magical Glitter Particle Engine (0% idle CPU when empty)
+  var fxCanvas = $('potionFxCanvas');
+  var fxCtx = fxCanvas ? fxCanvas.getContext('2d') : null;
+  var particles = [];
+  var fxRaf = 0;
+
+  function sizeFxCanvas(){
+    if (!fxCanvas || !fxCtx) return;
+    var dpr = Math.min(2, window.devicePixelRatio || 1);
+    fxCanvas.width = Math.round(window.innerWidth * dpr);
+    fxCanvas.height = Math.round(window.innerHeight * dpr);
+    fxCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  sizeFxCanvas();
+  window.addEventListener('resize', sizeFxCanvas);
+
+  function drawSparkleStar(ctx, x, y, r, rot){
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(rot);
+    ctx.beginPath();
+    for (var i = 0; i < 8; i++) {
+      var rad = (i % 2 === 0) ? r : r * 0.30;
+      var a = i * Math.PI / 4;
+      if (i === 0) ctx.moveTo(Math.cos(a) * rad, Math.sin(a) * rad);
+      else ctx.lineTo(Math.cos(a) * rad, Math.sin(a) * rad);
+    }
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function tickFx(){
+    if (!fxCtx || !particles.length) {
+      fxRaf = 0;
+      if (fxCtx) fxCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+      return;
+    }
+    fxCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+    fxCtx.save();
+    fxCtx.globalCompositeOperation = 'lighter';
+    for (var i = particles.length - 1; i >= 0; i--) {
+      var pt = particles[i];
+      pt.age += 1;
+      if (pt.age >= pt.life) { particles.splice(i, 1); continue; }
+      pt.vx *= pt.drag;
+      pt.vy = pt.vy * pt.drag + pt.grav;
+      pt.x += pt.vx;
+      pt.y += pt.vy;
+      pt.rot += pt.vrot;
+      var t = pt.age / pt.life;
+      var alpha = (t < 0.15 ? t / 0.15 : Math.pow(1 - t, 1.35)) * pt.alpha;
+      var twinkle = 0.72 + 0.28 * Math.sin(pt.age * 0.45 + pt.phase);
+      fxCtx.globalAlpha = Math.max(0, Math.min(1, alpha * twinkle));
+      fxCtx.fillStyle = pt.color;
+      if (pt.star) {
+        drawSparkleStar(fxCtx, pt.x, pt.y, pt.size * (1 - t * 0.35), pt.rot);
+      } else {
+        fxCtx.beginPath();
+        fxCtx.arc(pt.x, pt.y, pt.size * (1 - t * 0.4), 0, Math.PI * 2);
+        fxCtx.fill();
+      }
+    }
+    fxCtx.restore();
+    fxRaf = requestAnimationFrame(tickFx);
+  }
+
+  function spawnGlitter(x, y, palette, count, spread, speed){
+    if (!fxCtx || reduced) return;
+    for (var i = 0; i < count; i++) {
+      var ang = Math.random() * Math.PI * 2;
+      var spd = (0.35 + Math.random() * 0.85) * (speed || 3.4);
+      particles.push({
+        x: x + (Math.random() - 0.5) * (spread || 12),
+        y: y + (Math.random() - 0.5) * (spread || 12),
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd - 0.8,
+        grav: 0.04 + Math.random() * 0.04,
+        drag: 0.955,
+        size: 2.2 + Math.random() * 5.2,
+        rot: Math.random() * Math.PI,
+        vrot: (Math.random() - 0.5) * 0.16,
+        alpha: 0.82 + Math.random() * 0.18,
+        phase: Math.random() * 6.28,
+        life: 24 + Math.floor(Math.random() * 28),
+        age: 0,
+        star: Math.random() < 0.58,
+        color: palette[Math.floor(Math.random() * palette.length)]
+      });
+    }
+    if (!fxRaf) fxRaf = requestAnimationFrame(tickFx);
+  }
+
+  function paletteFor(p){
+    return [p.c1, p.c2, '#ffe491', '#d8b4fe', '#67e8f9', '#ffffff'];
+  }
+
+  function getInputDropRect(){
+    var inp = $('ideaInput');
+    return inp ? inp.getBoundingClientRect() : null;
+  }
+
+  function isOverDropZone(x, y){
+    var r = getInputDropRect();
+    if (!r) return false;
+    var pad = 42;
+    return x >= r.left - pad && x <= r.right + pad && y >= r.top - pad && y <= r.bottom + pad;
+  }
+
+  function createGhost(p, uid){
+    var g = document.createElement('div');
+    g.className = 'potion-ghost';
+    g.style.setProperty('--glow', p.glow);
+    g.innerHTML = buildPotionSvg(p, uid);
+    document.body.appendChild(g);
+    return g;
+  }
+
+  function applyPotionToInput(p){
+    var inp = $('ideaInput');
+    if (!inp) return;
+    inp.value = p.idea;
+    inp.style.setProperty('--drop-glow', p.glow);
+    inp.classList.remove('drop-ready', 'drop-hover', 'potion-splash');
+    void inp.offsetWidth;
+    inp.classList.add('potion-splash');
+    inp.focus();
+
+    // Magical glitter & color burst right along the input box
+    var r = inp.getBoundingClientRect();
+    var pal = paletteFor(p);
+    var cx = r.left + r.width * 0.5;
+    var cy = r.top + r.height * 0.5;
+    spawnGlitter(cx, cy, pal, 28, 36, 4.6);
+    spawnGlitter(r.left + r.width * 0.22, cy, pal, 14, 24, 3.8);
+    spawnGlitter(r.left + r.width * 0.78, cy, pal, 14, 24, 3.8);
+
+    setTimeout(function(){ inp.classList.remove('potion-splash'); }, 850);
+  }
+
+  var ghostSeq = 0;
+  function launchPotionIntoInput(btn, p){
+    if (reduced) { applyPotionToInput(p); return; }
+    var svgWrap = btn.querySelector('.potion-svg-wrap') || btn;
+    var sr = svgWrap.getBoundingClientRect();
+    var dr = getInputDropRect();
+    if (!dr) { applyPotionToInput(p); return; }
+
+    var sx = sr.left + sr.width / 2;
+    var sy = sr.top + sr.height / 2;
+    var ex = dr.left + Math.min(dr.width * 0.5, 220);
+    var ey = dr.top + dr.height / 2;
+    var ctrlX = (sx + ex) / 2;
+    var ctrlY = Math.min(sy, ey) - 115;
+
+    var inp = $('ideaInput');
+    inp.style.setProperty('--drop-glow', p.glow);
+    inp.classList.add('drop-ready');
+
+    btn.classList.add('is-dragging-src');
+    var ghost = createGhost(p, 'fly_' + (++ghostSeq));
+    var pal = paletteFor(p);
+    var startTs = performance.now();
+    var dur = 500;
+    var pourDir = sx < ex ? 52 : -52;
+
+    function step(now){
+      var raw = Math.min(1, (now - startTs) / dur);
+      var t = raw < 0.5 ? 2 * raw * raw : 1 - Math.pow(-2 * raw + 2, 2) / 2;
+      var omt = 1 - t;
+      var x = omt * omt * sx + 2 * omt * t * ctrlX + t * t * ex;
+      var y = omt * omt * sy + 2 * omt * t * ctrlY + t * t * ey;
+      var rot = pourDir * Math.pow(t, 1.3);
+      var sc = raw < 0.78 ? (1 + 0.14 * Math.sin(raw * Math.PI)) : (1.06 * (1 - (raw - 0.78) / 0.22 * 0.62));
+      var op = raw < 0.82 ? 1 : (1 - (raw - 0.82) / 0.18);
+
+      ghost.style.transform = 'translate3d(' + (x - 36) + 'px,' + (y - 43) + 'px,0) rotate(' + rot.toFixed(1) + 'deg) scale(' + sc.toFixed(3) + ')';
+      ghost.style.opacity = op.toFixed(3);
+      if (Math.random() < 0.85) spawnGlitter(x, y, pal, 2, 10, 1.8);
+
+      if (raw < 1) {
+        requestAnimationFrame(step);
+      } else {
+        ghost.remove();
+        btn.classList.remove('is-dragging-src');
+        applyPotionToInput(p);
+      }
+    }
+    requestAnimationFrame(step);
+  }
+
+  // Click-and-Drag + Click-to-Pour wiring for every floating potion
+  var suppressNextClick = false;
+  document.querySelectorAll('.potion-btn').forEach(function(btn){
+    var p = ALL_POTIONS[parseInt(btn.getAttribute('data-pidx'), 10)];
+    if (!p) return;
+
+    btn.addEventListener('click', function(){
+      if (suppressNextClick) { suppressNextClick = false; return; }
+      launchPotionIntoInput(btn, p);
+    });
+
+    btn.addEventListener('pointerdown', function(e){
+      if (e.button !== 0 && e.pointerType === 'mouse') return;
+      e.preventDefault();
+      var startX = e.clientX, startY = e.clientY;
+      var lastX = startX;
+      var dragged = false;
+      var ghost = null;
+      var pal = paletteFor(p);
+      var inp = $('ideaInput');
+      var over = false;
+
+      // Immediately glow the input box when a potion is grabbed!
+      inp.style.setProperty('--drop-glow', p.glow);
+      inp.classList.add('drop-ready');
+
+      function onMove(ev){
+        var dx = ev.clientX - startX;
+        var dy = ev.clientY - startY;
+        if (!dragged && Math.hypot(dx, dy) > 6) {
+          dragged = true;
+          btn.classList.add('is-dragging-src');
+          document.body.classList.add('is-dragging-potion');
+          ghost = createGhost(p, 'drag_' + (++ghostSeq));
+          spawnGlitter(ev.clientX, ev.clientY, pal, 8, 16, 2.2);
+        }
+        if (!dragged || !ghost) return;
+
+        var vx = ev.clientX - lastX;
+        lastX = ev.clientX;
+        over = isOverDropZone(ev.clientX, ev.clientY);
+        inp.classList.toggle('drop-hover', over);
+
+        var tilt = over ? (ev.clientX < window.innerWidth / 2 ? 42 : -42) : Math.max(-28, Math.min(28, vx * 1.4));
+        var sc = over ? 1.16 : 1.06;
+        ghost.style.transform = 'translate3d(' + (ev.clientX - 36) + 'px,' + (ev.clientY - 43) + 'px,0) rotate(' + tilt.toFixed(1) + 'deg) scale(' + sc + ')';
+        if (Math.random() < 0.72) spawnGlitter(ev.clientX, ev.clientY, pal, over ? 3 : 1, 14, over ? 2.4 : 1.4);
+      }
+
+      function cleanup(){
+        window.removeEventListener('pointermove', onMove);
+        window.removeEventListener('pointerup', onUp);
+        window.removeEventListener('pointercancel', onCancel);
+        document.body.classList.remove('is-dragging-potion');
+        inp.classList.remove('drop-ready', 'drop-hover');
+      }
+
+      function onCancel(){
+        cleanup();
+        if (ghost) ghost.remove();
+        btn.classList.remove('is-dragging-src');
+      }
+
+      function onUp(ev){
+        cleanup();
+        if (!dragged) {
+          // Clean click/tap -> launch curved flight animation into input!
+          suppressNextClick = true;
+          setTimeout(function(){ suppressNextClick = false; }, 120);
+          launchPotionIntoInput(btn, p);
+          return;
+        }
+        suppressNextClick = true;
+        setTimeout(function(){ suppressNextClick = false; }, 120);
+
+        if (over && ghost) {
+          // Dropped right into the glowing input -> absorb & glitter burst!
+          var dr = getInputDropRect();
+          var ex = dr ? (dr.left + dr.width * 0.5) : ev.clientX;
+          var ey = dr ? (dr.top + dr.height * 0.5) : ev.clientY;
+          ghost.style.transition = 'transform .22s ease-in, opacity .22s ease-in';
+          ghost.style.transform = 'translate3d(' + (ex - 36) + 'px,' + (ey - 43) + 'px,0) rotate(56deg) scale(0.35)';
+          ghost.style.opacity = '0';
+          applyPotionToInput(p);
+          setTimeout(function(){
+            if (ghost) ghost.remove();
+            btn.classList.remove('is-dragging-src');
+          }, 230);
+        } else if (ghost) {
+          // Released outside -> glide back to its floating spot
+          var sr = (btn.querySelector('.potion-svg-wrap') || btn).getBoundingClientRect();
+          ghost.style.transition = 'transform .32s cubic-bezier(.22,1,.36,1), opacity .28s ease';
+          ghost.style.transform = 'translate3d(' + (sr.left + sr.width / 2 - 36) + 'px,' + (sr.top + sr.height / 2 - 43) + 'px,0) rotate(' + p.rot + 'deg) scale(0.92)';
+          ghost.style.opacity = '0';
+          setTimeout(function(){
+            if (ghost) ghost.remove();
+            btn.classList.remove('is-dragging-src');
+          }, 320);
+        } else {
+          btn.classList.remove('is-dragging-src');
+        }
+      }
+
+      window.addEventListener('pointermove', onMove);
+      window.addEventListener('pointerup', onUp);
+      window.addEventListener('pointercancel', onCancel);
+    });
+  });
 })();
 
 // ── 2. Anti-Bot Security Config (Signed Challenge + PoW + Optional Turnstile) ──
