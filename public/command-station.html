@@ -3944,9 +3944,19 @@ function goatCertificateUrl(o) {
     .join('&');
   return base + (qs ? '?' + qs : '');
 }
+function orderCardSpec(o) {
+  const lid = lineOf(o);
+  if (lid === 'custom' && o && o.custom_spec && window.GOOFY_LINE_SPECS && window.GOOFY_LINE_SPECS.fromCustomSpec) {
+    return window.GOOFY_LINE_SPECS.fromCustomSpec(o.custom_spec);
+  }
+  return lid;
+}
 function goatBookletUrl(o) {
   const lid = lineOf(o);
-  return '/goofy/booklet?line=' + encodeURIComponent(lid) + (o && o.src ? '&src=' + encodeURIComponent(o.src) : '');
+  let url = '/goofy/booklet?line=' + encodeURIComponent(lid);
+  if (o && o.src) url += '&src=' + encodeURIComponent(o.src);
+  if (lid === 'custom' && o && o.order_id) url += '&o=' + encodeURIComponent(o.order_id);
+  return url;
 }
 
 // ── Line switcher (sidebar) ──
@@ -4994,7 +5004,7 @@ async function paneDrawGoat(o, full) {
   const id = o.id;
   try {
     const canvas = await window.GoofyCard.render({
-      line: lineOf(full), variant: full.variant, recipientName: goatRecipient(full), giverName: full.giver_name,
+      line: orderCardSpec(full), variant: full.variant, recipientName: goatRecipient(full), giverName: full.giver_name,
       photo: effectivePhoto(full), crop: full.photo_crop, orderId: full.order_id,
     });
     if (String(selectedOrderId) !== String(id)) return;   // moved on
@@ -5902,7 +5912,7 @@ async function renderGoatCardPreview(o) {
   const orderId = o.order_id;
   try {
     const canvas = await window.GoofyCard.render({
-      line:          lineOf(o),
+      line:          orderCardSpec(o),
       variant:       o.variant,
       recipientName: goatRecipient(o),
       giverName:     o.giver_name,
@@ -7011,7 +7021,10 @@ function renderNeutralEnvelopeLabel(o) {
 // Address: Stripe's shipping address when captured, else the builder's.
 function goatNominatedLine(o) {
   const lid = lineOf(o);
-  const envSpec = (window.GOOFY_LINE_SPECS && window.GOOFY_LINE_SPECS.get(lid).envelope) || {};
+  const spec = (lid === 'custom' && o && o.custom_spec && window.GOOFY_LINE_SPECS && window.GOOFY_LINE_SPECS.fromCustomSpec)
+    ? window.GOOFY_LINE_SPECS.fromCustomSpec(o.custom_spec)
+    : (window.GOOFY_LINE_SPECS && window.GOOFY_LINE_SPECS.get(lid));
+  const envSpec = (spec && spec.envelope) || {};
   if (isTruthyFlag(o.self_nominate)) return envSpec.selfNote || 'Self-nominated. Bold move.';
   if (o.variant === 'custom-giver' && o.giver_name) return 'Nominated by ' + o.giver_name;
   if (o.variant === 'custom-anon') return envSpec.anonNote || 'Nominated by a secret admirer';
@@ -7022,7 +7035,10 @@ const GOAT_ENV_RETURN_ADDRESS = false;
 
 function renderGoatEnvelopeLabel(o, idx) {
   const lid = lineOf(o);
-  const envSpec = (window.GOOFY_LINE_SPECS && window.GOOFY_LINE_SPECS.get(lid).envelope) || {};
+  const spec = (lid === 'custom' && o && o.custom_spec && window.GOOFY_LINE_SPECS && window.GOOFY_LINE_SPECS.fromCustomSpec)
+    ? window.GOOFY_LINE_SPECS.fromCustomSpec(o.custom_spec)
+    : (window.GOOFY_LINE_SPECS && window.GOOFY_LINE_SPECS.get(lid));
+  const envSpec = (spec && spec.envelope) || {};
   const hasShip = !!o.ship_addr_line1;
   const line1 = hasShip ? o.ship_addr_line1 : (o.addr_line1 || '');
   const line2 = hasShip ? (o.ship_addr_line2 || '') : '';
@@ -7030,7 +7046,11 @@ function renderGoatEnvelopeLabel(o, idx) {
     ? [o.ship_city, o.ship_state].filter(Boolean).join(', ') + (o.ship_zip ? ' ' + o.ship_zip : '')
     : (o.addr_line2 || '');
   const country = (hasShip && o.ship_country && o.ship_country !== 'US') ? o.ship_country : '';
-  const seal = window.GOOFY_SEAL ? window.GOOFY_SEAL.svg('envSeal' + (idx || 0), null, lid) : '';
+  const seal = window.GOOFY_SEAL
+    ? (lid === 'custom' && spec && (spec.sealTop || spec.sealBottom)
+        ? window.GOOFY_SEAL.custom(spec.sealTop, spec.sealBottom, 'envSeal' + (idx || 0))
+        : window.GOOFY_SEAL.svg('envSeal' + (idx || 0), null, lid))
+    : '';
   const senderCity = GOAT_ENV_RETURN_ADDRESS
     ? [SENDER_ADDRESS.city, SENDER_ADDRESS.state].filter(Boolean).join(', ') + (SENDER_ADDRESS.zip ? ' ' + SENDER_ADDRESS.zip : '')
     : '';
@@ -7437,7 +7457,7 @@ async function buildCardSheet(orders, onCard) {
     const card = isPetOrder(o)
       ? petCardArt.get(String(o.id))
       : await window.GoofyCard.render({
-          line: lineOf(o), variant: o.variant, recipientName: goatRecipient(o), giverName: o.giver_name,
+          line: orderCardSpec(o), variant: o.variant, recipientName: goatRecipient(o), giverName: o.giver_name,
           photo: effectivePhoto(o), crop: o.photo_crop, orderId: o.order_id,
         });
     const w = S.cardWmm * px, h = w * card.height / card.width;

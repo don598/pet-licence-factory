@@ -328,6 +328,22 @@ const GOOFY_EMAIL_LINES = {
     anotherCta: '🪪 Report another Bum →',
     chambers: 'left the waiting room',
   },
+  custom: {
+    id: 'custom',
+    slug: '/custom',
+    emoji: '🔮',
+    name: 'Custom Wizard License',
+    kitName: 'Custom License kit',
+    authority: "The Great Zoltan's License Booth",
+    authorityUpper: "THE GREAT ZOLTAN'S LICENSE BOOTH",
+    bodyShort: 'The Great Zoltan',
+    filingLabel: 'BOOTH FILING NUMBER',
+    sealPath: '/goofy/images/seal-email.png',
+    sealAlt: 'Zoltan Licensing Booth seal',
+    anotherQ: 'Need another shady license?',
+    anotherCta: '🔮 Visit the Wizard Booth →',
+    chambers: 'left the back alley',
+  },
 };
 function goofyLineEmail(line) {
   const k = String(line || 'goat').trim().toLowerCase();

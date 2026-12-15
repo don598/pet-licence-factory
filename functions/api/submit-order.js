@@ -79,6 +79,7 @@ export async function onRequest(context) {
     await db.query(`ALTER TABLE pet_orders ADD COLUMN IF NOT EXISTS batch_id TEXT`);
     await db.query(`ALTER TABLE pet_orders ADD COLUMN IF NOT EXISTS self_nominate BOOLEAN DEFAULT FALSE`);
     await db.query(`ALTER TABLE pet_orders ADD COLUMN IF NOT EXISTS photo_crop TEXT`);
+    await db.query(`ALTER TABLE pet_orders ADD COLUMN IF NOT EXISTS custom_spec TEXT`);
   } catch (ddlErr) {
     console.warn('submit-order: brand-column DDL failed (non-fatal):', ddlErr);
   }
@@ -150,8 +151,28 @@ export async function onRequest(context) {
     }
 
     // Server-side per-kit fee (never trust the client total).
-    const kitFee = '$' + ((isCustom ? GOOFY_PRICES.custom : GOOFY_PRICES.standard) / 100).toFixed(2);
+    const isAiCustom = brand === 'custom';
+    const unitCents = isAiCustom
+      ? (isCustom ? GOOFY_PRICES.aiCustom : GOOFY_PRICES.aiStandard)
+      : (isCustom ? GOOFY_PRICES.custom : GOOFY_PRICES.standard);
+    const kitFee = '$' + (unitCents / 100).toFixed(2);
     const selfNom = body.selfNominate === true;
+
+    // Persist AI-generated custom spec JSON on `custom` orders so Command Station,
+    // printable booklets/certificates/envelopes, and QR scans reproduce it exactly.
+    let customSpecJson = null;
+    if (isAiCustom && body.customSpec && typeof body.customSpec === 'object') {
+      try {
+        const rawJson = JSON.stringify(body.customSpec);
+        if (rawJson.length > 900 * 1024) {
+          return json(400, { error: 'Custom license spec is too large.' });
+        }
+        customSpecJson = rawJson;
+      } catch {
+        return json(400, { error: 'Invalid custom license specification.' });
+      }
+    }
+
     const stamp = () => 'GOOFY-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6).toUpperCase();
 
     try {
@@ -168,12 +189,12 @@ export async function onRequest(context) {
             order_id, status, brand, src, variant, recipient_name, giver_name, batch_id, self_nominate,
             pet_first_name, pet_last_name, dl_number, dob, exp_date, iss_date,
             addr_line1, addr_line2, sex, height, weight, eyes, lic_class, restrict, signature,
-            photo_url, pack_count, total, chip_size, add_on, pet_species, photo_crop
+            photo_url, pack_count, total, chip_size, add_on, pet_species, photo_crop, custom_spec
           ) VALUES (
             $1, $2, $3, $4, $5, $6, $7, $8, $9,
             $10, $11, $12, $13, $14, $15,
             $16, $17, $18, $19, $20, $21, $22, $23, $24,
-            $25, $26, $27, $28, $29, $30, $31
+            $25, $26, $27, $28, $29, $30, $31, $32
           )`,
           [
             orderIds[i],
@@ -202,6 +223,7 @@ export async function onRequest(context) {
             null,
             brand,
             r.crop,
+            customSpecJson,
           ]
         );
       }

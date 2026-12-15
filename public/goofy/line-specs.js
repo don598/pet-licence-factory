@@ -554,8 +554,254 @@
         stdNote: 'Reported by a concerned friend',
         warningHtml: 'DO NOT LEND MONEY<br>HANDLE WITH ZERO MOTION'
       }
+    },
+
+    custom: {
+      id: 'custom',
+      slug: '/custom',
+      mode: 'layered',
+      name: 'Custom Wizard License',
+      shortName: 'Custom',
+      title: "The Great Zoltan's License Booth: Conjure Any Custom License",
+      description: 'Psst. Need a license for literally anything? Whisper your idea to our sketchy coin-op wizard and we print and mail a real card.',
+      emoji: '🔮',
+      authority: "Zoltan's Back-Alley Licensing Bureau",
+      authorityFull: "The Great Zoltan's Back-Alley Licensing Bureau",
+      authorityShort: 'THE WIZARD',
+      authorityUpper: "ZOLTAN'S BACK-ALLEY LICENSING BUREAU",
+      licenceNo: 'WIZ-777-VIP',
+      signatory: 'The Great Zoltan',
+      signatoryTitle: 'Back-Alley Licensing Wizard',
+      sealTop: 'CERTIFIED BY ZOLTAN',
+      sealBottom: 'NO QUESTIONS ASKED',
+      theme: {
+        bg: '#12061c',
+        bg2: '#1f0b2e',
+        card: '#240c34',
+        gold: '#f4c145',
+        gold2: '#c98a12',
+        cream: '#fdf6e7',
+        muted: '#ccb9d9',
+        line: 'rgba(244, 193, 69, 0.30)',
+        ctaBg: '#f4c145',
+        ctaText: '#241100',
+        ctaShadow: '#9e690b',
+        eyebrowBg: '#f4c145',
+        eyebrowText: '#241100',
+        scene: 'celestial'
+      },
+      card: {
+        TW: 1010,
+        TH: 638,
+        PHOTO_BOX: { x: 46, y: 174, w: 238, h: 290, r: 14 },
+        QR_BOX: { x: 842, y: 20, w: 134, h: 134, pad: 7, r: 12, border: '#cbd5e1' },
+        FIELDS: {
+          name: {
+            x: 416, w: 378, base: 222, max: 26,
+            font: '700 {size}px "Fredoka","Inter",sans-serif',
+            color: '#141724', align: 'left', source: 'recipient'
+          },
+          recipient: {
+            x: 540, w: 408, base: 568, max: 46,
+            font: '{size}px "Pinyon Script",cursive',
+            color: '#141c34', align: 'center', source: 'recipient',
+            byVariant: {
+              'custom-giver': { x: 514, w: 218, base: 568, max: 40 },
+              'custom-anon':  { x: 540, w: 408, base: 568, max: 46 },
+              'standard':     { x: 540, w: 408, base: 568, max: 46 }
+            }
+          },
+          giver: {
+            x: 754, w: 218, base: 568, max: 40,
+            font: '{size}px "Pinyon Script",cursive',
+            color: '#141c34', align: 'center', source: 'giver',
+            variantOnly: 'custom-giver'
+          }
+        },
+        TPL: {}
+      },
+      chrome: {
+        style: 'celestial',
+        title: 'CERTIFIED LEGEND LICENSE',
+        agency: "ZOLTAN'S BACK-ALLEY LICENSING BUREAU",
+        tagline: 'TOTALLY OFFICIAL · NO QUESTIONS ASKED',
+        stats: [
+          { label: 'License No', value: 'WIZ-777-VIP' },
+          { label: 'Class', value: 'Certified Legend' },
+          { label: 'Expires', value: 'Never (Lifetime Issue)' },
+          { label: 'Issued By', value: 'A Guy With a Laminator' }
+        ],
+        warning: 'OFFICIAL NOVELTY LICENSE: DO NOT ASK WHERE ZOLTAN GOT THE LAMINATOR.',
+        stampText: 'NO QUESTIONS',
+        emoji: '🔮',
+        sealTop: 'CERTIFIED BY ZOLTAN',
+        sealBottom: 'NO QUESTIONS ASKED',
+        primary: '#1e1548',
+        accent: '#c98a12',
+        headerBg: '#1c1240',
+        headerText: '#ffe9a3',
+        panelBg: 'rgba(255, 251, 240, 0.91)',
+        bannerBg: '#f7c948',
+        bannerText: '#1c1200',
+        textColor: '#17152e',
+        stampColor: '#7c3aed',
+        darkPanel: false
+      },
+      ui: {
+        brandSub: 'BUREAU OF CUSTOM LICENSING',
+        crawlKicker: 'BUREAU OF CUSTOM LICENSING',
+        crawlTitleHtml: 'CONJURED BY<br/>THE BUREAU',
+        crawlParagraphs: [
+          'By decree of the Bureau of Custom Licensing, your one-of-a-kind certification has been etched into the stars.',
+          'Someone invented an entire official license just for you, and had it printed on a real card.',
+          'Now you hold the power to conjure a custom license for the next person who deserves one.'
+        ],
+        qrModalTitle: '✨ Conjure a Custom License',
+        qrModalBody: 'You just received a one-of-a-kind custom license. Now invent literally any license for someone else and we will print and mail it.',
+        qrModalCta: 'Conjure a license →',
+        qrModalNote: 'Custom AI license kit from {price}, stamp mail included.'
+      },
+      success: {
+        titlePrefix: 'Custom License',
+        verifyingH1: 'MINTING YOUR<br/>CUSTOM LICENSE...',
+        verifyingSub: 'The Bureau scribes are sealing your one-of-a-kind card. One moment.',
+        confirmedH1: 'CUSTOM LICENSE<br/>MINTED! ★',
+        confirmedCopyHtml: 'Your one-of-a-kind <b>Custom AI License kit</b> is locked in. We will print your custom card, seal the certificate and booklet, and mail it straight to the door.',
+        filingLabel: 'BUREAU FILING NUMBER',
+        step1Html: '🖨️ The Bureau prints your custom AI card &amp; kit <b>(2-3 business days)</b>.',
+        step2Html: '📮 Sealed, stamped, and mailed directly to <b>your recipient</b>.',
+        againCta: '✨ Conjure another license →'
+      },
+      booklet: {
+        borderColor: '#6d28d9',
+        frontTitle: 'THE\nCUSTOM\nCODE',
+        frontSubtitle: 'Official Handbook of the\nBureau of Custom Licensing',
+        backIssue: 'OFFICIAL CUSTOM ISSUE',
+        backAuthority: 'BUREAU OF CUSTOM\nLICENSING',
+        backHeading: 'YOUR RIGHT OF CERTIFICATION',
+        backBody: 'As the holder of a one-of-a-kind custom license, you hold the official right to conjure and bestow a brand-new license upon someone else.',
+        qrCaption: 'Scan to conjure a custom license',
+        backFooter: 'EVERY CUSTOM LICENSE IS ISSUED UNDER SEAL\nBY THE BUREAU OF GOOFY LICENSING.',
+        letterHeading: 'A LETTER FROM THE\nCHIEF SCRIBE',
+        letterParagraphs: [
+          'Not everyone receives a license invented specifically for them.',
+          'Someone took a good look at your track record, summoned the Bureau of Custom Licensing, and demanded permanent documentation.',
+          'Your credentials have been reviewed, stamped, and entered into our completely unofficial registry.',
+          'Carry this card with pride. Reveal it to friends, coworkers, and skeptics whenever your status is questioned.'
+        ],
+        letterSignoff: 'Sealed in stardust,',
+        letterSignature: 'Chief Scribe',
+        insideRightHeading: 'YOUR CUSTOM\nLICENSE'
+      },
+      certificate: {
+        header: 'BUREAU OF CUSTOM LICENSING',
+        sub: 'Certificate of Official Licensure',
+        achieve: {
+          'standard':     'is hereby officially certified and entered into the permanent Bureau of Custom Licensing record.',
+          'custom-giver': 'whose likeness and name are hereby entered into the Bureau of Custom Licensing record.',
+          'custom-anon':  'whose likeness and name are hereby entered into the Bureau of Custom Licensing record.'
+        },
+        signatory: 'Chief Scribe',
+        signatoryTitle: 'Keeper of the Bureau',
+        qrCaptionHtml: 'Scan to conjure<br/>another license',
+        fileFallback: 'Filed by the Bureau',
+        downloadPrefix: 'custom-cert-'
+      },
+      envelope: {
+        sender: 'BUREAU OF CUSTOM LICENSING',
+        officialHtml: 'OFFICIAL<br>BUREAU BUSINESS<small>PENALTY FOR PRIVATE USE: NONE</small>',
+        orderLine: 'BY ORDER OF THE BUREAU',
+        deliverLine: 'Deliver to the Order of',
+        selfNote: 'Self-certified. Iconic behavior.',
+        anonNote: 'Certified by a mysterious benefactor',
+        stdNote: 'Certified by a friend with great taste',
+        warningHtml: 'DO NOT BEND<br>CERTIFIED VIP INSIDE'
+      }
     }
   };
+
+  // Merge an AI-generated custom_spec JSON payload onto the base `custom` spec
+  // so GoofyCard, booklet.html, certificate.html, envelope.html, and Command
+  // Station can all consume it identically to any curated house line.
+  function fromCustomSpec(raw) {
+    var base = SPECS.custom;
+    if (!raw) return base;
+    var r = raw;
+    if (typeof r === 'string') {
+      try { r = JSON.parse(r); } catch (e) { return base; }
+    }
+    if (!r || typeof r !== 'object') return base;
+    var escHtml = function (s) {
+      return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    };
+    var ch = Object.assign({}, base.chrome, r.chrome || {});
+    var bk = Object.assign({}, base.booklet, r.booklet || {});
+    var rc = r.certificate || {};
+    var re = r.envelope || {};
+    var cr = r.crawl || {};
+    var certAchieve = {
+      'standard':     rc.achieveStandard || base.certificate.achieve.standard,
+      'custom-giver': rc.achieveCustom   || base.certificate.achieve['custom-giver'],
+      'custom-anon':  rc.achieveCustom   || base.certificate.achieve['custom-anon']
+    };
+    var officialHtml = re.officialHtml || (
+      escHtml(re.officialTop || 'OFFICIAL BUREAU BUSINESS') +
+      '<small>' + escHtml(re.officialBot || 'PENALTY FOR PRIVATE USE: NONE') + '</small>'
+    );
+    var warningHtml = re.warningHtml || (
+      escHtml(re.warningTop || 'DO NOT BEND') + '<br>' + escHtml(re.warningBot || 'CERTIFIED VIP INSIDE')
+    );
+    return {
+      id: 'custom',
+      genId: r.genId || null,
+      slug: '/custom',
+      mode: 'layered',
+      style: r.style || ch.style || 'celestial',
+      tone: r.tone || 'playful',
+      idea: r.idea || '',
+      backgroundUrl: r.backgroundUrl || null,
+      name: r.displayName || r.name || ch.title || base.name,
+      shortName: r.shortName || base.shortName,
+      emoji: r.emoji || ch.emoji || base.emoji,
+      authority: r.authority || base.authority,
+      authorityFull: r.authority || base.authorityFull,
+      authorityShort: 'THE BUREAU',
+      authorityUpper: r.authorityUpper || ch.agency || base.authorityUpper,
+      licenceNo: r.licenceNo || base.licenceNo,
+      signatory: r.signatory || rc.signatory || base.signatory,
+      signatoryTitle: r.signatoryTitle || rc.signatoryTitle || base.signatoryTitle,
+      sealTop: r.sealTop || ch.sealTop || base.sealTop,
+      sealBottom: r.sealBottom || ch.sealBottom || base.sealBottom,
+      theme: base.theme,
+      card: base.card,
+      chrome: ch,
+      ui: Object.assign({}, base.ui, {
+        crawlKicker: cr.kicker || r.authorityUpper || base.ui.crawlKicker,
+        crawlTitleHtml: escHtml(cr.title || 'OFFICIALLY CERTIFIED').replace(/\n/g, '<br/>'),
+        crawlParagraphs: (Array.isArray(cr.paragraphs) && cr.paragraphs.length) ? cr.paragraphs : base.ui.crawlParagraphs
+      }),
+      success: base.success,
+      booklet: bk,
+      certificate: Object.assign({}, base.certificate, {
+        header: rc.header || r.authorityUpper || base.certificate.header,
+        sub: rc.sub || base.certificate.sub,
+        achieve: certAchieve,
+        signatory: rc.signatory || r.signatory || base.certificate.signatory,
+        signatoryTitle: rc.signatoryTitle || r.signatoryTitle || base.certificate.signatoryTitle,
+        qrCaptionHtml: rc.qrCaptionHtml || base.certificate.qrCaptionHtml
+      }),
+      envelope: Object.assign({}, base.envelope, {
+        sender: re.sender || r.authorityUpper || base.envelope.sender,
+        officialHtml: officialHtml,
+        orderLine: re.orderLine || base.envelope.orderLine,
+        deliverLine: re.deliverLine || base.envelope.deliverLine,
+        selfNote: re.selfNote || base.envelope.selfNote,
+        anonNote: re.anonNote || base.envelope.anonNote,
+        stdNote: re.stdNote || base.envelope.stdNote,
+        warningHtml: warningHtml
+      })
+    };
+  }
 
   function normalize(id) {
     var k = String(id || '').trim().toLowerCase();
@@ -605,6 +851,7 @@
     normalize: normalize,
     detectFromPath: detectFromPath,
     register: register,
+    fromCustomSpec: fromCustomSpec,
     specs: SPECS
   };
 })(typeof window !== 'undefined' ? window : this);

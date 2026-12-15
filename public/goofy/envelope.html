@@ -106,22 +106,28 @@ if (qs.get('city')) $('fCity').value = qs.get('city');
 if (qs.get('giver')) $('fGiver').value = qs.get('giver');
 if (qs.get('o')) $('fOrder').value = qs.get('o');
 
+var customSpecLoaded = null;
+
 function render(){
   var lid = sel.value || 'goat';
-  var spec = window.GOOFY_LINE_SPECS.get(lid);
+  var spec = (lid === 'custom' && customSpecLoaded) ? customSpecLoaded : window.GOOFY_LINE_SPECS.get(lid);
   var ev = (spec && spec.envelope) || {};
   document.title = ((spec && spec.name) || 'Goofy') + ': 6x4 Envelope Label';
   $('eSender').textContent = ev.sender || spec.authorityUpper;
   $('eOfficial').innerHTML = ev.officialHtml || '';
   $('eOrderLine').textContent = ev.orderLine || '';
-  $('eDeliver').textContent = ev.deliverLine || 'Deliver to the Honorable';
+  $('eDeliver').textContent = ev.deliverLine || 'Deliver to the Order of';
   $('eName').textContent = $('fName').value.trim() || 'Recipient';
   $('eAddr').innerHTML = esc($('fAddr1').value.trim()) + '<br>' + esc($('fCity').value.trim());
   var gv = $('fGiver').value.trim();
   $('eNomLine').textContent = gv ? ('Nominated by ' + gv) : (ev.stdNote || 'Nominated by a friend');
   $('eFiling').textContent = 'FILING NO. ' + ($('fOrder').value.trim() || 'GOOFY-0001');
   $('eWarn').innerHTML = ev.warningHtml || '';
-  $('eSeal').innerHTML = window.GOOFY_SEAL ? window.GOOFY_SEAL.svg('envPreview', null, lid) : '';
+  $('eSeal').innerHTML = window.GOOFY_SEAL
+    ? (lid === 'custom' && spec && (spec.sealTop || spec.sealBottom)
+        ? window.GOOFY_SEAL.custom(spec.sealTop, spec.sealBottom, 'envPreview')
+        : window.GOOFY_SEAL.svg('envPreview', null, lid))
+    : '';
   try {
     var u = new URL(window.location.href);
     u.searchParams.set('line', lid);
@@ -134,6 +140,16 @@ function render(){
 });
 $('btnPrint').addEventListener('click', function(){ window.print(); });
 render();
+if (sel.value === 'custom' && /^GOOFY-\d{10,16}-[A-Z0-9]{4}$/i.test($('fOrder').value.trim())) {
+  fetch('/api/goofy-recipient?o=' + encodeURIComponent($('fOrder').value.trim()))
+    .then(function(r){ return r.json(); })
+    .then(function(d){
+      if (d && d.customSpec && window.GOOFY_LINE_SPECS && window.GOOFY_LINE_SPECS.fromCustomSpec) {
+        customSpecLoaded = window.GOOFY_LINE_SPECS.fromCustomSpec(d.customSpec);
+        render();
+      }
+    }).catch(function(){});
+}
 })();
 </script>
 </body>

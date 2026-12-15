@@ -48,7 +48,7 @@ export async function onRequest(context) {
   let row;
   try {
     const result = await db.query(
-      `SELECT recipient_name
+      `SELECT recipient_name, brand, custom_spec
        FROM pet_orders
        WHERE order_id = $1 AND brand IS NOT NULL AND brand <> 'plc'
        LIMIT 1`,
@@ -56,13 +56,36 @@ export async function onRequest(context) {
     );
     row = result.rows[0];
   } catch (err) {
-    console.error('goofy-recipient DB error:', err);
-    return json(500, { error: 'Database error' });
+    // Fallback if custom_spec column has not been lazily created yet.
+    try {
+      const result = await db.query(
+        `SELECT recipient_name, brand
+         FROM pet_orders
+         WHERE order_id = $1 AND brand IS NOT NULL AND brand <> 'plc'
+         LIMIT 1`,
+        [orderId]
+      );
+      row = result.rows[0];
+    } catch (err2) {
+      console.error('goofy-recipient DB error:', err2);
+      return json(500, { error: 'Database error' });
+    }
   }
 
   if (!row || !row.recipient_name) {
-    return json(200, { name: null });
+    return json(200, { name: null, customSpec: null });
   }
 
-  return json(200, { name: String(row.recipient_name).slice(0, 40) });
+  let customSpec = null;
+  if (row.custom_spec) {
+    try {
+      customSpec = JSON.parse(row.custom_spec);
+    } catch {}
+  }
+
+  return json(200, {
+    name: String(row.recipient_name).slice(0, 40),
+    line: row.brand || 'goat',
+    customSpec,
+  });
 }

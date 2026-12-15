@@ -148,22 +148,38 @@ var LS_KEY = 'goatCertPrefs';
   }).join('');
 })();
 
+var customSpecLoaded = null;
+var customSpecPromise = Promise.resolve();
+
 function activeLineId(){
   var v = ($('fLine') && $('fLine').value) || 'goat';
   return window.GOOFY_LINE_SPECS ? window.GOOFY_LINE_SPECS.normalize(v) : 'goat';
 }
 function activeSpec(){
-  return window.GOOFY_LINE_SPECS ? window.GOOFY_LINE_SPECS.get(activeLineId()) : null;
+  var lid = activeLineId();
+  if (lid === 'custom' && customSpecLoaded) return customSpecLoaded;
+  return window.GOOFY_LINE_SPECS ? window.GOOFY_LINE_SPECS.get(lid) : null;
 }
 
 var SEAL_ART = window.GOOFY_SEAL.art('seal', 'goat');
 var SEAL_TEXT = window.GOOFY_SEAL.textFor ? window.GOOFY_SEAL.textFor('goat') : window.GOOFY_SEAL.TEXT;
-function applySeal(lineId){
+function applySeal(lineId, spec){
+  if (lineId === 'custom' && spec && (spec.sealTop || spec.sealBottom)) {
+    var topT = String(spec.sealTop || 'CUSTOM LICENSE').toUpperCase().slice(0, 22);
+    var botT = String(spec.sealBottom || spec.authorityUpper || 'BUREAU OF GOOFY LICENSING').toUpperCase().slice(0, 28);
+    SEAL_ART = window.GOOFY_SEAL.art('seal', 'generic');
+    SEAL_TEXT = [
+      { text: topT, r: 43.1, size: topT.length > 16 ? 7.6 : 8.8, ls: 1.1, bottom: false },
+      { text: botT, r: 49.7, size: botT.length > 22 ? 6.2 : 7.0, ls: 0.8, bottom: true }
+    ];
+    $('cSeal').innerHTML = window.GOOFY_SEAL.custom(topT, botT, 'seal').replace(/^<svg[^>]*>|<\/svg>$/g, '');
+    return;
+  }
   SEAL_ART = window.GOOFY_SEAL.art('seal', lineId);
   SEAL_TEXT = window.GOOFY_SEAL.textFor ? window.GOOFY_SEAL.textFor(lineId) : window.GOOFY_SEAL.TEXT;
   $('cSeal').innerHTML = SEAL_ART + window.GOOFY_SEAL.textSvg('seal', lineId);
 }
-applySeal('goat');
+applySeal('goat', null);
 
 function loadPrefs(){ try { return JSON.parse(localStorage.getItem(LS_KEY)) || {}; } catch (e) { return {}; } }
 // Only Thermal is remembered (it's a property of the printer). Hide QR is
@@ -243,7 +259,7 @@ function render(){
   if (certSpec.signatoryTitle) $('cSigTitle').textContent = certSpec.signatoryTitle;
   if (certSpec.qrCaptionHtml) $('cQrCap').innerHTML = certSpec.qrCaptionHtml;
   document.title = ((spec && spec.shortName) || 'GOAT') + ' Certificate 6x4 Print - Goofy Licenses';
-  applySeal(p.line);
+  applySeal(p.line, spec);
 
   var achieveMap = certSpec.achieve || {
     'standard': 'is hereby recognized as a certified G.O.A.T. and entered into the Council record.',
@@ -364,6 +380,7 @@ function loadImg(src){
   });
 }
 async function renderPNG(){
+  try { await customSpecPromise; } catch (e) {}
   render();
   try { await document.fonts.ready; } catch (e) {}
   var cert = $('cert'), box = cert.getBoundingClientRect();
@@ -439,6 +456,20 @@ $('btnPng').addEventListener('click', function(){
   $(id).addEventListener($(id).tagName === 'INPUT' && $(id).type === 'text' ? 'input' : 'change', render);
 });
 syncFromUrl();
+(function maybeLoadOrderSpec(){
+  var oid = ($('fOrder').value || '').trim();
+  if (activeLineId() === 'custom' && /^GOOFY-\d{10,16}-[A-Z0-9]{4}$/i.test(oid)) {
+    customSpecPromise = fetch('/api/goofy-recipient?o=' + encodeURIComponent(oid))
+      .then(function(r){ return r.json(); })
+      .then(function(d){
+        if (d && d.customSpec && window.GOOFY_LINE_SPECS && window.GOOFY_LINE_SPECS.fromCustomSpec) {
+          customSpecLoaded = window.GOOFY_LINE_SPECS.fromCustomSpec(d.customSpec);
+          render();
+        }
+      })
+      .catch(function(){});
+  }
+})();
 render();
 // Re-fit the name once the script font has actually loaded.
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(render);

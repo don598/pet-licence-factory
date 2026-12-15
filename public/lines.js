@@ -81,6 +81,23 @@
       color: { ink: '#223E5C', tint: '#DFE9EE', dot: '#A92629', panel: '#E6EFF2' }
     },
     {
+      id: 'custom',
+      name: "Zoltan's License Booth",
+      short: 'Custom',
+      audience: 'For literally anything',
+      maker: 'The Great Zoltan (No Questions Asked)',
+      status: 'live',
+      priceFrom: '$8.95',
+      priceNote: 'Emblem $8.95 · Custom with photo $11.95',
+      blurb: 'Psst. Need a license for literally anything? Whisper your idea to our sketchy coin-op wizard and we print and mail the real card, certificate, and booklet.',
+      cta: 'Visit the Wizard Booth',
+      url: '/custom',
+      image: '',
+      certificateUrl: '/goofy/certificate?line=custom',
+      bookletUrl: '/goofy/booklet?line=custom',
+      color: { ink: '#6B1228', tint: '#FCE7D6', dot: '#C98A12', panel: '#180720' }
+    },
+    {
       id: 'forklift',
       name: 'Forklift Certified',
       short: 'Forklift',

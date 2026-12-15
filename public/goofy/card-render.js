@@ -33,17 +33,34 @@
     }
   };
 
-  // Universal Master Geometry for future AI-generated layered licenses (Process 2):
-  // text-free AI background + code-rendered title/stats/frame/signatures/QR.
+  // Universal Master Geometry for AI-generated layered licenses (Process 2):
+  // text-free Nano Banana 3 background + code-rendered title/stats/frame/seal/signatures/QR.
   var UNIVERSAL_LAYERED = {
     TW: TW, TH: TH,
-    PHOTO_BOX: { x: 48, y: 156, w: 248, h: 296, r: 14 },
-    QR_BOX: { x: 862, y: 18, w: 122, h: 122, pad: 6, r: 10, border: '#d2e0f0' },
+    PHOTO_BOX: { x: 46, y: 174, w: 238, h: 290, r: 14 },
+    QR_BOX: { x: 842, y: 20, w: 134, h: 134, pad: 7, r: 12, border: '#cbd5e1' },
     FIELDS: {
-      name:      { x: 440, w: 310, base: 198, max: 28, font: '700 {size}px "Fredoka","Inter",sans-serif', color: '#141724', align: 'left', source: 'recipient' },
-      recipient: { x: 488, w: 236, base: 574, max: 44, font: '{size}px "Pinyon Script",cursive', color: '#141c34', align: 'center', source: 'recipient',
-        byVariant: { 'custom-anon': { x: 545, w: 400, base: 574, max: 48 } } },
-      giver:     { x: 748, w: 236, base: 574, max: 44, font: '{size}px "Pinyon Script",cursive', color: '#141c34', align: 'center', source: 'giver', variantOnly: 'custom-giver' }
+      name: {
+        x: 416, w: 378, base: 222, max: 26,
+        font: '700 {size}px "Fredoka","Inter",sans-serif',
+        color: '#141724', align: 'left', source: 'recipient'
+      },
+      recipient: {
+        x: 540, w: 408, base: 568, max: 46,
+        font: '{size}px "Pinyon Script",cursive',
+        color: '#141c34', align: 'center', source: 'recipient',
+        byVariant: {
+          'custom-giver': { x: 514, w: 218, base: 568, max: 40 },
+          'custom-anon':  { x: 540, w: 408, base: 568, max: 46 },
+          'standard':     { x: 540, w: 408, base: 568, max: 46 }
+        }
+      },
+      giver: {
+        x: 754, w: 218, base: 568, max: 40,
+        font: '{size}px "Pinyon Script",cursive',
+        color: '#141c34', align: 'center', source: 'giver',
+        variantOnly: 'custom-giver'
+      }
     }
   };
 
@@ -95,11 +112,13 @@
         var links = Array.prototype.slice.call(document.querySelectorAll('link[rel=stylesheet]'));
         var hasPinyon = links.some(function (l) { return /Pinyon\+Script/.test(l.href); });
         var hasFredoka = links.some(function (l) { return /Fredoka/.test(l.href); });
+        var hasCinzel = links.some(function (l) { return /Cinzel/.test(l.href); });
         var loadFaces = function () {
           if (!document.fonts || !document.fonts.load) return resolve();
           Promise.all([
             document.fonts.load('52px "Pinyon Script"'),
-            document.fonts.load('700 28px "Fredoka"')
+            document.fonts.load('700 28px "Fredoka"'),
+            document.fonts.load('700 32px "Cinzel"')
           ]).then(resolve, resolve);
         };
         var pending = 0;
@@ -114,6 +133,7 @@
         }
         if (!hasPinyon) addSheet('https://fonts.googleapis.com/css2?family=Pinyon+Script&display=block');
         if (!hasFredoka) addSheet('https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&display=block');
+        if (!hasCinzel) addSheet('https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800&display=block');
         if (pending === 0) loadFaces();
         setTimeout(loadFaces, 4000);
       });
@@ -262,72 +282,394 @@
     return c;
   }
 
-  // Optional Process-2 layered AI card chrome (when a spec supplies a text-free
-  // AI background image + structured text fields instead of baked card art).
-  function drawLayeredChrome(x, spec, variant) {
-    var ch = spec.chrome || {};
-    var primary = ch.primary || '#1a2342';
-    var accent = ch.accent || '#c81e45';
-    var panelBg = ch.panelBg || 'rgba(255,255,255,0.84)';
-    var card = spec.card || UNIVERSAL_LAYERED;
+  function fitText(x, text, maxW, maxSize, minSize, fontTpl) {
+    var s = maxSize;
+    var t = String(text == null ? '' : text).trim();
+    while (s > minSize) {
+      x.font = fontTpl.replace('{size}', String(s));
+      if (x.measureText(t).width <= maxW) break;
+      s -= 1;
+    }
+    x.font = fontTpl.replace('{size}', String(s));
+    return s;
+  }
 
-    // Top banner pill
+  function wrapLines(x, text, maxW, maxLines) {
+    var words = String(text || '').trim().split(/\s+/).filter(Boolean);
+    var lines = [], cur = '';
+    for (var i = 0; i < words.length; i++) {
+      var test = cur ? (cur + ' ' + words[i]) : words[i];
+      if (x.measureText(test).width <= maxW || !cur) {
+        cur = test;
+      } else {
+        lines.push(cur);
+        cur = words[i];
+        if (lines.length >= maxLines - 1) {
+          var rest = words.slice(i).join(' ');
+          while (rest.length > 4 && x.measureText(rest).width > maxW) rest = rest.slice(0, -1);
+          lines.push(rest);
+          return lines;
+        }
+      }
+    }
+    if (cur) lines.push(cur);
+    return lines;
+  }
+
+  function drawArcLabel(x, cx, cy, radius, text, bottom, font, color) {
+    var str = String(text || '').trim().toUpperCase();
+    if (!str) return;
     x.save();
-    roundRect(x, { x: 30, y: 20, w: 804, h: 112, r: 16 });
-    x.fillStyle = panelBg; x.fill();
-    x.strokeStyle = primary; x.lineWidth = 3; x.stroke();
+    x.font = font;
+    x.fillStyle = color;
+    x.textAlign = 'center';
+    x.textBaseline = 'middle';
+    var widths = [], total = 0, ls = 1.6;
+    for (var i = 0; i < str.length; i++) {
+      var w = x.measureText(str[i]).width + (i < str.length - 1 ? ls : 0);
+      widths.push(w); total += w;
+    }
+    var span = total / radius;
+    var maxSpan = 2.45;
+    if (span > maxSpan) {
+      var shrink = maxSpan / span;
+      widths = widths.map(function (w) { return w * shrink; });
+      total *= shrink;
+      span = maxSpan;
+    }
+    var mid = bottom ? Math.PI / 2 : -Math.PI / 2;
+    var acc = 0;
+    for (var j = 0; j < str.length; j++) {
+      var d = (acc + widths[j] / 2) - total / 2;
+      var a = bottom ? (mid - d / radius) : (mid + d / radius);
+      x.save();
+      x.translate(cx + Math.cos(a) * radius, cy + Math.sin(a) * radius);
+      x.rotate(bottom ? a - Math.PI / 2 : a + Math.PI / 2);
+      x.fillText(str[j], 0, 0);
+      x.restore();
+      acc += widths[j];
+    }
+    x.restore();
+  }
+
+  function drawStar(x, cx, cy, outerR, innerR, points) {
+    x.beginPath();
+    for (var i = 0; i < points * 2; i++) {
+      var r = i % 2 === 0 ? outerR : innerR;
+      var a = (i * Math.PI / points) - Math.PI / 2;
+      var px = cx + Math.cos(a) * r;
+      var py = cy + Math.sin(a) * r;
+      if (i === 0) x.moveTo(px, py); else x.lineTo(px, py);
+    }
+    x.closePath();
+  }
+
+  function drawFallbackBackdrop(x, w, h, ch) {
+    var st = ch.style || 'celestial';
+    var grad = x.createLinearGradient(0, 0, w, h);
+    if (st === 'royal') {
+      grad.addColorStop(0, '#14111c'); grad.addColorStop(0.5, '#221c2c'); grad.addColorStop(1, '#100d15');
+    } else if (st === 'neon') {
+      grad.addColorStop(0, '#0f0c2e'); grad.addColorStop(0.55, '#1d1452'); grad.addColorStop(1, '#2d1254');
+    } else if (st === 'dmv') {
+      grad.addColorStop(0, '#e8eff4'); grad.addColorStop(0.5, '#f2f6f8'); grad.addColorStop(1, '#dce7ee');
+    } else if (st === 'hazard') {
+      grad.addColorStop(0, '#d8dde3'); grad.addColorStop(0.5, '#eef1f4'); grad.addColorStop(1, '#cfd5dc');
+    } else if (st === 'retro') {
+      grad.addColorStop(0, '#dff1ff'); grad.addColorStop(0.5, '#fff8e8'); grad.addColorStop(1, '#ffe4ec');
+    } else {
+      grad.addColorStop(0, '#100c2d'); grad.addColorStop(0.5, '#1f1552'); grad.addColorStop(1, '#121038');
+    }
+    x.fillStyle = grad;
+    x.fillRect(0, 0, w, h);
+
+    // Subtle swirling stardust ribbons on celestial/neon/royal fallback
+    if (st === 'celestial' || st === 'neon' || st === 'royal') {
+      x.save();
+      x.strokeStyle = st === 'neon' ? 'rgba(103,232,249,0.22)' : 'rgba(247,203,86,0.24)';
+      x.lineWidth = 2.2;
+      for (var k = 0; k < 4; k++) {
+        x.beginPath();
+        x.moveTo(-40, 120 + k * 140);
+        x.bezierCurveTo(260, 40 + k * 90, 680, 560 - k * 80, w + 40, 180 + k * 110);
+        x.stroke();
+      }
+      x.fillStyle = 'rgba(255,244,196,0.45)';
+      var stars = [[70,60,6],[940,580,7],[160,560,5],[890,190,6],[430,50,5],[760,590,6],[52,320,4],[965,420,5]];
+      stars.forEach(function (pt) {
+        drawStar(x, pt[0], pt[1], pt[2], pt[2] * 0.35, 4);
+        x.fill();
+      });
+      x.restore();
+    }
+  }
+
+  // Process-2 layered AI card chrome: renders crisp typography, framed portrait slot,
+  // structured stats, circular custom agency seal, tilted rubber stamp, warning bar,
+  // and signature rules cleanly over any text-free Nano Banana 3 background image.
+  function drawLayeredChrome(x, spec, variant, hasPhoto) {
+    var ch = spec.chrome || {};
+    var style = ch.style || spec.style || 'celestial';
+    var dark = !!ch.darkPanel || style === 'royal' || style === 'neon';
+    var primary = ch.primary || (dark ? '#d4a63a' : '#1a2342');
+    var accent = ch.accent || (dark ? '#f6d268' : '#c81e45');
+    var headerBg = ch.headerBg || (dark ? '#141022' : '#1a2342');
+    var headerText = ch.headerText || '#fffdf7';
+    var panelBg = ch.panelBg || (dark ? 'rgba(15, 13, 28, 0.84)' : 'rgba(255, 253, 248, 0.90)');
+    var textColor = ch.textColor || (dark ? '#f7f4ec' : '#141724');
+    var bannerBg = ch.bannerBg || '#ffd43b';
+    var bannerText = ch.bannerText || '#1e1400';
+    var stampColor = ch.stampColor || accent;
+    var card = spec.card || UNIVERSAL_LAYERED;
+    var w = card.TW || TW, h = card.TH || TH;
+
+    x.save();
+
+    // Subtle perimeter vignette for print polish
+    var vig = x.createRadialGradient(w / 2, h / 2, w * 0.25, w / 2, h / 2, w * 0.65);
+    vig.addColorStop(0, 'rgba(0,0,0,0)');
+    vig.addColorStop(1, dark ? 'rgba(0,0,0,0.34)' : 'rgba(15,20,35,0.12)');
+    x.fillStyle = vig;
+    x.fillRect(0, 0, w, h);
+
+    // Outer double security frame
+    roundRect(x, { x: 14, y: 12, w: w - 28, h: h - 24, r: 18 });
+    x.strokeStyle = dark ? 'rgba(246, 210, 104, 0.55)' : 'rgba(20, 28, 52, 0.26)';
+    x.lineWidth = 2.5;
+    x.stroke();
+
+    // Top Header Panel (left 78% of top band, clear of QR box)
+    roundRect(x, { x: 34, y: 20, w: 788, h: 134, r: 16 });
+    x.fillStyle = panelBg;
+    x.fill();
+    x.strokeStyle = primary;
+    x.lineWidth = 3;
+    x.stroke();
+
+    // Top agency ribbon strip inside header
+    roundRect(x, { x: 34, y: 20, w: 788, h: 34, r: 14 });
+    x.fillStyle = headerBg;
+    x.fill();
+    x.fillRect(34, 40, 788, 14); // square off bottom corners of header strip
+
+    x.fillStyle = headerText;
+    x.textAlign = 'center';
+    x.textBaseline = 'middle';
+    var agencyStr = String(ch.agency || spec.authorityUpper || 'BUREAU OF GOOFY LICENSING').toUpperCase();
+    fitText(x, agencyStr, 740, 16, 11, '800 {size}px "Inter",sans-serif');
+    x.fillText(agencyStr, 428, 38);
+
+    // Main License Title (auto-fitted, zero clipping)
+    var titleStr = String(ch.title || spec.name || 'OFFICIAL LICENSE').toUpperCase();
     x.fillStyle = accent;
-    x.textAlign = 'center'; x.textBaseline = 'alphabetic';
-    x.font = '700 46px "Fredoka","Inter",sans-serif';
-    x.fillText(String(ch.title || spec.name || 'OFFICIAL LICENSE').toUpperCase(), 432, 76);
-    x.fillStyle = primary;
-    x.font = '700 18px "Inter",sans-serif';
-    x.fillText(String(ch.tagline || spec.authority || '').toUpperCase(), 432, 108);
+    x.textAlign = 'center';
+    x.textBaseline = 'alphabetic';
+    var titleFont = (style === 'royal' || style === 'celestial')
+      ? '800 {size}px "Cinzel","Fredoka","Inter",serif'
+      : '700 {size}px "Fredoka","Inter",sans-serif';
+    fitText(x, titleStr, 750, 44, 22, titleFont);
+    x.fillText(titleStr, 428, 106);
 
-    // Photo frame border
+    // Tagline beneath title
+    var tagStr = String(ch.tagline || 'OFFICIALLY CERTIFIED BY THE BUREAU').toUpperCase();
+    x.fillStyle = dark ? 'rgba(248,243,230,0.85)' : primary;
+    fitText(x, tagStr, 740, 15, 11, '700 {size}px "Inter",sans-serif');
+    x.fillText(tagStr, 428, 138);
+
+    // Photo Frame (double border)
     var pb = card.PHOTO_BOX;
-    roundRect(x, { x: pb.x - 3, y: pb.y - 3, w: pb.w + 6, h: pb.h + 6, r: (pb.r || 12) + 2 });
-    x.fillStyle = '#f5f8fc'; x.fill();
-    x.strokeStyle = primary; x.lineWidth = 4; x.stroke();
+    roundRect(x, { x: pb.x - 5, y: pb.y - 5, w: pb.w + 10, h: pb.h + 10, r: (pb.r || 14) + 3 });
+    x.fillStyle = dark ? '#1a152e' : '#ffffff';
+    x.fill();
+    x.strokeStyle = primary;
+    x.lineWidth = 4;
+    x.stroke();
 
-    // Stats card panel
-    roundRect(x, { x: 318, y: 154, w: 662, h: 300, r: 16 });
-    x.fillStyle = panelBg; x.fill();
-    var stats = ch.stats || [];
-    var sy = 198;
+    roundRect(x, pb);
+    x.fillStyle = dark ? '#221c3a' : '#eef3f8';
+    x.fill();
+
+    // Standard / No-photo emblem inside the photo frame so card looks awesome immediately
+    if (!hasPhoto) {
+      x.save();
+      roundRect(x, pb);
+      x.clip();
+      var pGrad = x.createLinearGradient(pb.x, pb.y, pb.x + pb.w, pb.y + pb.h);
+      pGrad.addColorStop(0, dark ? '#251c48' : '#e6eef7');
+      pGrad.addColorStop(1, dark ? '#130e29' : '#f8fafc');
+      x.fillStyle = pGrad;
+      x.fillRect(pb.x, pb.y, pb.w, pb.h);
+
+      var pcx = pb.x + pb.w / 2, pcy = pb.y + pb.h / 2 - 14;
+      x.strokeStyle = dark ? 'rgba(246,210,104,0.45)' : 'rgba(26,35,66,0.22)';
+      x.lineWidth = 2.5;
+      x.beginPath(); x.arc(pcx, pcy, 72, 0, Math.PI * 2); x.stroke();
+      x.beginPath(); x.arc(pcx, pcy, 58, 0, Math.PI * 2); x.stroke();
+
+      x.font = '74px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
+      x.textAlign = 'center';
+      x.textBaseline = 'middle';
+      x.fillText(String(ch.emoji || spec.emoji || '✨'), pcx, pcy + 4);
+
+      x.fillStyle = dark ? '#f6d268' : primary;
+      x.font = '800 13px "Inter",sans-serif';
+      x.fillText(variant === 'standard' ? 'OFFICIAL EMBLEM' : 'UPLOAD PHOTO', pcx, pb.y + pb.h - 32);
+      x.restore();
+    }
+
+    // Stats Card Panel
+    var sp = { x: 306, y: 174, w: 516, h: 290, r: 14 };
+    roundRect(x, sp);
+    x.fillStyle = panelBg;
+    x.fill();
+    x.strokeStyle = dark ? 'rgba(246,210,104,0.45)' : 'rgba(20,30,55,0.22)';
+    x.lineWidth = 2.5;
+    x.stroke();
+
+    // Name row + 4 AI stats rows
+    var stats = Array.isArray(ch.stats) ? ch.stats : [];
     x.textAlign = 'left';
+    x.textBaseline = 'alphabetic';
     x.font = '700 22px "Fredoka","Inter",sans-serif';
     x.fillStyle = accent;
-    x.fillText('Name:', 340, sy);
-    stats.slice(0, 5).forEach(function (row, idx) {
-      var ry = sy + 44 * (idx + 1);
+    x.fillText('Name:', 328, 222);
+
+    // Subtle divider under Name row
+    x.strokeStyle = dark ? 'rgba(255,255,255,0.12)' : 'rgba(20,30,55,0.10)';
+    x.lineWidth = 1.5;
+    x.beginPath(); x.moveTo(326, 238); x.lineTo(800, 238); x.stroke();
+
+    stats.slice(0, 4).forEach(function (row, idx) {
+      var ry = 278 + idx * 52;
+      var lbl = String((row && row.label) || 'Info').replace(/:+$/, '') + ':';
+      var val = String((row && row.value) || '');
       x.fillStyle = accent;
-      x.fillText(String(row.label || '') + ':', 340, ry);
-      x.fillStyle = '#141724';
-      x.fillText(String(row.value || ''), 480, ry);
+      x.font = '700 20px "Fredoka","Inter",sans-serif';
+      var lblW = x.measureText(lbl).width;
+      if (lblW > 175) {
+        fitText(x, lbl, 175, 20, 14, '700 {size}px "Fredoka","Inter",sans-serif');
+        lblW = x.measureText(lbl).width;
+      }
+      x.fillText(lbl, 328, ry);
+
+      var vx = 328 + Math.min(182, Math.max(106, lblW + 12));
+      // Reserve clear room on the bottom stat row so the tilted rubber stamp never overlaps text
+      var rightPad = idx === 3 ? 196 : 20;
+      var maxValW = Math.max(120, (sp.x + sp.w - rightPad) - vx);
+      x.fillStyle = textColor;
+      fitText(x, val, maxValW, 21, 13, '600 {size}px "Inter",sans-serif');
+      x.fillText(val, vx, ry);
     });
 
-    // Bottom-left motto banner
-    roundRect(x, { x: 30, y: 516, w: 430, h: 86, r: 12 });
-    x.fillStyle = ch.bannerBg || '#ffd43b'; x.fill();
-    x.fillStyle = ch.bannerText || '#231600';
-    x.textAlign = 'center';
-    x.font = '800 18px "Inter",sans-serif';
-    x.fillText(String(ch.banner || 'OFFICIALLY CERTIFIED'), 245, 566);
-
-    // Signature rules
-    x.strokeStyle = primary; x.lineWidth = 3;
-    x.fillStyle = primary; x.textAlign = 'center';
-    x.font = '700 14px "Inter",sans-serif';
-    if (variant === 'custom-giver') {
-      x.beginPath(); x.moveTo(488, 582); x.lineTo(724, 582); x.stroke();
-      x.fillText('AUTHORIZED SIGNATURE', 606, 602);
-      x.beginPath(); x.moveTo(748, 582); x.lineTo(984, 582); x.stroke();
-      x.fillText('PRESENTED BY', 866, 602);
-    } else {
-      x.beginPath(); x.moveTo(545, 582); x.lineTo(945, 582); x.stroke();
-      x.fillText('AUTHORIZED SIGNATURE', 745, 602);
+    // Tilted Rubber Stamp Accent in bottom-right of stats panel
+    var stampTxt = String(ch.stampText || 'CERTIFIED').toUpperCase();
+    if (stampTxt) {
+      x.save();
+      x.translate(736, 428);
+      x.rotate(-0.18);
+      x.globalAlpha = 0.86;
+      x.font = '900 18px "Inter",sans-serif';
+      var stW = Math.min(176, Math.max(112, x.measureText(stampTxt).width + 26));
+      var stH = 38;
+      roundRect(x, { x: -stW / 2, y: -stH / 2, w: stW, h: stH, r: 6 });
+      x.fillStyle = dark ? 'rgba(18,14,32,0.78)' : 'rgba(255,253,248,0.82)';
+      x.fill();
+      x.strokeStyle = stampColor;
+      x.lineWidth = 3.2;
+      x.stroke();
+      roundRect(x, { x: -stW / 2 + 4, y: -stH / 2 + 4, w: stW - 8, h: stH - 8, r: 3 });
+      x.lineWidth = 1.1;
+      x.stroke();
+      x.fillStyle = stampColor;
+      x.textAlign = 'center';
+      x.textBaseline = 'middle';
+      fitText(x, stampTxt, stW - 18, 17, 11, '900 {size}px "Inter",sans-serif');
+      x.fillText(stampTxt, 0, 1);
+      x.restore();
     }
+
+    // Circular Custom Agency Seal (centered right below QR box at cx=909, cy=318)
+    var scx = 909, scy = 318, sr = 72;
+    x.save();
+    x.beginPath(); x.arc(scx, scy, sr, 0, Math.PI * 2);
+    x.fillStyle = dark ? 'rgba(22, 16, 44, 0.92)' : 'rgba(255, 252, 245, 0.94)';
+    x.fill();
+    x.strokeStyle = primary;
+    x.lineWidth = 4;
+    x.stroke();
+    x.beginPath(); x.arc(scx, scy, sr - 6, 0, Math.PI * 2);
+    x.strokeStyle = accent;
+    x.lineWidth = 1.6;
+    x.stroke();
+    x.beginPath(); x.arc(scx, scy, sr - 24, 0, Math.PI * 2);
+    x.strokeStyle = primary;
+    x.lineWidth = 1.8;
+    x.stroke();
+
+    // Inner star + emoji inside seal
+    drawStar(x, scx, scy, 34, 15, 5);
+    x.fillStyle = dark ? 'rgba(246,210,104,0.18)' : 'rgba(200,140,20,0.16)';
+    x.fill();
+    x.font = '34px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
+    x.textAlign = 'center';
+    x.textBaseline = 'middle';
+    x.fillText(String(ch.emoji || spec.emoji || '✨'), scx, scy + 2);
+
+    var ringInk = dark ? '#f6d268' : primary;
+    drawArcLabel(x, scx, scy, sr - 15, ch.sealTop || spec.sealTop || 'OFFICIAL LICENSE', false, '700 9.5px "Cinzel","Inter",serif', ringInk);
+    drawArcLabel(x, scx, scy, sr - 14, ch.sealBottom || spec.sealBottom || 'GOOFY LICENSES', true, '700 8.5px "Cinzel","Inter",serif', ringInk);
+    x.restore();
+
+    // Bottom-Left Warning / Motto Banner (40px safe margin from bottom edge)
+    var wb = { x: 42, y: 502, w: 438, h: 94, r: 13 };
+    roundRect(x, wb);
+    x.fillStyle = bannerBg;
+    x.fill();
+    x.strokeStyle = dark ? 'rgba(255,255,255,0.35)' : primary;
+    x.lineWidth = 3;
+    x.stroke();
+
+    x.fillStyle = bannerText;
+    x.textAlign = 'center';
+    x.textBaseline = 'middle';
+    var warnText = String(ch.warning || 'OFFICIALLY CERTIFIED IN ALL 50 STATES.');
+    x.font = '800 16px "Inter",sans-serif';
+    var wLines = wrapLines(x, warnText, wb.w - 34, 2);
+    if (wLines.length === 1) {
+      fitText(x, wLines[0], wb.w - 34, 17, 12, '800 {size}px "Inter",sans-serif');
+      x.fillText(wLines[0], wb.x + wb.w / 2, wb.y + wb.h / 2 + 1);
+    } else {
+      x.font = '800 15px "Inter",sans-serif';
+      x.fillText(wLines[0], wb.x + wb.w / 2, wb.y + wb.h / 2 - 11);
+      x.fillText(wLines[1], wb.x + wb.w / 2, wb.y + wb.h / 2 + 13);
+    }
+
+    // Bottom-Right Signature Panel (clean high-contrast backing so cursive always pops)
+    var sb = { x: 498, y: 502, w: 480, h: 94, r: 13 };
+    roundRect(x, sb);
+    x.fillStyle = dark ? 'rgba(255, 252, 245, 0.92)' : 'rgba(255, 253, 248, 0.92)';
+    x.fill();
+    x.strokeStyle = dark ? primary : 'rgba(20, 30, 55, 0.25)';
+    x.lineWidth = 2.5;
+    x.stroke();
+
+    var sigRuleInk = '#1a2342';
+    x.strokeStyle = sigRuleInk;
+    x.lineWidth = 2.2;
+    x.fillStyle = sigRuleInk;
+    x.textAlign = 'center';
+    x.textBaseline = 'alphabetic';
+    x.font = '700 12px "Inter",sans-serif';
+    if (variant === 'custom-giver') {
+      x.beginPath(); x.moveTo(516, 574); x.lineTo(730, 574); x.stroke();
+      x.fillText('AUTHORIZED SIGNATURE', 623, 590);
+      x.beginPath(); x.moveTo(756, 574); x.lineTo(970, 574); x.stroke();
+      x.fillText('PRESENTED BY', 863, 590);
+    } else {
+      x.beginPath(); x.moveTo(542, 574); x.lineTo(944, 574); x.stroke();
+      x.fillText('AUTHORIZED SIGNATURE', 743, 590);
+    }
+
     x.restore();
   }
 
@@ -345,31 +687,56 @@
     c.height = card.TH || TH;
     var x = c.getContext('2d');
 
-    if (o.line && typeof o.line === 'object' && o.line.mode === 'layered' && o.line.backgroundUrl) {
-      x.drawImage(await loadImg(o.line.backgroundUrl), 0, 0, c.width, c.height);
-      drawLayeredChrome(x, o.line, variant);
+    var isLayered = !!(o.line && typeof o.line === 'object' && o.line.mode === 'layered');
+    var hasPhoto = !!(custom && o.photo);
+
+    if (isLayered) {
+      if (o.line.backgroundUrl) {
+        try {
+          var bgIm = await loadImg(o.line.backgroundUrl);
+          // Cover-fit the 3:2 Nano Banana 3 background onto 1010x638 cleanly
+          var sc = Math.max(c.width / bgIm.width, c.height / bgIm.height);
+          var dw = bgIm.width * sc, dh = bgIm.height * sc;
+          x.drawImage(bgIm, (c.width - dw) / 2, (c.height - dh) / 2, dw, dh);
+        } catch (bgErr) {
+          drawFallbackBackdrop(x, c.width, c.height, o.line.chrome || {});
+        }
+      } else {
+        drawFallbackBackdrop(x, c.width, c.height, o.line.chrome || {});
+      }
+      drawLayeredChrome(x, o.line, variant, hasPhoto);
     } else {
       x.drawImage(await loadImg(TPL[variant] || TPL.standard), 0, 0, c.width, c.height);
     }
 
-    if (custom && o.photo) {
+    if (hasPhoto) {
       drawPhoto(x, await loadImg(o.photo), o.crop, card.PHOTO_BOX);
     } else if (!custom && o.line && typeof o.line === 'object' && o.line.mascotUrl) {
       drawPhoto(x, await loadImg(o.line.mascotUrl), null, card.PHOTO_BOX);
     }
 
-    if (custom) {
+    // For layered AI cards, always draw Name + Signature even in standard emblem mode
+    // (because every AI custom card is personalized to the recipient!).
+    if (custom || isLayered) {
       var fields = card.FIELDS || DEFAULT_CARD.FIELDS;
+      var darkName = isLayered && o.line.chrome && (o.line.chrome.darkPanel || o.line.chrome.style === 'royal' || o.line.chrome.style === 'neon');
       Object.keys(fields).forEach(function (k) {
         var f = resolveField(card, k, variant);
         if (f.variantOnly && f.variantOnly !== variant) return;
         var src = f.source || (k === 'giver' ? 'giver' : 'recipient');
         var txt = src === 'giver' ? (o.giverName || '') : (o.recipientName || 'Their Name');
-        if (txt) drawField(x, txt, k, o.line, variant);
+        if (!txt) return;
+        var lay = fieldLayout(txt, k, o.line, variant);
+        if (!lay.text) return;
+        x.fillStyle = (k === 'name' && darkName) ? '#f8f4ea' : lay.color;
+        x.textAlign = 'left';
+        x.textBaseline = 'alphabetic';
+        x.font = lay.font;
+        x.fillText(lay.text, lay.x, lay.base);
       });
     }
 
-    if (custom || o.orderId) {
+    if (custom || isLayered || o.orderId) {
       var qr = qrFor(o.orderId, lineId);
       if (qr) drawQr(x, qr, card.QR_BOX);
     }

@@ -15,16 +15,34 @@
   };
   var STARS = '<span class="star" style="left:9%;top:16%;width:6px;height:6px"></span><span class="star" style="left:86%;top:23%;width:4px;height:4px"></span><span class="star" style="left:18%;top:77%;width:4px;height:4px"></span><span class="star" style="left:92%;top:80%;width:6px;height:6px"></span>';
 
+  var CUSTOM_ART =
+    '<div class="custom-magic-card" aria-hidden="true">' +
+      '<svg class="cm-swirl" viewBox="0 0 420 260" preserveAspectRatio="none">' +
+        '<path d="M-20,60 C90,10 170,130 270,55 C340,10 390,90 440,40" fill="none" stroke="#f7cb56" stroke-width="2.2" stroke-opacity="0.72"/>' +
+        '<path d="M-20,210 C110,145 210,255 320,175 C375,135 405,195 445,165" fill="none" stroke="#c084fc" stroke-width="2" stroke-opacity="0.65"/>' +
+        '<path d="M-10,140 C120,210 240,70 430,135" fill="none" stroke="#5eead4" stroke-width="1.5" stroke-opacity="0.5"/>' +
+      '</svg>' +
+      '<div class="cm-inner">' +
+        '<div class="cm-bar">THE GREAT ZOLTAN\'S LICENSE BOOTH · NO QUESTIONS ASKED</div>' +
+        '<div class="cm-mid">' +
+          '<div class="cm-ph"><video autoplay loop muted playsinline poster="/goofy/images/custom/zoltan-poster.jpg"><source src="/goofy/images/custom/zoltan-loop.mp4" type="video/mp4"/></video></div>' +
+          '<div class="cm-lines"><b>I KNOW A GUY WITH A LAMINATOR</b><span>Certified Bad Driver · Grill Dad · Literally Anything</span><em>Insert idea · Get real printed card</em></div>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+
   function liveTile(l){
     var c = l.color || {};
     var alt = l.altUrl ? '<div class="fine">Also at <a href="' + esc(l.altUrl) + '">' + esc(l.altUrl.replace(/^https?:\/\//, '')) + '</a></div>'
       : (l.priceNote ? '<div class="fine">' + esc(l.priceNote) + '</div>' : '');
+    var shotBody = l.id === 'custom'
+      ? (STARS + CUSTOM_ART)
+      : ((l.id === 'plc' ? STARS : '') + '<img src="' + esc(l.image) + '" alt="A sample ' + esc(l.name) + '" loading="lazy" width="390" height="246"/>');
     return '<article class="tile" data-line="' + esc(l.id) + '">' +
       '<div class="stub"><b>' + esc(l.audience) + '</b><span>' + esc(l.maker || '') + '</span></div>' +
-      '<div class="shot ' + esc(l.id) + '" style="background:' + esc(c.panel || '#EDE4D0') + '">' + (l.id === 'plc' ? STARS : '') +
-        '<img src="' + esc(l.image) + '" alt="A sample ' + esc(l.name) + '" loading="lazy" width="390" height="246"/></div>' +
+      '<div class="shot ' + esc(l.id) + '" style="background:' + esc(c.panel || '#EDE4D0') + '">' + shotBody + '</div>' +
       '<div class="tile-body">' +
-        '<div class="tile-meta"><span class="chip" style="background:' + esc(c.tint) + ';color:' + esc(c.ink) + '">Open now</span>' +
+        '<div class="tile-meta"><span class="chip" style="background:' + esc(c.tint) + ';color:' + esc(c.ink) + '">' + (l.id === 'custom' ? '🔮 Custom Booth' : 'Open now') + '</span>' +
           (l.priceFrom ? '<span class="price">From ' + esc(l.priceFrom) + '</span>' : '') + '</div>' +
         '<h3>' + esc(l.name) + '</h3><p>' + esc(l.blurb) + '</p>' +
         '<a class="btn btn-solid go" href="' + esc(l.url) + '" data-track="home_tile_' + esc(l.id) + '">' + esc(l.cta || 'Start') + ARROW + '</a>' +

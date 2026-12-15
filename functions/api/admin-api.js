@@ -42,7 +42,7 @@ function verifyToken(request, env) {
 // The line-specific columns are added lazily by submit-order / stripe-webhook
 // the first time a Goofy order comes through. Probe which exist (cached once
 // they all do) so list queries never reference a column that isn't there yet.
-const LINE_COLS = ['brand', 'variant', 'recipient_name', 'giver_name', 'src', 'batch_id', 'self_nominate'];
+const LINE_COLS = ['brand', 'variant', 'recipient_name', 'giver_name', 'src', 'batch_id', 'self_nominate', 'custom_spec'];
 let lineColsSql = null;
 async function lineColumns(db) {
   if (lineColsSql) return lineColsSql;

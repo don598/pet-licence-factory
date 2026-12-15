@@ -55,9 +55,11 @@ export function plcItem(format, packQty) {
 // Site-wide pricing frame: every price IS a "nomination processing fee" —
 // never a fee on top of a price.
 export const GOOFY_PRICES = {
-  standard: 495,   // G.O.A.T. License Standard nomination processing fee
-  custom:   895,   // G.O.A.T. License Custom nomination processing fee ($4.95 + $4.00)
-  stamp:       0,  // Stamp Shipping: included in the processing fee (tracked tiers below are paid upgrades)
-  standardShip: 699,  // Standard Shipping (USPS Ground Advantage)
-  priority: 1099,  // Priority Shipping (USPS Priority Flat Rate Envelope)
+  standard:     495,   // House line Standard nomination processing fee
+  custom:       895,   // House line Custom nomination processing fee ($4.95 + $4.00)
+  aiStandard:   895,   // Custom AI License (AI Emblem edition, no photo upload)
+  aiCustom:    1195,   // Custom AI License (With Photo edition, powered by Nano Banana 3)
+  stamp:          0,   // Stamp Shipping: included in the processing fee (tracked tiers below are paid upgrades)
+  standardShip: 699,   // Standard Shipping (USPS Ground Advantage)
+  priority:    1099,   // Priority Shipping (USPS Priority Flat Rate Envelope)
 };

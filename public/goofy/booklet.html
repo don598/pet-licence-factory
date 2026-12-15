@@ -528,6 +528,9 @@ function populateLines(){
   }).join('');
 }
 
+var customSpecLoaded = null;
+var orderIdParam = '';
+
 function syncFromUrl(){
   var qs;
   try { qs = new URLSearchParams(window.location.search); } catch (e) { qs = { get:function(){ return null; } }; }
@@ -536,12 +539,13 @@ function syncFromUrl(){
   else if (window.GOOFY_LINE_SPECS) $('fLine').value = window.GOOFY_LINE_SPECS.detectFromPath();
   if (qs.get('src') != null) $('fBatch').value = qs.get('src');
   if (qs.get('qr') === '0') $('fShowQr').checked = false;
+  orderIdParam = (qs.get('o') || '').trim();
 }
 
 function render(){
   if (!window.GOOFY_LINE_SPECS) return;
   var lineId = $('fLine').value || 'goat';
-  var spec = window.GOOFY_LINE_SPECS.get(lineId);
+  var spec = (lineId === 'custom' && customSpecLoaded) ? customSpecLoaded : window.GOOFY_LINE_SPECS.get(lineId);
   document.documentElement.style.setProperty('--accent', (spec.booklet && spec.booklet.borderColor) || '#9b1c2c');
   document.title = spec.name + ': 2-Up Booklet';
 
@@ -569,6 +573,16 @@ function render(){
 populateLines();
 syncFromUrl();
 render();
+if ($('fLine').value === 'custom' && /^GOOFY-\d{10,16}-[A-Z0-9]{4}$/i.test(orderIdParam)) {
+  fetch('/api/goofy-recipient?o=' + encodeURIComponent(orderIdParam))
+    .then(function(r){ return r.json(); })
+    .then(function(d){
+      if (d && d.customSpec && window.GOOFY_LINE_SPECS && window.GOOFY_LINE_SPECS.fromCustomSpec) {
+        customSpecLoaded = window.GOOFY_LINE_SPECS.fromCustomSpec(d.customSpec);
+        render();
+      }
+    }).catch(function(){});
+}
 $('fLine').addEventListener('change', render);
 $('fBatch').addEventListener('input', render);
 $('fShowQr').addEventListener('change', render);

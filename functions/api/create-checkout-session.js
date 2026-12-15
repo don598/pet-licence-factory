@@ -56,6 +56,7 @@ export async function onRequest(context) {
     // Multi-nominee batch: every id belongs to one checkout (one shipment).
     orderIds       = [],
     recipientCount = 0,
+    customTitle    = '',
     // G.O.A.T.: the nominee's mailing address from the builder
     // { name, line1, line2, city, state, zip }. When present, Stripe doesn't
     // collect a shipping address; the webhook fills the order from metadata.
@@ -136,17 +137,21 @@ export async function onRequest(context) {
   // from GOOFY_PRICES, so PLC discount/decal math above can never leak in
   // (a forged discountEarned is ignored by construction).
   if (isGoofy) {
-    const gAmount = gVariant === 'standard' ? GOOFY_PRICES.standard : GOOFY_PRICES.custom;
-    const lName = (lineMeta && lineMeta.name) || 'G.O.A.T. License';
+    const isAiCustom = goofyLine === 'custom';
+    const gAmount = isAiCustom
+      ? (gVariant === 'standard' ? GOOFY_PRICES.aiStandard : GOOFY_PRICES.aiCustom)
+      : (gVariant === 'standard' ? GOOFY_PRICES.standard : GOOFY_PRICES.custom);
+    const feeUsd = '$' + (gAmount / 100).toFixed(2);
+    const lName = (isAiCustom && clip(customTitle, 60)) || (lineMeta && lineMeta.name) || 'G.O.A.T. License';
     const gNames = {
-      'standard':     `${lName}: Standard Nomination`,
+      'standard':     isAiCustom ? `${lName}: AI Emblem Edition` : `${lName}: Standard Nomination`,
       'custom-giver': `${lName}: Custom Nomination (with giver credit)`,
       'custom-anon':  `${lName}: Custom Nomination (anonymous)`,
     };
     const gDescs = {
-      'standard':     `Certified ${lName} kit mailed to your nominee. $4.95 nomination processing fee, all-in.`,
-      'custom-giver': `Custom ${lName} with nominee name & photo, presented by you. $8.95 nomination processing fee, all-in.`,
-      'custom-anon':  `Custom ${lName} with nominee name & photo, no giver named. $8.95 nomination processing fee, all-in.`,
+      'standard':     `Certified ${lName} kit mailed to your nominee. ${feeUsd} nomination processing fee, all-in.`,
+      'custom-giver': `Custom ${lName} with nominee name & photo, presented by you. ${feeUsd} nomination processing fee, all-in.`,
+      'custom-anon':  `Custom ${lName} with nominee name & photo, no giver named. ${feeUsd} nomination processing fee, all-in.`,
     };
     lineItems.length = 0;
     lineItems.push({
