@@ -571,12 +571,12 @@ footer a{color:var(--gold)}
               <input id="fAddr2" type="text" placeholder="Apt 4B" maxlength="100" autocomplete="address-line2"/>
             </div>
             <div class="grid2">
-              <div class="field"><label>City <span class="req">required</span></label><input id="fCity" type="text" placeholder="Springfield" maxlength="60"/></div>
-              <div class="field"><label>State <span class="req">required</span></label><input id="fState" type="text" placeholder="IL" maxlength="2" style="text-transform:uppercase"/></div>
+              <div class="field"><label>City <span class="req">required</span></label><input id="fCity" type="text" placeholder="Springfield" maxlength="60" autocomplete="address-level2"/></div>
+              <div class="field"><label>State <span class="req">required</span></label><input id="fState" type="text" placeholder="IL" maxlength="2" autocomplete="address-level1" autocapitalize="characters" style="text-transform:uppercase"/></div>
             </div>
             <div class="field">
               <label>ZIP <span class="req">required</span></label>
-              <input id="fZip" type="text" placeholder="62701" maxlength="10" inputmode="numeric"/>
+              <input id="fZip" type="text" placeholder="62701" maxlength="10" inputmode="numeric" autocomplete="postal-code"/>
             </div>
             </div></div>
           </div>
